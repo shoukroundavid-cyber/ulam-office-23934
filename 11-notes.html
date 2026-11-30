@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הערות מהפגישה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4; --priv:#F6EEDF; --priv-ink:#8A6A3D;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.who{font-size:.9rem;color:var(--muted)}
+.who b{color:var(--ink);font-weight:500}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:32px 34px;margin-top:30px;box-shadow:0 24px 60px rgba(60,50,30,.05)}
+.card h2{font:400 1.5rem/1.2 var(--serif);margin:0 0 4px}
+.card .sub{margin:0 0 22px;color:var(--muted);font-size:.92rem}
+.seg{display:inline-flex;background:var(--sand);border-radius:999px;padding:4px;margin-bottom:22px}
+.seg button{border:0;background:none;border-radius:999px;padding:10px 22px;font:500 .9rem var(--sans);color:var(--muted);cursor:pointer;transition:.25s}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(60,50,30,.1)}
+.seg button.on.priv{background:var(--priv);color:var(--priv-ink)}
+.note{border:1px solid var(--line);border-radius:22px;padding:18px 22px;margin-bottom:12px;background:var(--cream);animation:in .4s ease both}
+.note.priv{background:var(--priv);border-color:#EADDC3}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.note .m{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.note .m span{font-size:.78rem;color:var(--muted)}
+.note p{margin:0;font-size:.98rem}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 .72rem var(--sans);border-radius:999px;padding:3px 10px;background:var(--accent-soft);color:var(--accent-deep)}
+.chip.priv{background:#EFE2C8;color:var(--priv-ink)}
+.chip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.add{display:flex;gap:12px;align-items:flex-end;margin-top:20px}
+.add textarea{flex:1;border:1px solid var(--line);background:var(--cream);border-radius:20px;padding:14px 18px;font:300 1rem/1.5 var(--sans);color:var(--ink);outline:0;resize:none;height:64px;transition:.25s}
+.add textarea:focus{border-color:var(--accent);background:var(--paper);box-shadow:0 12px 30px rgba(94,136,163,.14)}
+.btn{border:0;border-radius:999px;padding:15px 26px;background:var(--accent);color:#fff;font:500 .95rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.3);transition:.25s;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--accent-deep)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+
+aside{position:sticky;top:96px}
+.ph{background:#1b1d21;border-radius:44px;padding:10px;box-shadow:0 40px 90px rgba(40,35,20,.22);max-width:340px;margin:0 auto}
+.scr{background:var(--cream);border-radius:34px;height:640px;overflow:hidden;display:flex;flex-direction:column}
+.sbar{padding:22px 20px 6px}
+.sbar span{font:400 1.05rem var(--serif)}
+.sc{flex:1;overflow:hidden;padding:6px 20px}
+.sc .ey{font:500 10px/1 var(--sans);letter-spacing:.16em;color:var(--accent);margin:12px 0 8px}
+.sc h4{font:400 1.45rem var(--serif);margin:0 0 14px}
+.pn{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:10px;animation:in .4s ease both}
+.pn small{display:block;color:var(--accent);font:500 .66rem var(--sans);letter-spacing:.1em;margin-bottom:5px}
+.pn p{margin:0;font-size:.88rem;line-height:1.5}
+.empty{color:var(--muted);font-size:.88rem;padding:8px 2px}
+.cap{text-align:center;color:var(--muted);font-size:.82rem;margin:16px 0 0}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.card{padding:24px 18px}.add{flex-direction:column;align-items:stretch}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="who">הצעה ל: <b>נועה ואורי</b></div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">ניהול ההצעה</p>
+    <h1>הערות מהפגישה</h1>
+    <p class="lead">הערות לזוג מופיעות בטלפון שלהם מיד. הערות פנימיות רואה רק האולם.</p>
+
+    <div class="card">
+      <div class="seg" id="seg"></div>
+      <div id="notes"></div>
+      <div class="add"><textarea id="txt"></textarea><button class="btn" id="addBtn" disabled>הוספה</button></div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="ph"><div class="scr">
+      <div class="sbar"><span>אולם הדוגמה</span></div>
+      <div class="sc"><div class="ey">מהפגישה</div><h4>הערות מהפגישה</h4><div id="pn"></div></div>
+    </div></div>
+    <p class="cap">כך הזוג רואה את ההערות בטלפון</p>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fd = d => new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+const hm = d => new Date(d).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const EYE  = '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const NOW = Date.now();
+let tab = 'couple';
+const NOTES = {
+  couple: [
+    {t:'הזוג ביקש מנות צמחוניות ל-12 אורחים ומנות ללא גלוטן ל-3 אורחים.', at:NOW-2*3600e3},
+    {t:'סוכם סיור נוסף באולם בשעות הערב, כדי לראות את התאורה.', at:NOW-2*3600e3+60e3},
+    {t:'האפטר נבדק מול הצוות. נחזור אליכם עם תשובה.', at:NOW-90*60e3}
+  ],
+  priv: [
+    {t:'הזוג מתלבט מול אולם נוסף. כדאי להציע שדרוג כשרות כדי לסגור.', at:NOW-80*60e3},
+    {t:'מעוניינים בבר פרימיום. לבדוק מחיר מול ההנהלה.', at:NOW-70*60e3},
+    {t:'ההורים משלמים חלק מהסכום. לדבר גם איתם.', at:NOW-60*60e3}
+  ]
+};
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function draw(){
+  const priv = tab==='priv';
+  $('seg').innerHTML = `<button class="${!priv?'on':''}" data-t="couple">לזוג</button><button class="${priv?'on priv':''}" data-t="priv">פנימי</button>`;
+  $('notes').innerHTML = NOTES[tab].map(n=>`<div class="note ${priv?'priv':''}">
+    <div class="m"><span class="chip ${priv?'priv':''}">${priv?LOCK+'פנימי · רק האולם':EYE+'הזוג רואה'}</span><span>${fd(n.at)} · ${hm(n.at)}</span></div><p>${esc(n.t)}</p></div>`).join('');
+  $('txt').placeholder = priv ? 'הערה פנימית, הזוג לא יראה אותה…' : 'הערה שהזוג יראה בטלפון…';
+  $('pn').innerHTML = NOTES.couple.length ? NOTES.couple.map(n=>`<div class="pn"><small>${fd(n.at)}</small><p>${esc(n.t)}</p></div>`).join('') : '<div class="empty">אין הערות עדיין.</div>';
+}
+$('seg').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(!b) return; tab=b.dataset.t; draw() });
+$('txt').addEventListener('input',()=>{ $('addBtn').disabled = !$('txt').value.trim() });
+$('addBtn').addEventListener('click',()=>{ NOTES[tab].unshift({t:$('txt').value.trim(),at:Date.now()}); $('txt').value=''; $('addBtn').disabled=true; draw() });
+draw();
+</script>
+</body>
+</html>

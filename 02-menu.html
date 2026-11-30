@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תפריט בהצעה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.steps{display:flex;gap:6px;align-items:center;font:400 .85rem var(--sans);color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px}
+.steps span.done{color:var(--accent-deep)}
+.steps span.on{background:var(--ink);color:#fff}
+.steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.who{font-size:.85rem;color:var(--muted)}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+
+/* קטגוריה */
+.cat{margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}
+.cat-h{position:relative;margin-bottom:24px}
+.lbl{display:block;font:500 11px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:10px}
+.cat h3{font:300 1.9rem/1.3 var(--serif);margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.num{width:64px;text-align:center;font:400 1.9rem/1.1 var(--serif);color:var(--accent-deep);background:transparent;border:0;border-bottom:1.5px dashed rgba(70,104,127,.45);padding:0 0 2px;outline:0;border-radius:0;-moz-appearance:textfield}
+.num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num:focus{border-bottom-style:solid;border-bottom-color:var(--accent)}
+.gift-chip{font:500 .8rem var(--sans);color:#fff;background:var(--accent-deep);border-radius:999px;padding:6px 14px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.gift-chip.paid{background:var(--ink)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.cat-h p{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+.pop{position:absolute;top:100%;right:0;z-index:5;margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 24px 60px rgba(60,50,30,.16);animation:pop .3s cubic-bezier(.3,1.5,.5,1);width:min(100%,340px)}
+.pop b{display:block;font:400 1.1rem var(--serif);margin-bottom:4px}
+.pop p{margin:0 0 14px;color:var(--muted);font-size:.88rem}
+.pop .row{display:flex;gap:8px}
+.pop button{flex:1;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:11px 10px;font:500 .9rem var(--sans);cursor:pointer;transition:.2s}
+.pop button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.pop button:hover{transform:translateY(-1px)}
+.pop .x{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--muted);font-size:.8rem}
+
+/* מנות: רק תמונות */
+.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.dish{border-radius:24px;background:var(--paper);border:1px solid var(--line);overflow:hidden;transition:transform .35s,box-shadow .35s}
+.dish:hover{transform:translateY(-4px);box-shadow:0 22px 46px rgba(60,50,30,.1)}
+.dish .img{height:150px;background:linear-gradient(160deg,#EFE7DA,#F7F1E7);display:grid;place-items:center;color:#B9AE99;position:relative;overflow:hidden}
+.dish .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dish .img svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.dish .img::after{content:"";position:absolute;inset:0;opacity:.14;mix-blend-mode:multiply;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.dish .nm{padding:15px 18px 17px;font:400 .98rem/1.35 var(--sans)}
+
+/* סיכום */
+aside{position:sticky;top:96px}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px;box-shadow:0 30px 70px rgba(60,50,30,.08)}
+.sum h2{font:400 1.5rem var(--serif);margin:0 0 4px}
+.sum .sub{color:var(--muted);font-size:.88rem;margin:0 0 20px}
+.guests{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.guests span{color:var(--muted)}
+.guests b{font:300 1.5rem var(--serif)}
+.lines{display:grid;margin:8px 0 6px}
+.lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;font-size:.95rem}
+.lines span{color:var(--muted)}
+.lines b{font-weight:500}
+.lines .gift b{color:var(--accent-deep)}
+.lines .gift s{color:var(--muted);font-weight:300;margin-left:8px}
+.lines .new{animation:slide .5s ease both}
+@keyframes slide{from{opacity:0;transform:translateX(14px);background:var(--accent-soft)}to{opacity:1;transform:none;background:transparent}}
+.total{margin-top:14px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 24px}
+.total small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:10px}
+.total b{display:block;font:300 2.6rem/1 var(--serif);letter-spacing:-.01em}
+.total span{display:block;margin-top:10px;font-size:.85rem;color:#c7ccd2}
+.gifts-total{margin-top:14px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent-deep);border-radius:18px;padding:14px 16px;font-size:.92rem;display:none}
+.gifts-total.show{display:block;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.gifts-total b{font-weight:600}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
+.btn:hover{background:var(--accent-deep)}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="steps"><span class="done"><i></i>תאריך</span><span class="done"><i></i>מוזמנים</span><span class="on"><i></i>תפריט</span><span><i></i>כשרות</span><span><i></i>שעות</span></div>
+  <div class="who">הצעה ל: נועה ואורי</div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">שלב 3 · תפריט</p>
+    <h1>מה כל אורח מקבל</h1>
+    <p class="lead">כל הסוגים שהאולם מציע, עם הכמות שכלולה בחבילה. את המספר אפשר לשנות מול הזוג.</p>
+    <div id="cats"></div>
+  </main>
+
+  <aside>
+    <div class="sum">
+      <h2>סיכום ההצעה</h2>
+      <p class="sub" id="sub"></p>
+      <div class="guests"><span>מוזמנים</span><b>180</b></div>
+      <div class="lines" id="lines"></div>
+      <div class="total"><small>סה"כ למחיר המנה</small><b id="tot">0</b><span id="pp"></span></div>
+      <div class="gifts-total" id="giftBox"></div>
+      <button class="btn" onclick="Offer.go('03-kashrut.html')">המשך לכשרות</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const C0 = Offer.calc(); const GUESTS = C0.billable, BASE_PP = C0.ppFinal;
+const ICON = {
+  salad:'<path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M8 12c0-3 2-5 4-5s4 2 4 5M12 7V4"/>',
+  start:'<path d="M3 15h18M5 15a7 7 0 0 1 14 0M12 8V5"/>',
+  main:'<path d="M5 14c0-4 3-7 8-7 4 0 6 3 6 6s-3 5-7 5-7-1-7-4Z"/><path d="M9 12l2 2M13 10l2 2"/>',
+  side:'<circle cx="12" cy="12" r="7"/><path d="M9 12c1-2 5-2 6 0"/>',
+  dessert:'<path d="M5 19h14l-1-7H6Z"/><path d="M8 12c0-3 2-5 4-5s4 2 4 5M12 7V4"/>'
+};
+/* base = כמה כלול בחבילה, unit = שווי מנה נוספת למוזמן (דוגמה) */
+const CATS = Offer.MENU.map(m=>({id:m.id,ic:m.id,name:m.name,plural:m.plural,base:m.base,unit:m.unit,items:m.items}));
+/* n = כמה מוצג כרגע, mode = null | gift | paid, pending = בחירה ממתינה */
+const S = {}; CATS.forEach(c=>{ const m=(Offer.state().menu||{})[c.id]||{n:c.base,mode:null}; S[c.id]={n:m.n,mode:m.mode,pending:null}; });
+const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
+const $ = id => document.getElementById(id);
+let prevKeys = new Set();
+
+function tween(el,to,f){
+  const from=+el.dataset.v||0; el.dataset.v=to; if(from===to){el.textContent=f(to);return}
+  const t0=performance.now(); cancelAnimationFrame(el._r);
+  (function s(t){const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(s)})(t0);
+}
+function slug(c,i){ return c.id+'-'+(i+1); }
+
+function render(){
+  $('cats').innerHTML = CATS.map(c=>{
+    const st=S[c.id], extra=st.n-c.base, shown=st.pending?st.pending:null;
+    return `<section class="cat" data-c="${c.id}">
+      <div class="cat-h">
+        <span class="lbl">${c.name}</span>
+        <h3>כל אורח מקבל <input class="num" type="number" min="${c.base}" max="${c.items.length}" value="${st.n}" data-num aria-label="כמות ${c.name}"> ${c.plural}
+          ${extra>0&&st.mode?`<span class="gift-chip ${st.mode==='paid'?'paid':''}">+${extra} ${st.mode==='gift'?'מתנה':'בתוספת תשלום'}</span>`:''}</h3>
+        <p>בחבילה: ${c.base} · בקטלוג של האולם: ${c.items.length}</p>
+        ${shown?`<div class="pop"><b>הוספתם ${shown-c.base} ${c.name==='סלטים'?'סוגי סלטים':'פריטים'}</b><p>איך להציג את ההפרש לזוג?</p>
+          <div class="row"><button class="p" data-pick="gift">מתנה</button><button data-pick="paid">בתוספת תשלום</button></div><button class="x" data-pick="cancel">ביטול</button></div>`:''}
+      </div>
+      <div class="dishes">${c.items.map((it,i)=>`
+        <div class="dish"><div class="img"><svg viewBox="0 0 24 24">${ICON[c.ic]}</svg><img src="img/${slug(c,i)}.jpg" alt="" onerror="this.remove()"></div><div class="nm">${it}</div></div>`).join('')}</div>
+    </section>`;
+  }).join('');
+  totals();
+}
+
+function totals(){
+  Offer.set(s=>CATS.forEach(c=>{ s.menu[c.id]={n:S[c.id].n,mode:S[c.id].mode}; }));
+  const lines=[]; let paid=0, gift=0;
+  CATS.forEach(c=>{ const st=S[c.id], extra=st.n-c.base; if(extra<=0||!st.mode) return; const v=extra*c.unit*GUESTS;
+    if(st.mode==='gift'){ gift+=v; lines.push({k:c.id+'g'+extra,cls:'gift',t:`+${extra} ${c.name}`,v:`<s>${fmt(v)}</s>מתנה`}); }
+    else { paid+=v; lines.push({k:c.id+'p'+extra,cls:'paid',t:`+${extra} ${c.name}`,v:fmt(v)}); } });
+  const base=BASE_PP*GUESTS, total=base+paid;
+  $('lines').innerHTML=`<div><span>מחיר בסיס (${fmt(BASE_PP)} × ${GUESTS})</span><b>${fmt(base)}</b></div>`+
+    lines.map(l=>`<div class="${l.cls} ${prevKeys.has(l.k)?'':'new'}"><span>${l.t}</span><b>${l.v}</b></div>`).join('');
+  prevKeys=new Set(lines.map(l=>l.k));
+  tween($('tot'),total,fmt); $('pp').textContent=`${fmt(total/GUESTS)} למוזמן`;
+  const gb=$('giftBox');
+  if(gift){ gb.classList.add('show'); gb.innerHTML=`הזוג מקבל מתנות מהתפריט בשווי <b>${fmt(gift)}</b>`; } else gb.classList.remove('show');
+}
+
+/* שינוי המספר: רק אחרי שמשנים, שואלים איך להציג את ההפרש */
+$('cats').addEventListener('change',e=>{
+  const inp=e.target.closest('[data-num]'); if(!inp) return;
+  const c=CATS.find(x=>x.id===inp.closest('[data-c]').dataset.c), st=S[c.id];
+  let v=Math.round(+inp.value)||c.base; v=Math.max(c.base,Math.min(c.items.length,v));
+  if(v===c.base){ st.n=c.base; st.mode=null; st.pending=null; }
+  else if(v!==st.n){ st.pending=v; st.n=v; st.mode=null; }
+  render();
+});
+$('cats').addEventListener('click',e=>{
+  const p=e.target.closest('[data-pick]'); if(!p) return;
+  const c=CATS.find(x=>x.id===p.closest('[data-c]').dataset.c), st=S[c.id];
+  if(p.dataset.pick==='cancel'){ st.n=c.base; st.mode=null; } else st.mode=p.dataset.pick;
+  st.pending=null; render();
+});
+$('sub').textContent=C0.cat.name+' · '+Offer.fd(C0.d);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שעות בהצעה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.steps{display:flex;gap:6px;align-items:center;font:400 .85rem var(--sans);color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px}
+.steps span.done{color:var(--accent-deep)}
+.steps span.on{background:var(--ink);color:#fff}
+.steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.who{font-size:.85rem;color:var(--muted)}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+h2.sec{font:400 1.6rem/1.2 var(--serif);margin:0}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+section.blk{margin-top:44px;padding-top:30px;border-top:1px solid var(--line);position:relative}
+section.blk>p{margin:6px 0 24px;color:var(--muted);font-size:.92rem}
+
+/* שעות */
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tf{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px 22px;transition:border-color .25s,box-shadow .25s}
+.tf:focus-within{border-color:var(--accent);box-shadow:0 14px 34px rgba(94,136,163,.16)}
+.tf input{width:100%;border:0;background:none;outline:0;font:300 2.4rem/1.1 var(--serif);color:var(--ink);padding:0;text-align:right;direction:ltr}
+.tf small{display:block;margin-top:6px;color:var(--muted);font-size:.8rem}
+.tf input::-webkit-calendar-picker-indicator{opacity:.3;cursor:pointer;filter:grayscale(1)}
+.tl{margin-top:30px;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:34px 30px 30px}
+.rail{position:relative;height:10px;border-radius:99px;background:var(--sand);margin:44px 0 54px;direction:rtl}
+.seg{position:absolute;top:0;bottom:0;border-radius:99px;transition:right .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+.seg.inc{background:var(--accent)}
+.seg.ext{background:repeating-linear-gradient(135deg,var(--accent-deep) 0 6px,#8FB0C4 6px 12px)}
+.mk{position:absolute;top:50%;transform:translate(50%,-50%);transition:right .5s cubic-bezier(.2,.8,.2,1)}
+.mk i{display:block;width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--accent-deep);margin:0 auto}
+.mk span{position:absolute;top:26px;right:50%;transform:translateX(50%);white-space:nowrap;font:400 .82rem var(--sans);color:var(--ink);text-align:center}
+.mk span em{display:block;font:500 .72rem var(--sans);font-style:normal;color:var(--muted);margin-top:2px;direction:ltr}
+.mk.up span{top:auto;bottom:26px}
+.legend{display:flex;flex-wrap:wrap;gap:22px;color:var(--muted);font-size:.88rem}
+.legend b{display:inline-block;width:26px;height:8px;border-radius:99px;vertical-align:middle;margin-left:8px}
+.legend .a{background:var(--accent)}
+.legend .b{background:repeating-linear-gradient(135deg,var(--accent-deep) 0 5px,#8FB0C4 5px 10px)}
+.incl{margin-top:20px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;padding-top:20px;border-top:1px solid var(--line)}
+.incl b{font:300 1.6rem var(--serif)}
+.incl span{color:var(--muted)}
+
+/* תג, חלון בחירה */
+.chip{display:inline-block;font:500 .78rem var(--sans);color:#fff;background:var(--accent-deep);border-radius:999px;padding:5px 13px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.chip.paid{background:var(--ink)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.pop{position:absolute;z-index:6;margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 24px 60px rgba(60,50,30,.18);animation:pop .3s cubic-bezier(.3,1.5,.5,1);width:min(100%,340px)}
+.pop b{display:block;font:400 1.1rem var(--serif);margin-bottom:4px}
+.pop p{margin:0 0 14px;color:var(--muted);font-size:.88rem}
+.pop .row{display:flex;gap:8px}
+.pop button{flex:1;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:11px 10px;font:500 .9rem var(--sans);cursor:pointer;transition:.2s}
+.pop button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.pop button:hover{transform:translateY(-1px)}
+.pop .x{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--muted);font-size:.8rem}
+
+/* אפשרויות */
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;position:relative}
+.opt{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:14px;transition:transform .35s,box-shadow .35s,border-color .35s}
+.opt:hover{transform:translateY(-4px);box-shadow:0 22px 46px rgba(60,50,30,.1)}
+.opt .ic{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:var(--cream);display:grid;place-items:center;color:#B9AE99}
+.opt .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.opt h3{font:400 1.5rem/1.2 var(--serif);margin:0}
+.opt p{margin:0;color:var(--muted);font-size:.9rem;min-height:2.7em}
+.opt .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.opt .price{font:300 1.5rem var(--serif)}
+.opt .add{border:1px solid var(--accent);background:transparent;color:var(--accent-deep);border-radius:999px;padding:9px 18px;font:500 .88rem var(--sans);cursor:pointer;transition:.2s}
+.opt .add:hover{background:var(--accent-soft)}
+.opt.on{border-color:var(--accent);box-shadow:0 22px 46px rgba(94,136,163,.2);transform:translateY(-4px);background:linear-gradient(180deg,#fff,#F2F7FA)}
+.opt.on .ic{color:var(--accent-deep);border-color:var(--accent);background:var(--accent-soft)}
+.opt.on .add{background:var(--cream);border-color:var(--line);color:var(--muted)}
+.tip{margin-top:22px;color:var(--muted);font-size:.9rem}
+
+/* סיכום */
+aside{position:sticky;top:96px}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px;box-shadow:0 30px 70px rgba(60,50,30,.08)}
+.sum h2{font:400 1.5rem var(--serif);margin:0 0 4px}
+.sum .sub{color:var(--muted);font-size:.88rem;margin:0 0 20px}
+.guests{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.guests span{color:var(--muted)}
+.guests b{font:300 1.5rem var(--serif)}
+.lines{display:grid;margin:8px 0 6px}
+.lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;font-size:.95rem}
+.lines span{color:var(--muted)}
+.lines b{font-weight:500;white-space:nowrap}
+.lines .gift b{color:var(--accent-deep)}
+.lines .gift s{color:var(--muted);font-weight:300;margin-left:8px}
+.lines .new{animation:slide .5s ease both}
+@keyframes slide{from{opacity:0;transform:translateX(14px);background:var(--accent-soft)}to{opacity:1;transform:none;background:transparent}}
+.total{margin-top:14px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 24px}
+.total small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:10px}
+.total b{display:block;font:300 2.6rem/1 var(--serif);letter-spacing:-.01em}
+.total span{display:block;margin-top:10px;font-size:.85rem;color:#c7ccd2}
+.gifts-total{margin-top:14px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent-deep);border-radius:18px;padding:14px 16px;font-size:.92rem;display:none}
+.gifts-total.show{display:block;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.gifts-total b{font-weight:600}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
+.btn:hover{background:var(--accent-deep)}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}.times{grid-template-columns:1fr}.mk span{font-size:.7rem}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="steps"><span class="done"><i></i>תאריך</span><span class="done"><i></i>מוזמנים</span><span class="done"><i></i>תפריט</span><span class="done"><i></i>כשרות</span><span class="on"><i></i>שעות</span></div>
+  <div class="who">הצעה ל: נועה ואורי</div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">שלב 5 · שעות</p>
+    <h1>מתי האירוע</h1>
+    <p class="lead">קבלת פנים, חופה וסיום. בחבילה כלולות 5 שעות. כל שעה מעבר לכך נוספת בעלות קבועה.</p>
+
+    <section class="blk" id="timesBlk">
+      <h2 class="sec">הלו"ז של הערב</h2>
+      <p>לחצו על שעה כדי לשנות אותה.</p>
+      <div class="times">
+        <div class="tf"><span class="lbl">קבלת פנים</span><input id="tStart" type="time" value="19:30"><small>פתיחת האולם והאורחים</small></div>
+        <div class="tf"><span class="lbl">חופה</span><input id="tChup" type="time" value="20:15"><small>תחילת הטקס</small></div>
+        <div class="tf"><span class="lbl">סיום</span><input id="tEnd" type="time" value="00:30"><small>סגירת האירוע</small></div>
+      </div>
+      <div class="tl">
+        <div class="rail" id="rail"></div>
+        <div class="legend"><span><b class="a"></b>שעות כלולות בחבילה</span><span><b class="b"></b>שעות נוספות</span></div>
+        <div class="incl"><span id="durTxt">משך האירוע</span><b id="durNum"></b></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec">אפשרויות נוספות</h2>
+      <p>תוספות שאפשר להוסיף לערב. אחרי ההוספה בוחרים אם זו מתנה או בתוספת תשלום.</p>
+      <div class="opts" id="opts"></div>
+      <p class="tip">אפשרויות ומחירים בדוגמה בלבד.</p>
+    </section>
+  </main>
+
+  <aside>
+    <div class="sum">
+      <h2>סיכום ההצעה</h2>
+      <p class="sub" id="sub"></p>
+      <div class="guests"><span>מוזמנים</span><b id="gcount">0</b></div>
+      <div class="lines" id="lines"></div>
+      <div class="total"><small>סה"כ</small><b id="tot">0</b><span id="pp"></span></div>
+      <div class="gifts-total" id="giftBox"></div>
+      <button class="btn" onclick="Offer.go('05-specials.html')">המשך להטבות</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const C0 = Offer.calc(); const INCL_H = Offer.INCL_H, EXTRA_H_PRICE = Offer.HOUR_PRICE;
+const OPT_IC = {
+  after:'<path d="M12 3v3M12 18v3M4.5 7.5l2 2M17.5 14.5l2 2M3 12h3M18 12h3M4.5 16.5l2-2M17.5 9.5l2-2"/><circle cx="12" cy="12" r="3.5"/>',
+  recep:'<path d="M7 3h10l-1 7a4 4 0 0 1-8 0Z"/><path d="M12 14v7M8 21h8"/>',
+  late:'<path d="M5 8h11v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z"/><path d="M16 9h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2"/>'
+};
+const OPTS = Offer.OPTS.map(o=>({id:o.id,name:o.name,price:o.price,desc:o.desc,ic:OPT_IC[o.id]||OPT_IC.after}));
+const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
+const $ = id => document.getElementById(id);
+const toMin = v => { const [h,m]=v.split(':').map(Number); return h*60+m; };
+const hhmm = m => { m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+
+/* מצב: extra = שעות נוספות, optionState[id] = null | gift | paid, pending = בחירה ממתינה */
+const st = {extraH:0, extraMode:null, extraPending:false, opt:{}, optPending:null};
+OPTS.forEach(o=>st.opt[o.id]=null);
+{ const H=Offer.state().hours; $('tStart').value=H.start; $('tChup').value=H.chup; $('tEnd').value=H.end; OPTS.forEach(o=>{ st.opt[o.id]=Offer.state().opts[o.id]||null; }); const t0_=readTimes(); st.extraH=Math.max(0,Math.ceil((t0_.e-INCL_H*60)/60)); st.extraMode=st.extraH?H.extraMode:null; }
+let prevKeys=new Set();
+
+function tween(el,to,f){
+  const from=+el.dataset.v||0; el.dataset.v=to; if(from===to){el.textContent=f(to);return}
+  const t0=performance.now(); cancelAnimationFrame(el._r);
+  (function s(t){const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(s)})(t0);
+}
+
+function readTimes(){
+  const s=toMin($('tStart').value), c=((toMin($('tChup').value)-s)+1440)%1440, e=((toMin($('tEnd').value)-s)+1440)%1440;
+  return {s,c,e:Math.max(e,180)};   /* משך לפחות 3 שעות */
+}
+function drawTimeline(){
+  const t=readTimes(), total=Math.max(t.e,INCL_H*60)+60, pct=m=>m/total*100;
+  const incEnd=Math.min(t.e,INCL_H*60);
+  $('rail').innerHTML=
+    `<div class="seg inc" style="right:0;width:${pct(incEnd)}%"></div>`+
+    (t.e>INCL_H*60?`<div class="seg ext" style="right:${pct(INCL_H*60)}%;width:${pct(t.e-INCL_H*60)}%"></div>`:'')+
+    `<div class="mk" style="right:0"><i></i><span>קבלת פנים<em>${$('tStart').value}</em></span></div>`+
+    `<div class="mk up" style="right:${pct(t.c)}%"><i></i><span>חופה<em>${$('tChup').value}</em></span></div>`+
+    `<div class="mk" style="right:${pct(t.e)}%"><i></i><span>סיום<em>${$('tEnd').value}</em></span></div>`;
+  const h=t.e/60;
+  $('durNum').textContent=(Math.round(h*10)/10).toString().replace('.',',')+' שעות';
+  $('durTxt').textContent=`בחבילה כלולות ${INCL_H} שעות`;
+}
+function onTimes(){
+  const t=readTimes(), extra=Math.max(0,Math.ceil((t.e-INCL_H*60)/60));
+  drawTimeline();
+  if(extra===0){ st.extraH=0; st.extraMode=null; st.extraPending=false; }
+  else if(extra!==st.extraH){ st.extraH=extra; st.extraMode=null; st.extraPending=true; }
+  drawPop(); totals();
+}
+let popEl=null;
+function drawPop(){
+  document.querySelectorAll('.pop[data-x]').forEach(p=>p.remove());
+  if(st.extraPending && st.extraH>0){
+    const d=document.createElement('div'); d.className='pop'; d.dataset.x='1'; d.style.cssText='top:118px;right:0';
+    d.innerHTML=`<b>הוספתם ${st.extraH===1?'שעה אחת':st.extraH+' שעות'}</b><p>איך להציג את ההפרש לזוג?</p><div class="row"><button class="p" data-ep="gift">מתנה</button><button data-ep="paid">בתוספת תשלום</button></div><button class="x" data-ep="cancel">ביטול</button>`;
+    $('timesBlk').appendChild(d);
+  }
+}
+function drawOpts(){
+  $('opts').innerHTML=OPTS.map(o=>{
+    const m=st.opt[o.id], on=!!m;
+    return `<div class="opt ${on?'on':''}" data-o="${o.id}">
+      <div class="ic"><svg viewBox="0 0 24 24">${o.ic}</svg></div>
+      <h3>${o.name}</h3><p>${o.desc}</p>
+      <div class="foot"><span class="price">${fmt(o.price)}</span>
+        ${on?`<span class="chip ${m==='paid'?'paid':''}">${m==='gift'?'מתנה':'בתוספת'}</span>`:`<button class="add" data-add="${o.id}">הוספה</button>`}</div>
+      ${st.optPending===o.id?`<div class="pop" style="top:calc(100% - 8px);right:0"><b>להוסיף את ${o.name}</b><p>איך להציג לזוג?</p><div class="row"><button class="p" data-op="gift">מתנה</button><button data-op="paid">בתוספת תשלום</button></div><button class="x" data-op="cancel">ביטול</button></div>`:''}
+    </div>`; }).join('');
+}
+function totals(){
+  Offer.set(s=>{ s.hours={start:$('tStart').value,chup:$('tChup').value,end:$('tEnd').value,extraMode:st.extraMode}; OPTS.forEach(o=>{ s.opts[o.id]=st.opt[o.id]||null; }); });
+  const C=Offer.calc();
+  $('lines').innerHTML=`<div><span>${C.kash?'כשרות '+C.kash.name:'מחיר בסיס'} (${fmt(C.ppFinal)} × ${C.billable})</span><b>${fmt(C.food)}</b></div>`+
+    C.adj.map(a=>{ const k=a.id+a.mode; return `<div class="${a.mode==='gift'?'gift':''} ${prevKeys.has(k)?'':'new'}"><span>${a.name}</span><b>${a.mode==='gift'?`<s>${fmt(a.value)}</s>מתנה`:fmt(a.value)}</b></div>`; }).join('');
+  prevKeys=new Set(C.adj.map(a=>a.id+a.mode));
+  tween($('tot'),C.total,fmt); $('pp').textContent=`${fmt(C.total/C.billable)} למוזמן`;
+  const gb=$('giftBox'); if(C.gift){ gb.classList.add('show'); gb.innerHTML=`הזוג מקבל מתנות בשווי <b>${fmt(C.gift)}</b>`; } else gb.classList.remove('show');
+}
+['tStart','tChup','tEnd'].forEach(id=>$(id).addEventListener('change',onTimes));
+document.addEventListener('click',e=>{
+  const ep=e.target.closest('[data-ep]'); if(ep){
+    if(ep.dataset.ep==='cancel'){ $('tEnd').value=hhmm(readTimes().s+INCL_H*60); onTimes(); }
+    else { st.extraMode=ep.dataset.ep; st.extraPending=false; drawPop(); totals(); } return; }
+  const ad=e.target.closest('[data-add]'); if(ad){ st.optPending=ad.dataset.add; drawOpts(); return; }
+  const op=e.target.closest('[data-op]'); if(op){
+    if(op.dataset.op!=='cancel') st.opt[st.optPending]=op.dataset.op;
+    st.optPending=null; drawOpts(); totals(); return; }
+});
+$('sub').textContent=C0.cat.name+' · '+Offer.fd(C0.d); $('gcount').textContent=C0.billable;
+drawTimeline(); drawOpts(); totals();
+</script>
+</body>
+</html>

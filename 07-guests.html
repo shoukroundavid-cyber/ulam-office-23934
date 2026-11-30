@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מוזמנים בהצעה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4; --warn:#B9803A; --warn-soft:#F7ECDD;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.steps{display:flex;gap:6px;align-items:center;font:400 .85rem var(--sans);color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px}
+.steps span.done{color:var(--accent-deep)}
+.steps span.on{background:var(--ink);color:#fff}
+.steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.who{font-size:.85rem;color:var(--muted)}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:32px 34px;margin-top:26px;box-shadow:0 24px 60px rgba(60,50,30,.05)}
+.card h2{font:400 1.5rem/1.2 var(--serif);margin:0 0 4px}
+.card .sub{margin:0 0 22px;color:var(--muted);font-size:.92rem}
+
+/* מוזמנים: מספר גדול וסליידר */
+.big{display:flex;align-items:center;justify-content:center;gap:26px;margin:6px 0 24px}
+.big button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--cream);font:300 1.7rem/1 var(--sans);color:var(--ink);cursor:pointer;transition:.2s}
+.big button:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.big input{font:300 5rem/1 var(--serif);width:2.4em;text-align:center;letter-spacing:-.02em;border:0;border-bottom:1.5px dashed rgba(70,104,127,.4);background:transparent;color:var(--ink);outline:0;padding:0 0 4px;border-radius:0;-moz-appearance:textfield;transition:border-color .2s}
+.big input::-webkit-outer-spin-button,.big input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.big input:focus{border-bottom-style:solid;border-bottom-color:var(--accent)}
+.rangew{position:relative;padding:0 4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--sand);outline:0;margin:14px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);box-shadow:0 6px 16px rgba(94,136,163,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);cursor:pointer}
+.minmark{position:absolute;top:2px;width:2px;height:30px;background:var(--accent-deep);border-radius:2px;pointer-events:none}
+.minmark span{position:absolute;top:34px;right:50%;transform:translateX(50%);white-space:nowrap;font:500 .72rem var(--sans);color:var(--accent-deep)}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;margin-top:30px}
+.note{margin-top:22px;border-radius:18px;padding:14px 18px;font-size:.92rem;display:none}
+.note.warn{display:block;background:var(--warn-soft);color:#7A5524;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.note.ok{display:block;background:var(--accent-soft);color:var(--accent-deep)}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* ילדים, גמישות, רזרבה */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mini{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:28px 28px 26px;margin-top:26px;box-shadow:0 24px 60px rgba(60,50,30,.05)}
+.mini h3{font:400 1.35rem var(--serif);margin:0 0 4px}
+.mini p{margin:0 0 20px;color:var(--muted);font-size:.9rem;min-height:2.6em}
+.stp{display:flex;align-items:center;gap:16px}
+.stp button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--cream);font:300 1.4rem/1 var(--sans);cursor:pointer;transition:.2s}
+.stp button:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.stp output{font:300 2.4rem/1 var(--serif);min-width:2em;text-align:center}
+.stp small{color:var(--muted);font-size:.82rem;margin-right:auto}
+.flex{display:flex;align-items:baseline;gap:10px}
+.flex b{font:300 2.6rem/1 var(--serif)}
+.flex span{color:var(--muted)}
+.res{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:.85rem;color:var(--accent-deep);background:var(--accent-soft);border-radius:14px;padding:10px 14px}
+.res svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tip{margin-top:22px;color:var(--muted);font-size:.9rem}
+
+/* סיכום */
+aside{position:sticky;top:96px}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px;box-shadow:0 30px 70px rgba(60,50,30,.08)}
+.sum h2{font:400 1.5rem var(--serif);margin:0 0 4px}
+.sum .sub{color:var(--muted);font-size:.88rem;margin:0 0 20px}
+.lines{display:grid;border-top:1px solid var(--line);margin-top:4px}
+.lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 0;font-size:.95rem}
+.lines>div+div{border-top:1px solid var(--line)}
+.lines span{color:var(--muted)}
+.lines b{font-weight:500;white-space:nowrap}
+.lines .free b{color:var(--accent-deep)}
+.total{margin-top:14px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 24px}
+.total small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:10px}
+.total b{display:block;font:300 2.6rem/1 var(--serif);letter-spacing:-.01em}
+.total span{display:block;margin-top:10px;font-size:.85rem;color:#c7ccd2}
+.btn{display:block;width:100%;margin-top:18px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
+.btn:hover{background:var(--accent-deep)}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}.two{grid-template-columns:1fr}.big input{font-size:4rem}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="steps"><span class="done"><i></i>תאריך</span><span class="on"><i></i>מוזמנים</span><span><i></i>תפריט</span><span><i></i>כשרות</span><span><i></i>שעות</span><span><i></i>הטבות</span></div>
+  <div class="who">הצעה ל: נועה ואורי</div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">שלב 2 · מוזמנים</p>
+    <h1>כמה אורחים</h1>
+    <p class="lead">מספר האורחים שהזוג מתחייב אליו. המינימום תלוי ביום שנבחר.</p>
+
+    <div class="card">
+      <h2>מוזמנים</h2>
+      <p class="sub">המספר שמתחייבים אליו. אפשר להקליד מספר, להזיז את הסליידר או ללחוץ על + ו-−.</p>
+      <div class="big"><button id="plus" aria-label="עוד אחד">+</button><input id="num" type="number" inputmode="numeric" min="1" max="999" value="180" aria-label="מספר מבוגרים"><button id="minus" aria-label="פחות אחד">−</button></div>
+      <div class="rangew"><input id="rg" type="range" min="60" max="400" step="1" value="180"><div class="minmark" id="mm"><span id="mmt"></span></div></div>
+      <div class="scale"><span>60</span><span>400</span></div>
+      <div class="note" id="note"></div>
+    </div>
+
+    <div class="mini" style="margin-top:20px">
+      <h3>רזרבה</h3>
+      <p>מספר המנות שהאולם מכין מראש לאורחים נוספים.</p>
+      <div class="stp"><button id="rPlus" aria-label="עוד מנה">+</button><output id="rn">10</output><button id="rMinus" aria-label="פחות מנה">−</button><small>מנות רזרבה</small></div>
+      <div class="res"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><span id="resTxt"></span></div>
+    </div>
+    <p class="tip">מינימומים וכמות הרזרבה בדוגמה בלבד.</p>
+  </main>
+
+  <aside>
+    <div class="sum">
+      <h2>סיכום ההצעה</h2>
+      <p class="sub" id="dateSub"></p>
+      <div class="lines" id="lines"></div>
+      <div class="total"><small>סה"כ מנות עד כה</small><b id="tot">0</b><span>לפני תפריט, כשרות ושעות</span></div>
+      <button class="btn" onclick="Offer.go('02-menu.html')">המשך לתפריט</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+/* הנתונים מגיעים מהשלב הקודם: יום חמישי, קיץ (דוגמה) */
+const C0 = Offer.calc(); const DAYCAT = {name:C0.cat.name, pp:C0.ppBase, min:C0.minG};
+const MINS = {mid:120, thu:150, wknd:200, hol:220};      /* מינימום לפי קטגוריית יום (דוגמה) */
+
+const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
+const $ = id => document.getElementById(id);
+const st = {adults:Offer.state().guests, reserve:Offer.state().reserve};
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+function tween(el,to,f){
+  const from=+el.dataset.v||0; el.dataset.v=to; if(from===to){el.textContent=f(to);return}
+  const t0=performance.now(); cancelAnimationFrame(el._r);
+  (function s(t){const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(s)})(t0);
+}
+function draw(){
+  const rg=$('rg'), min=60, max=400, billable=Math.max(st.adults,DAYCAT.min);
+  if(document.activeElement!==$('num')) $('num').value=st.adults; rg.value=st.adults;
+  const pct=(DAYCAT.min-min)/(max-min); $('mm').style.right=`calc(${pct*100}% + ${14-pct*28}px)`; $('mmt').textContent='מינימום '+DAYCAT.min;
+  const n=$('note');
+  if(st.adults<DAYCAT.min){ n.className='note warn'; n.innerHTML=`המינימום ליום ${DAYCAT.name} הוא <b>${DAYCAT.min}</b> מוזמנים. המחיר מחושב על ${DAYCAT.min}, גם אם יגיעו פחות.`; }
+  else { n.className='note ok'; n.innerHTML=`מעל המינימום (${DAYCAT.min}). ההצעה מחושבת על <b>${st.adults}</b> מוזמנים.`; }
+  $('rn').textContent=st.reserve;
+  $('resTxt').textContent = `${st.reserve} מנות מוכנות ברזרבה. כל מי שישב ונצטרך לפתוח בשבילו שולחן, ישולם.`;
+  const food=billable*DAYCAT.pp, total=food;
+  $('lines').innerHTML =
+    `<div><span>תאריך</span><b>${DAYCAT.name} · מחיר ${fmt(DAYCAT.pp)} למוזמן</b></div>`+
+    `<div><span>מוזמנים (${billable} × ${fmt(DAYCAT.pp)})</span><b>${fmt(food)}</b></div>`+
+    `<div class="free"><span>רזרבה (${st.reserve} מנות)</span><b>ישולם אם ינוצל</b></div>`;
+  tween($('tot'),total,fmt);
+  Offer.set(s=>{ s.guests=st.adults; s.reserve=st.reserve });
+}
+$('rg').addEventListener('input',e=>{ st.adults=+e.target.value; draw() });
+$('num').addEventListener('input',e=>{ const v=Math.round(+e.target.value); if(v>=1){ st.adults=Math.min(v,999); draw() } });
+$('num').addEventListener('change',e=>{ const v=Math.round(+e.target.value)||st.adults; st.adults=clamp(v,1,999); e.target.value=st.adults; draw() });
+$('num').addEventListener('keydown',e=>{ if(e.key==='Enter') e.target.blur() });
+$('plus').onclick=()=>{ st.adults=clamp(st.adults+1,1,999); draw() };
+$('minus').onclick=()=>{ st.adults=clamp(st.adults-1,1,999); draw() };
+$('rPlus').onclick=()=>{ st.reserve=clamp(st.reserve+1,0,50); draw() };
+$('rMinus').onclick=()=>{ st.reserve=clamp(st.reserve-1,0,50); draw() };
+$('dateSub').textContent=C0.cat.name+' · '+Offer.fd(C0.d);
+draw();
+</script>
+</body>
+</html>

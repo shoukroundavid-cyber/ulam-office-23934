@@ -1,0 +1,133 @@
+/* ===== ליבה משותפת: נתוני ההצעה, חישוב מחיר, שמירה וקידוד ל-QR ===== */
+window.Offer = (function(){
+  const KEY = 'offerState';
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  /* ----- הגדרות האולם: ברירות מחדל, ו-venue.config.js דורס אותן ----- */
+  const V = window.VENUE || {};
+  let CATS = {
+    mid:  {name:'אמצע שבוע', pp:360, min:120},
+    thu:  {name:'חמישי',     pp:400, min:150},
+    wknd: {name:'שישי ושבת', pp:440, min:200},
+    hol:  {name:'חג',        pp:480, min:220}
+  };
+  const HOLIDAYS = [];
+  let WINTER = {months:[10,11,0,1,2], off:40};
+  let KASH = [{id:'a',name:'רבנות',add:0},{id:'b',name:'מהדרין',add:20},{id:'c',name:'בד"ץ',add:55}];
+  let MENU = [
+    {id:'salad', name:'סלטים',  plural:'סוגי סלטים',    base:5, unit:6,  items:['סלט ירקות קצוץ','טאבולה','חציל בטחינה','סלק וגבינת עיזים','כרוב סגול','קינואה וירקות','עלים ופירות','גזר מרוקאי','בטטה צלויה','פטה ואבטיח']},
+    {id:'start', name:'ראשונות',plural:'מנות ראשונות',  base:2, unit:14, items:["קרפצ'יו דג","פוקצ'ה ממולאת","סיגרים ג'בנה","בלינצ'ס",'מרק עונתי','קציצות דג']},
+    {id:'main',  name:'עיקריות',plural:'מנות עיקריות',  base:2, unit:28, items:['סינטה בגריל','פילה לברק','חזה עוף במילוי','אסאדו','ניוקי כמהין (צמחוני)']},
+    {id:'side',  name:'תוספות', plural:'תוספות',        base:3, unit:9,  items:['תפוחי אדמה בתנור','אורז בסמטי','ירקות צלויים','פירה כמהין','קוסקוס','פולנטה']},
+    {id:'dessert',name:'קינוחים',plural:'קינוחים',      base:3, unit:12, items:['פונדנט שוקולד','פבלובה פירות יער','גלידה ביתית','טארט לימון','סורבה','קרם ברולה','פירות העונה']}
+  ];
+  let INCL_H = 5, HOUR_PRICE = 3000, DEP_PCT = 20;
+  let OPTS = [
+    {id:'after', name:'אפטר',               price:4200, desc:'שעה נוספת של מסיבה אחרי הסיום, בלאונג\' נפרד עם בר ופינוקים.'},
+    {id:'recep', name:'קבלת פנים מורחבת',   price:1800, desc:'עוד שעה של קבלת פנים לפני החופה, עם עמדות אוכל ושתייה.'},
+    {id:'late',  name:'קפה ועוגות לסיום',   price:1200, desc:'עמדת קפה, עוגות ופינוקים לאורחים בסוף הערב.'}
+  ];
+  let UPS = [
+    {id:'u1', tag:'שדרוג חבילה', name:'מעבר לתפריט שף',         desc:'הזוג מקבל תפריט שף במחיר הרגיל.',            value:16200},
+    {id:'u2', tag:'שדרוג כשרות', name:'בד"ץ במחיר מהדרין',      desc:'כשרות בד"ץ בלי תוספת על המחיר שנקבע.',        value:6300},
+    {id:'u3', tag:'שדרוג בר',    name:'בר פרימיום',             desc:'משקאות פרימיום בבר הפתוח, באותו מחיר.',       value:5400}
+  ];
+  let CANCEL = [{from:12,label:'מעל 12 חודשים',cancel:20,change:0},{from:6,label:'6 עד 12 חודשים',cancel:30,change:5},{from:3,label:'3 עד 6 חודשים',cancel:50,change:10},{from:1,label:'1 עד 3 חודשים',cancel:75,change:15},{from:0,label:'פחות מחודש',cancel:100,change:25}];
+  /* דריסה מהקובץ של האולם */
+  if(V.prices){ if(V.prices.days) CATS=V.prices.days; if(V.prices.winter) WINTER=V.prices.winter; if(V.prices.hoursIncluded) INCL_H=V.prices.hoursIncluded; if(V.prices.hourExtraPrice) HOUR_PRICE=V.prices.hourExtraPrice; if(V.prices.depositPct!=null) DEP_PCT=V.prices.depositPct; }
+  if(V.kashrut) KASH=V.kashrut; if(V.menu) MENU=V.menu; if(V.options) OPTS=V.options; if(V.upgrades) UPS=V.upgrades;
+  if(V.cancellation) CANCEL=V.cancellation;
+  const DEF = {
+    couple:{names:'נועה ואורי', phone:''},
+    date:'2027-05-27', guests:180, reserve:10,
+    menu:{salad:{n:5,mode:null},start:{n:2,mode:null},main:{n:2,mode:null},side:{n:3,mode:null},dessert:{n:3,mode:null}},
+    kashrut:null,
+    hours:{start:'19:30',chup:'20:15',end:'00:30',extraMode:null},
+    opts:{after:null,recep:null,late:null},
+    ups:[]
+  };
+
+  /* ----- שמירה וטעינה ----- */
+  function merge(a,b){ const o=clone(a); for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&o[k]&&typeof o[k]==='object') o[k]=merge(o[k],b[k]); else o[k]=b[k]; } return o; }
+  const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+  const m2c = v => v==='gift'?'g':v==='paid'?'p':'-', c2m = c => c==='g'?'gift':c==='p'?'paid':null;
+  function pack(S){
+    return b64(JSON.stringify([S.couple.names,S.date,S.guests,S.reserve,
+      MENU.map(m=>(S.menu[m.id]||{}).n||m.base), MENU.map(m=>m2c((S.menu[m.id]||{}).mode)).join(''),
+      S.kashrut||'', S.hours.start,S.hours.chup,S.hours.end, m2c(S.hours.extraMode),
+      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join('')]));
+  }
+  function unpack(str){
+    const a=JSON.parse(unb64(str)); const S=clone(DEF);
+    S.couple.names=a[0]; S.date=a[1]; S.guests=a[2]; S.reserve=a[3];
+    MENU.forEach((m,i)=>{ S.menu[m.id]={n:a[4][i],mode:c2m(a[5][i])}; });
+    S.kashrut=a[6]||null; S.hours={start:a[7],chup:a[8],end:a[9],extraMode:c2m(a[10])};
+    OPTS.forEach((o,i)=>{ S.opts[o.id]=c2m(a[11][i]); }); S.ups=UPS.filter((u,i)=>a[12][i]==='1').map(u=>u.id);
+    return S;
+  }
+  /* אחסון: localStorage, ואם הוא חסום (קובץ בודד שנפתח מוואטסאפ) נשמר בזיכרון של דף הזרימה */
+  const store = {
+    get(){ try{ const v=localStorage.getItem(KEY); if(v) return v; }catch(e){} try{ return (parent.__FLOW&&parent.__FLOW.mem[KEY])||null }catch(e){ return null } },
+    set(v){ try{ localStorage.setItem(KEY,v); }catch(e){} try{ if(parent.__FLOW) parent.__FLOW.mem[KEY]=v }catch(e){} }
+  };
+  let S = (function(){
+    try{ const h=location.hash.slice(1); if(h.indexOf('o=')===0) return unpack(h.slice(2)); }catch(e){}
+    try{ const s=store.get(); if(s) return merge(DEF,JSON.parse(s)); }catch(e){}
+    return clone(DEF);
+  })();
+  function save(){ store.set(JSON.stringify(S)); }
+  let fresh=false; try{ fresh = window.parent!==window && !!parent.__FLOW && parent.__FLOW.consumeFresh(); }catch(e){}
+  if(fresh || /[?&]new=1/.test(location.search)){ S=clone(DEF); save(); }
+  function set(fn){ fn(S); save(); }
+  function reset(){ S=clone(DEF); save(); }
+
+  /* ----- חישוב ----- */
+  const parseDate = s => { const p=String(s).split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); };
+  const dateKey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const catKey = d => HOLIDAYS.indexOf(dateKey(d))>=0 ? 'hol' : d.getDay()>=5 ? 'wknd' : d.getDay()===4 ? 'thu' : 'mid';
+  const toMin = v => { const p=String(v).split(':').map(Number); return p[0]*60+p[1]; };
+  const isWinter = d => WINTER.months.indexOf(d.getMonth())>=0;
+  function calc(){
+    const d=parseDate(S.date), key=catKey(d), c=CATS[key], win=isWinter(d);
+    const ppBase=c.pp-(win?WINTER.off:0), kash=KASH.find(k=>k.id===S.kashrut)||null, ppFinal=ppBase+(kash?kash.add:0);
+    const billable=Math.max(S.guests,c.min), food=billable*ppFinal;
+    const adj=[];
+    MENU.forEach(m=>{ const st=S.menu[m.id]||{n:m.base,mode:null}, extra=Math.max(0,st.n-m.base);
+      if(extra&&st.mode) adj.push({id:'m_'+m.id,group:'תפריט',name:'+'+extra+' '+m.plural,sub:'לכל אורח',value:extra*m.unit*billable,mode:st.mode}); });
+    const h=S.hours, sm=toMin(h.start), em=((toMin(h.end)-sm)+1440)%1440, dur=Math.max(180,em), extraH=Math.max(0,Math.ceil((dur-INCL_H*60)/60));
+    if(extraH&&h.extraMode) adj.push({id:'hours',group:'שעות',name:extraH===1?'שעה נוספת':extraH+' שעות נוספות',sub:'סיום ב-'+h.end,value:extraH*HOUR_PRICE,mode:h.extraMode});
+    OPTS.forEach(o=>{ const m=S.opts[o.id]; if(m) adj.push({id:'o_'+o.id,group:'אפשרויות',name:o.name,sub:'תוספת לערב',value:o.price,mode:m}); });
+    UPS.forEach(u=>{ if(S.ups.indexOf(u.id)>=0) adj.push({id:'u_'+u.id,group:'שדרוגים',name:u.name,sub:u.tag,value:u.value,mode:'gift'}); });
+    let paid=0,gift=0; adj.forEach(a=>{ if(a.mode==='paid') paid+=a.value; else gift+=a.value; });
+    const total=food+paid, dep=Math.round(total*DEP_PCT/100);
+    const eventD=d, finDate=new Date(d.getTime()-7*864e5);
+    return {d,key,cat:c,win,ppBase,kash,ppFinal,minG:c.min,billable,food,adj,paid,gift,total,original:total+gift,dep,fin:total-dep,finDate,
+            extraH,dur,eventD};
+  }
+
+  /* ----- ניווט ----- */
+  const STEPS = [['06-date.html','תאריך'],['07-guests.html','מוזמנים'],['02-menu.html','תפריט'],['03-kashrut.html','כשרות'],['04-hours.html','שעות'],['05-specials.html','הטבות'],['08-terms.html','תשלום'],['09-couple-access.html','כניסת הזוג']];
+  function go(file){ try{ if(window.parent!==window && parent.__FLOW){ parent.__FLOW.go(file); return } }catch(e){} location.href = file; }
+  function wireSteps(){ document.querySelectorAll('.steps span').forEach(sp=>{ const t=sp.textContent.trim(); const s=STEPS.find(x=>x[1]===t); if(!s) return; sp.style.cursor='pointer'; sp.onclick=()=>go(s[0]); }); }
+  if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded',wireSteps);
+
+  /* ----- מיתוג: צבעים, גופנים ושם האולם ----- */
+  (function brand(){
+    const t=V.theme||{}, r=document.documentElement.style;
+    const map={accent:'--accent',accentDeep:'--accent-deep',accentSoft:'--accent-soft',cream:'--cream',ink:'--ink'};
+    Object.keys(map).forEach(k=>{ if(t[k]) r.setProperty(map[k],t[k]); });
+    function font(name,varName,fallback){ if(!name||typeof document==='undefined') return; r.setProperty(varName,"'"+name+"',"+fallback);
+      const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+')+':wght@300;400;500;600;700&display=swap'; document.head.appendChild(l); }
+    font(t.serifFont,'--serif','Georgia,serif'); font(t.sansFont,'--sans','system-ui,sans-serif');
+    if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded',()=>{ if(V.name) document.querySelectorAll('.vn').forEach(e=>e.textContent=V.name); });
+  })();
+
+  /* ----- קישור לטלפון ----- */
+  function phoneLink(base){ base=(base||'').replace(/\/+$/,''); return (base?base+'/':'')+'couple.html#o='+pack(S); }
+
+  const fmt = n => '₪ '+Math.round(n).toLocaleString('he-IL');
+  const fd = (d,o) => new Date(d).toLocaleDateString('he-IL',o||{day:'numeric',month:'long',year:'numeric'});
+  return {V,CATS,KASH,MENU,OPTS,UPS,WINTER,INCL_H,HOUR_PRICE,DEP_PCT,CANCEL,STEPS,
+    state:()=>S, set, reset, calc, pack, unpack, phoneLink, go, parseDate, dateKey, catKey, isWinter, toMin, fmt, fd};
+})();

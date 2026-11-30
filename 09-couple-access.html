@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כניסת הזוג</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script><script src="sync.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.steps{display:flex;gap:6px;align-items:center;font:400 .85rem var(--sans);color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px}
+.steps span.done{color:var(--accent-deep)}
+.steps span.on{background:var(--ink);color:#fff}
+.steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.who{font-size:.85rem;color:var(--muted)}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:34px;margin-top:30px;box-shadow:0 24px 60px rgba(60,50,30,.05)}
+.card h2{font:400 1.5rem/1.2 var(--serif);margin:0 0 4px}
+.card .sub{margin:0 0 24px;color:var(--muted);font-size:.92rem}
+
+/* טופס */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f{display:block}
+.f input{width:100%;border:1px solid var(--line);background:var(--cream);border-radius:18px;padding:16px 20px;font:300 1.25rem var(--sans);color:var(--ink);outline:0;transition:border-color .25s,box-shadow .25s,background .25s}
+.f input::placeholder{color:#B5B0A5}
+.f input:focus{border-color:var(--accent);background:var(--paper);box-shadow:0 12px 30px rgba(94,136,163,.16)}
+.f input.tel{direction:ltr;text-align:right;letter-spacing:.04em}
+.f small{display:block;margin-top:8px;color:var(--muted);font-size:.8rem;min-height:1.2em}
+.btn{display:inline-block;border:0;border-radius:999px;padding:17px 34px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s;margin-top:26px}
+.btn:hover:not(:disabled){background:var(--accent-deep);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.btn.s{background:transparent;color:var(--accent-deep);border:1px solid var(--accent);box-shadow:none;margin-right:10px}
+
+/* QR */
+.qrbox{display:none;margin-top:30px}
+.qrbox.show{display:block;animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.qrcard{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;background:linear-gradient(135deg,#fff,#F2F7FA);border:1px solid var(--accent);border-radius:34px;padding:40px 44px;box-shadow:0 34px 80px rgba(94,136,163,.2)}
+.qrwrap{position:relative;width:340px;height:340px;max-width:100%;border-radius:26px;background:#fff;padding:26px;border:1px solid var(--line);box-shadow:0 18px 44px rgba(60,50,30,.1)}
+.qrwrap canvas,.qrwrap img{display:block;width:100%!important;height:100%!important}
+.qrwrap .fake{width:100%;height:100%;display:grid;grid-template-columns:repeat(25,1fr);gap:0}
+.qrwrap .fake i{display:block;background:transparent}
+.qrwrap .fake i.k{background:#23262B}
+.qrtxt h3{font:300 2.2rem/1.15 var(--serif);margin:0 0 10px}
+.qrtxt p{margin:0 0 18px;color:var(--muted);max-width:36ch}
+.chk{display:grid;gap:10px;color:var(--ink);font-size:.95rem}
+.chk div{display:flex;align-items:center;gap:12px}
+.chk svg{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--accent);fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.demo{margin-top:18px;color:var(--muted);font-size:.85rem}
+
+/* סיכום */
+aside{position:sticky;top:96px}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px;box-shadow:0 30px 70px rgba(60,50,30,.08)}
+.sum h2{font:400 1.5rem var(--serif);margin:0 0 4px}
+.sum .sub{color:var(--muted);font-size:.88rem;margin:0 0 20px}
+.lines{display:grid;border-top:1px solid var(--line)}
+.lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 0;font-size:.95rem}
+.lines>div+div{border-top:1px solid var(--line)}
+.lines span{color:var(--muted)}
+.lines b{font-weight:500;white-space:nowrap}
+.total{margin-top:14px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 24px}
+.total small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:10px}
+.total b{display:block;font:300 2.4rem/1 var(--serif);letter-spacing:-.01em}
+.tl{margin-top:22px;display:grid;gap:0}
+.tl div{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:.92rem;color:var(--muted);position:relative}
+.tl div+div::before{content:"";position:absolute;right:11px;top:-12px;width:1px;height:24px;background:var(--line)}
+.tl i{flex:none;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;transition:.35s}
+.tl i svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:.35s}
+.tl div.ok{color:var(--ink)}
+.tl div.ok i{background:var(--accent);border-color:var(--accent)}
+.tl div.ok i svg{opacity:1}
+.tl div.wait i{border-color:var(--accent);animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 6px rgba(94,136,163,.2)}}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}.grid{grid-template-columns:1fr}.qrcard{grid-template-columns:1fr;padding:28px 22px;justify-items:center;text-align:center}.qrtxt p{margin-left:auto;margin-right:auto}.card{padding:24px 18px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="steps"><span class="done"><i></i>תאריך</span><span class="done"><i></i>מוזמנים</span><span class="done"><i></i>תפריט</span><span class="done"><i></i>כשרות</span><span class="done"><i></i>שעות</span><span class="done"><i></i>הטבות</span><span class="done"><i></i>תשלום</span><span class="on"><i></i>כניסת הזוג</span></div>
+  <div class="who">הצעה ל: נועה ואורי</div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">שלב 8 · כניסת הזוג</p>
+    <h1>הזוג מקבלים את ההצעה בטלפון</h1>
+    <p class="lead">מזינים שם וטלפון, והזוג סורקים קוד מהמסך. בלי סיסמה ובלי הרשמה: הקוד מכניס אותם מיד.</p>
+
+    <div class="card">
+      <h2>פרטי הזוג</h2>
+      <p class="sub">שם הזוג ומספר טלפון אחד לפחות.</p>
+      <div class="grid">
+        <label class="f"><span class="lbl">שם הזוג</span><input id="nm" placeholder="למשל: נועה ואורי" value="נועה ואורי" autocomplete="off"><small>כך יופיעו בהצעה</small></label>
+        <label class="f"><span class="lbl">טלפון</span><input id="tel" class="tel" inputmode="tel" placeholder="050-0000000" autocomplete="off"><small id="telh">מספר נייד של אחד מבני הזוג</small></label>
+      </div>
+      <label class="f" style="margin-top:20px"><span class="lbl">כתובת האתר (כדי שהקוד יפתח בטלפון)</span><input id="base" class="tel" placeholder="http://192.168.1.20:8000" autocomplete="off"><small id="baseh"></small></label>
+      <button class="btn" id="go" disabled>יצירת כניסה לזוג</button>
+    </div>
+
+    <div class="qrbox" id="qrbox">
+      <div class="qrcard">
+        <div class="qrwrap" id="qr"></div>
+        <div class="qrtxt">
+          <span class="lbl">סרקו עם הטלפון</span>
+          <h3 id="qh">נועה ואורי, ההצעה מחכה לכם</h3>
+          <p>פתחו את המצלמה וכוונו אל הקוד. ההצעה, התפריט והשעות יופיעו מיד בטלפון.</p>
+          <div class="chk">
+            <div><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>ללא סיסמה</div>
+            <div><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>הכול שמור וזמין בבית</div>
+          </div>
+        </div>
+      </div>
+      <p class="demo"><span id="linkTxt"></span><br><button class="btn s" id="openPhone" style="margin-top:12px;padding:9px 20px;font-size:.88rem">פתיחת מסך הזוג כאן</button> <button class="btn s" id="scan" style="margin-top:12px;padding:9px 20px;font-size:.88rem">הדמיה: הזוג סרקו</button> <button class="btn" id="closeDeal" style="margin-top:12px;padding:9px 20px;font-size:.88rem">סימון: הזוג סגרו עם האולם</button></p>
+    </div>
+  </main>
+
+  <aside>
+    <div class="sum">
+      <h2>סיכום</h2>
+      <p class="sub">יום חמישי · 27 במאי 2027</p>
+      <div class="lines"><div><span>מוזמנים</span><b>180</b></div><div><span>חבילה</span><b>שף · מהדרין</b></div><div><span>מקדמה</span><b>₪ 23,419</b></div></div>
+      <div class="total"><small>סה"כ</small><b>₪ 117,095</b></div>
+      <div class="tl" id="tl"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CHK = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
+const state = {created:false, scanned:false};
+const C0 = Offer.calc();
+
+/* סיכום בצד, מהנתונים של ההצעה */
+document.querySelector('.sum .sub').textContent = C0.d.toLocaleDateString('he-IL',{weekday:'long'})+' · '+Offer.fd(C0.d);
+document.querySelector('.sum .lines').innerHTML = `<div><span>מוזמנים</span><b>${C0.billable}</b></div><div><span>כשרות</span><b>${C0.kash?C0.kash.name:'—'}</b></div><div><span>מקדמה</span><b>${Offer.fmt(C0.dep)}</b></div>`;
+document.querySelector('.sum .total b').textContent = Offer.fmt(C0.total);
+$('nm').value = Offer.state().couple.names || '';
+$('tel').value = Offer.state().couple.phone || '';
+
+function tl(){
+  const items = [
+    ['ok','ההצעה נשמרה'],
+    [state.created?'ok':'', 'כניסה לזוג נוצרה'],
+    [state.scanned?'ok':(state.created?'wait':''), state.scanned?'הזוג נכנסו לאפליקציה':'ממתינים לסריקה'],
+    [CoupleSync.get()==='closed'?'ok':'', CoupleSync.get()==='closed'?'סגרו, מצב הכנת האירוע נפתח אצל הזוג':'ממתינים לסגירה עם האולם']
+  ];
+  $('tl').innerHTML = items.map(([c,t])=>`<div class="${c}"><i>${CHK}</i>${t}</div>`).join('');
+}
+function fmtTel(v){ const d=v.replace(/\D/g,'').slice(0,10); return d.length>3 ? d.slice(0,3)+'-'+d.slice(3) : d; }
+function valid(){
+  const d=$('tel').value.replace(/\D/g,'');
+  const ok = $('nm').value.trim().length>1 && /^05\d{8}$/.test(d);
+  $('go').disabled=!ok;
+  $('telh').textContent = d.length && !/^05\d{8}$/.test(d) ? 'מספר נייד ישראלי, 10 ספרות' : 'מספר נייד של אחד מבני הזוג';
+  return ok;
+}
+$('tel').addEventListener('input',e=>{ e.target.value=fmtTel(e.target.value); valid() });
+$('nm').addEventListener('input',valid);
+
+/* כתובת בסיס: אם הדף נפתח ב-http, היא מתמלאת לבד */
+function defBase(){
+  if(window.VENUE && VENUE.coupleUrl) return VENUE.coupleUrl;
+  if(location.protocol.indexOf('http')===0) return location.origin+location.pathname.replace(/[^\/]*$/,'');
+  try{ return localStorage.getItem('offerBase')||''; }catch(e){ return ''; }
+}
+$('base').value = defBase();
+function baseHint(){
+  const b=$('base').value.trim();
+  $('baseh').textContent = b ? 'הקוד יפתח את מסך הזוג מהכתובת הזו.' : 'הדף נפתח מקובץ במחשב, ולכן צריך להכניס כתובת שהטלפון יכול להגיע אליה (אתר באינטרנט או הרשת הביתית).';
+}
+$('base').addEventListener('input',()=>{ try{ localStorage.setItem('offerBase',$('base').value.trim()); }catch(e){} baseHint(); });
+baseHint();
+
+function fakeQR(el){
+  let seed=7, rnd=()=> (seed=(seed*9301+49297)%233280)/233280;
+  const N=25, cells=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const inF=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7, edge=(a,b)=>{const dx=x-a,dy=y-b;return dx===0||dx===6||dy===0||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4)};
+    let k;
+    if(inF(0,0)) k=edge(0,0); else if(inF(N-7,0)) k=edge(N-7,0); else if(inF(0,N-7)) k=edge(0,N-7); else k=rnd()>.5;
+    cells.push(`<i class="${k?'k':''}"></i>`);
+  }
+  el.innerHTML=`<div class="fake">${cells.join('')}</div>`;
+}
+function makeQR(el,text){
+  try{ const qr=qrcode(0,'L'); qr.addData(text); qr.make(); el.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); const s=el.querySelector('svg'); if(s){ s.style.width='100%'; s.style.height='100%'; s.style.display='block'; } }
+  catch(e){ fakeQR(el); }
+}
+let link = '';
+$('go').addEventListener('click',()=>{
+  Offer.set(s=>{ s.couple.names=$('nm').value.trim(); s.couple.phone=$('tel').value; });
+  state.created=true; $('qh').textContent = $('nm').value.trim()+', ההצעה מחכה לכם';
+  link = Offer.phoneLink($('base').value.trim());
+  makeQR($('qr'),link);
+  const short = link.length>70 ? link.slice(0,52)+'…' : link;
+  $('linkTxt').textContent = $('base').value.trim() ? 'הקוד פותח: '+short : 'שימו לב: אין כתובת אתר, ולכן הקוד לא יפתח בטלפון עד שתוסיפו אחת.';
+  $('qrbox').classList.add('show'); $('qrbox').scrollIntoView({behavior:'smooth',block:'center'}); tl();
+});
+$('openPhone').addEventListener('click',()=>{
+  const b=$('base').value.trim() || (location.href.replace(/[^\/]*$/,''));
+  window.open(Offer.phoneLink(b),'_blank');
+});
+$('scan').addEventListener('click',()=>{ state.scanned=true; tl(); });
+if(window.VENUE && VENUE.coupleUrl) $('closeDeal').style.display='none'; /* אתר נפרד לזוג: הסימון יעבוד כשיהיה שרת */
+$('closeDeal').addEventListener('click',()=>{ CoupleSync.set('closed'); tl(); });
+CoupleSync.on(()=>tl());
+tl(); valid();
+</script>
+</body>
+</html>

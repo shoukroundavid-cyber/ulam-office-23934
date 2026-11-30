@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעקב משימות זוגות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4; --night:#14263d; --warn:#8A6A3D; --warn-soft:#F6EEDF;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.who{font-size:.9rem;color:var(--muted)}
+.page{max-width:1100px;margin:0 auto;padding:44px 40px 90px}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 10px}
+.lead{color:var(--muted);max-width:60ch;margin:0}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.sc{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:20px 22px}
+.sc small{display:block;color:var(--muted);font-size:.82rem}
+.sc b{display:block;font:300 2.4rem/1.1 var(--serif);margin-top:6px}
+.sc.dark{background:var(--night);border-color:var(--night);color:#fff}
+.sc.dark small{color:#9fb7cc}
+.fl{display:flex;gap:8px;margin:30px 0 16px}
+.fl button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 18px;font:400 .9rem var(--sans);color:var(--muted);cursor:pointer}
+.fl button.on{background:var(--night);border-color:var(--night);color:#fff}
+.cp{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:24px 28px;margin-bottom:14px;display:grid;grid-template-columns:1.1fr 1.3fr auto;gap:28px;align-items:center;box-shadow:0 24px 60px rgba(60,50,30,.04)}
+.nm b{display:block;font:400 1.4rem/1.2 var(--serif)}
+.nm span{color:var(--muted);font-size:.9rem}
+.st{display:inline-block;margin-top:8px;font:500 .74rem var(--sans);border-radius:999px;padding:4px 12px}
+.st.ok{background:var(--accent-soft);color:var(--accent-deep)}
+.st.warn{background:var(--warn-soft);color:var(--warn)}
+.pr .row{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-bottom:7px}
+.pr .row b{color:var(--ink);font-weight:500}
+.bar{height:7px;border-radius:99px;background:var(--sand);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,#8DB3CB,#46687F)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips em{font:500 .76rem var(--sans);font-style:normal;border-radius:999px;padding:3px 11px;background:var(--warn-soft);color:var(--warn)}
+.chips em.v{background:var(--accent-soft);color:var(--accent-deep)}
+.act{display:flex;flex-direction:column;gap:8px}
+.btn{border:0;border-radius:999px;padding:11px 22px;background:var(--accent);color:#fff;font:500 .9rem var(--sans);cursor:pointer;white-space:nowrap;box-shadow:0 10px 26px rgba(94,136,163,.28);transition:.2s}
+.btn:hover{background:var(--accent-deep)}
+.btn.s{background:transparent;color:var(--accent-deep);border:1px solid var(--accent);box-shadow:none}
+.note{margin-top:26px;color:var(--muted);font-size:.84rem}
+#toast{position:fixed;bottom:30px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-size:.92rem;opacity:0;pointer-events:none;transition:.3s;z-index:40}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.md{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(35,38,43,.45);backdrop-filter:blur(3px)}
+.md.on{display:grid}
+.mb{width:min(460px,92vw);background:var(--cream);border-radius:30px;padding:28px}
+.mb h3{font:400 1.5rem var(--serif);margin:0 0 4px}
+.mb p{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--line);background:var(--paper);border-radius:18px;margin-bottom:8px;cursor:pointer;width:100%;font:400 .95rem var(--sans);color:var(--ink);transition:.2s}
+.opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+.opt span{color:var(--muted);font-size:.84rem}
+@media (max-width:860px){.page{padding:28px 20px 70px}.top{padding:16px 20px}.sum{grid-template-columns:1fr 1fr}.cp{grid-template-columns:1fr;gap:16px}.act{flex-direction:row}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+</head>
+<body>
+<header class="top"><div class="vn" id="vn"></div><div class="who">מסך ניהול · <b>מעקב משימות</b></div></header>
+<div class="page">
+  <p class="eyebrow">זוגות פעילים</p>
+  <h1>איפה כל זוג<br>בתכנון</h1>
+  <p class="lead">רואים מי מתקדם ומי תקוע, ושולחים תזכורת או מציעים ספק של האולם בלחיצה. הזוג מאשר, ושום דבר לא נשלח בלי הסכמתו.</p>
+  <div class="sum" id="sum"></div>
+  <div class="fl" id="fl"></div>
+  <div id="list"></div>
+  <p class="note">הנתונים במסך הזה הם דוגמה, מלבד הזוג הראשון שנבנה מההצעה האחרונה בדפדפן.</p>
+</div>
+<div class="md" id="md"><div class="mb" id="mb"></div></div>
+<div id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const VN = Offer.V.name || 'האולם'; $('vn').textContent = VN;
+const C = Offer.calc(), S0 = Offer.state();
+const fd = d => d.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+const daysTo = d => Math.max(0,Math.ceil((d-new Date())/864e5));
+const mk = n => { const d=new Date(); d.setDate(d.getDate()+n); return d };
+const COUPLES = [
+  {n:S0.couple.names||'נועה ואורי', d:C.d, done:2,  tot:13, urgent:['לסגור צלם'], vendors:0},
+  {n:'דנה ויובל',   d:mk(96),  done:9,  tot:13, urgent:[], vendors:3},
+  {n:'מיכל ושחר',   d:mk(210), done:3,  tot:13, urgent:['לסגור DJ','לסגור פרחים'], vendors:0},
+  {n:'רוני ועמית',  d:mk(150), done:5,  tot:13, urgent:['לסגור צלם'], vendors:1},
+  {n:'שירה ותומר',  d:mk(320), done:2,  tot:13, urgent:[], vendors:0}
+].map(c=>({...c, help: c.urgent.length>0 && c.done/c.tot < .4}));
+let filt='all';
+function render(){
+  const urg=COUPLES.reduce((a,c)=>a+c.urgent.length,0), help=COUPLES.filter(c=>c.help).length, vend=COUPLES.reduce((a,c)=>a+c.vendors,0);
+  $('sum').innerHTML=`<div class="sc"><small>זוגות פעילים</small><b>${COUPLES.length}</b></div><div class="sc"><small>משימות דחופות פתוחות</small><b>${urg}</b></div><div class="sc"><small>ספקים שנסגרו דרך האפליקציה</small><b>${vend}</b></div><div class="sc dark"><small>זוגות שזקוקים לתשומת לב</small><b>${help}</b></div>`;
+  $('fl').innerHTML=[['all','הכול'],['help','זקוקים לעזרה'],['ok','במסלול']].map(k=>`<button class="${filt===k[0]?'on':''}" data-f="${k[0]}">${k[1]}</button>`).join('');
+  const L=COUPLES.filter(c=>filt==='all'||(filt==='help'?c.help:!c.help));
+  $('list').innerHTML=L.map((c,i)=>{ const p=Math.round(c.done/c.tot*100); return `<div class="cp"><div class="nm"><b>${c.n}</b><span>${fd(c.d)} · עוד ${daysTo(c.d)} ימים</span><br><span class="st ${c.help?'warn':'ok'}">${c.help?'זקוקים לעזרה':'במסלול'}</span></div>
+    <div class="pr"><div class="row"><span>הושלמו <b>${c.done}</b> מתוך ${c.tot} משימות</span><b>${p}%</b></div><div class="bar"><b style="width:${p}%"></b></div>
+      <div class="chips">${c.urgent.map(u=>`<em>דחוף: ${u}</em>`).join('')}${c.vendors?`<em class="v">${c.vendors} ספקים נסגרו</em>`:''}${!c.urgent.length&&!c.vendors?'<span style="color:var(--muted);font-size:.84rem">אין משימות דחופות</span>':''}</div></div>
+    <div class="act"><button class="btn" data-rem="${COUPLES.indexOf(c)}">שליחת תזכורת</button><button class="btn s" data-sug="${COUPLES.indexOf(c)}">הצעת ספק</button></div></div>` }).join('') || '<p class="lead">אין זוגות בקבוצה הזו.</p>';
+}
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2600) }
+function modal(html){ $('mb').innerHTML=html; $('md').classList.add('on') }
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'); if(f){ filt=f.dataset.f; render(); return }
+  const r=e.target.closest('[data-rem]'); if(r){ const c=COUPLES[+r.dataset.rem]; const u=c.urgent[0]||'המשימה הבאה';
+    modal(`<h3>תזכורת ל${c.n}</h3><p>זו ההודעה שהם יקבלו. הם יכולים לבטל תזכורות בכל רגע.</p><div class="opt" style="cursor:default;display:block;line-height:1.6">היי, כדאי ${u} השבוע. רוצים שנציג לכם את הספקים של ${VN}?</div><button class="btn" style="width:100%;margin-top:8px" data-send="תזכורת לדוגמה נשלחה ל${c.n}">שליחה</button><button class="btn s" style="width:100%;margin-top:8px" data-x>ביטול</button><p style="margin-top:12px;font-size:.8rem">בדמו אין שליחה אמיתית.</p>`); return }
+  const s=e.target.closest('[data-sug]'); if(s){ const c=COUPLES[+s.dataset.sug]; const cats=((Offer.V.vendors||{}).categories||[]).filter(x=>x.list&&x.list.length);
+    modal(`<h3>הצעת ספק ל${c.n}</h3><p>בחרו ספק של האולם. הזוג יראה את ההצעה בצ'אט עם המלווה, ויחליט בעצמו.</p>${cats.map(k=>k.list.map(v=>`<button class="opt" data-send="הצעה על ${v.name} (${k.name}) נשלחה ל${c.n}">${v.name}<span>${k.name} · ₪ ${v.lo/1000}–${v.hi/1000}K</span></button>`).join('')).join('')}<button class="btn s" style="width:100%;margin-top:6px" data-x>ביטול</button>`); return }
+  const sd=e.target.closest('[data-send]'); if(sd){ $('md').classList.remove('on'); toast(sd.dataset.send+' (דמו)'); return }
+  if(e.target.closest('[data-x]')||e.target===$('md')) $('md').classList.remove('on');
+});
+render();
+</script>
+</body>
+</html>

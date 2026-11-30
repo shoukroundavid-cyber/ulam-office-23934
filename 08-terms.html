@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תשלום ותנאים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.steps{display:flex;gap:6px;align-items:center;font:400 .85rem var(--sans);color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px}
+.steps span.done{color:var(--accent-deep)}
+.steps span.on{background:var(--ink);color:#fff}
+.steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.who{font-size:.85rem;color:var(--muted)}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+.blk{margin-top:30px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:32px 34px;box-shadow:0 24px 60px rgba(60,50,30,.05)}
+.card h2{font:400 1.5rem/1.2 var(--serif);margin:0 0 4px}
+.card .sub{margin:0 0 24px;color:var(--muted);font-size:.92rem}
+
+/* לוח תשלומים */
+.split{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--sand);margin:6px 0 26px}
+.split i{display:block;height:100%}
+.split .a{background:var(--accent);flex:var(--dep)}
+.split .b{background:var(--accent-soft);flex:calc(100 - var(--dep))}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pay{border:1px solid var(--line);border-radius:24px;padding:24px 24px 22px;background:var(--cream)}
+.pay.first{background:linear-gradient(180deg,#fff,#F2F7FA);border-color:var(--accent)}
+.pay .when{font:500 .8rem var(--sans);letter-spacing:.06em;color:var(--accent-deep);margin-bottom:12px}
+.pay .amt{font:300 2.3rem/1 var(--serif);letter-spacing:-.01em}
+.pay .pct{margin-top:6px;color:var(--muted);font-size:.9rem}
+.pay .dt{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+
+/* תוקף */
+.valid{display:flex;align-items:center;gap:20px}
+.pulse{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}
+.pulse::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.25;animation:pulse 2.2s ease-out infinite}
+.pulse svg{position:relative;width:26px;height:26px;fill:none;stroke:var(--accent-deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pulse{0%{transform:scale(.8);opacity:.5}100%{transform:scale(1.5);opacity:0}}
+.valid b{display:block;font:400 1.25rem var(--serif);margin-bottom:2px}
+.valid p{margin:0;color:var(--muted);font-size:.92rem}
+
+/* טבלת ביטול */
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+th{font:500 .72rem var(--sans);letter-spacing:.12em;color:var(--muted);text-align:right;padding:0 16px 4px}
+td{padding:16px;background:var(--cream);font-size:.95rem;vertical-align:middle}
+td:first-child{border-radius:0 18px 18px 0;font:400 1rem var(--sans)}
+td:last-child{border-radius:18px 0 0 18px}
+tr.cur td{background:var(--accent-soft);box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent)}
+tr.cur td:first-child{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent),inset -1px 0 0 var(--accent)}
+tr.cur td:last-child{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent),inset 1px 0 0 var(--accent)}
+.cell b{display:block;font:300 1.35rem var(--serif)}
+.cell small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:5px;border-radius:99px;background:rgba(35,38,43,.08);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent-deep)}
+.here{display:inline-block;margin-right:10px;font:500 .72rem var(--sans);color:#fff;background:var(--accent-deep);border-radius:999px;padding:3px 10px;vertical-align:middle}
+.tip{margin-top:18px;color:var(--muted);font-size:.9rem}
+
+/* סיכום */
+aside{position:sticky;top:96px}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px;box-shadow:0 30px 70px rgba(60,50,30,.08)}
+.sum h2{font:400 1.5rem var(--serif);margin:0 0 4px}
+.sum .sub{color:var(--muted);font-size:.88rem;margin:0 0 20px}
+.lines{display:grid;border-top:1px solid var(--line)}
+.lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 0;font-size:.95rem}
+.lines>div+div{border-top:1px solid var(--line)}
+.lines span{color:var(--muted)}
+.lines b{font-weight:500;white-space:nowrap}
+.total{margin-top:14px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 24px}
+.total small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:10px}
+.total b{display:block;font:300 2.6rem/1 var(--serif);letter-spacing:-.01em}
+.total span{display:block;margin-top:10px;font-size:.85rem;color:#c7ccd2}
+.btn{display:block;width:100%;margin-top:18px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
+.btn:hover{background:var(--accent-deep)}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}.pays{grid-template-columns:1fr}.card{padding:24px 18px}td{padding:12px}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="steps"><span class="done"><i></i>תאריך</span><span class="done"><i></i>מוזמנים</span><span class="done"><i></i>תפריט</span><span class="done"><i></i>כשרות</span><span class="done"><i></i>שעות</span><span class="done"><i></i>הטבות</span><span class="on"><i></i>תשלום</span></div>
+  <div class="who">הצעה ל: נועה ואורי</div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">שלב 7 · תשלום ותנאים</p>
+    <h1>איך משלמים, ומה התנאים</h1>
+    <p class="lead">שני תשלומים: מקדמה בשמירת התאריך, ויתרה לפני האירוע. מתחת: ההצעה, ותנאי הביטול ושינוי התאריך.</p>
+
+    <div class="blk card">
+      <h2>לוח תשלומים</h2>
+      <p class="sub">מקדמה ותשלום סופי.</p>
+      <div class="split" id="split"></div>
+      <div class="pays" id="pays"></div>
+    </div>
+
+    <div class="blk card">
+      <div class="valid">
+        <div class="pulse"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div>
+        <div><b>ההצעה תקפה</b><p id="validTxt"></p></div>
+      </div>
+    </div>
+
+    <div class="blk card">
+      <h2>ביטול ושינוי תאריך</h2>
+      <p class="sub">האחוז מסכום ההצעה, לפי הזמן שנשאר עד האירוע. השורה שלכם מסומנת.</p>
+      <table>
+        <thead><tr><th>זמן לפני האירוע</th><th>ביטול</th><th>שינוי תאריך</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="tip">אחוזים בדוגמה בלבד. התנאים המלאים בחוזה הרשמי.</p>
+    </div>
+  </main>
+
+  <aside>
+    <div class="sum">
+      <h2>סיכום ההצעה</h2>
+      <p class="sub" id="sub"></p>
+      <div class="lines" id="lines"></div>
+      <div class="total"><small>סה"כ כולל הכול</small><b id="tot">0</b><span>ללא עלויות נסתרות</span></div>
+      <button class="btn" onclick="Offer.go('09-couple-access.html')">המשך לכניסת הזוג</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const C0 = Offer.calc(); const TOTAL = C0.total, DEP_PCT = Offer.DEP_PCT;   /* סכום ההצעה ואחוז המקדמה */
+const EVENT = C0.d, TODAY = new Date();
+const ROWS = Offer.CANCEL;
+const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
+const fd = d => d.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+const $ = id => document.getElementById(id);
+function tween(el,to,f){
+  const t0=performance.now(); (function s(t){const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(s)})(t0);
+}
+const months = Math.max(0,(EVENT-TODAY)/864e5/30.44);
+const curIdx = ROWS.findIndex(r=>months>=r.from);
+const dep = Math.round(TOTAL*DEP_PCT/100), fin = TOTAL-dep, finDate = new Date(EVENT.getTime()-7*864e5);
+
+$('sub').textContent = EVENT.toLocaleDateString('he-IL',{weekday:'long'})+' · '+fd(EVENT);
+$('split').style.setProperty('--dep',DEP_PCT);
+$('split').innerHTML = '<i class="a"></i><i class="b"></i>';
+$('pays').innerHTML = `
+  <div class="pay first"><div class="when">מקדמה · בשמירת התאריך</div><div class="amt">${fmt(dep)}</div><div class="pct">${DEP_PCT}% מסכום ההצעה</div><div class="dt">${fd(TODAY)}</div></div>
+  <div class="pay"><div class="when">תשלום סופי · לפני האירוע</div><div class="amt">${fmt(fin)}</div><div class="pct">${100-DEP_PCT}% מסכום ההצעה</div><div class="dt">עד ${fd(finDate)}</div></div>`;
+$('validTxt').textContent = `כל עוד התאריך ${fd(EVENT)} לא נתפס על ידי זוג אחר. שמירת התאריך מחייבת מקדמה.`;
+$('rows').innerHTML = ROWS.map((r,i)=>`<tr class="${i===curIdx?'cur':''}">
+  <td>${r.label}${i===curIdx?'<span class="here">אתם כאן</span>':''}</td>
+  <td><div class="cell"><b>${r.cancel}%</b><small>${fmt(TOTAL*r.cancel/100)}</small><div class="bar"><i style="width:${r.cancel}%"></i></div></div></td>
+  <td><div class="cell"><b>${r.change?r.change+'%':'ללא עלות'}</b><small>${r.change?fmt(TOTAL*r.change/100):'&nbsp;'}</small><div class="bar"><i style="width:${r.change}%"></i></div></div></td></tr>`).join('');
+$('lines').innerHTML = `<div><span>מקדמה (${DEP_PCT}%)</span><b>${fmt(dep)}</b></div><div><span>יתרה (${100-DEP_PCT}%)</span><b>${fmt(fin)}</b></div><div><span>יתרה עד</span><b>${fd(finDate)}</b></div>`;
+tween($('tot'),TOTAL,fmt);
+</script>
+</body>
+</html>

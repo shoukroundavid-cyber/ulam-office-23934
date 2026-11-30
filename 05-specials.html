@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הטבות בהצעה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.steps{display:flex;gap:6px;align-items:center;font:400 .85rem var(--sans);color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px}
+.steps span.done{color:var(--accent-deep)}
+.steps span.on{background:var(--ink);color:#fff}
+.steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.who{font-size:.85rem;color:var(--muted)}
+.page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;align-items:start}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
+h2.sec{font:400 1.6rem/1.2 var(--serif);margin:0}
+.lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+section.blk{margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}
+section.blk>p{margin:6px 0 22px;color:var(--muted);font-size:.92rem}
+
+/* רשימת הטבות */
+.grp{margin-top:26px}
+.grp:first-child{margin-top:0}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.grp-h a{color:var(--accent-deep);font-size:.85rem;text-decoration:none;border-bottom:1px solid rgba(70,104,127,.35)}
+.rows{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:6px 24px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .nm{display:flex;align-items:center;gap:14px;min-width:0}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent-deep)}
+.dot svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.row b{display:block;font:400 1.02rem/1.3 var(--sans)}
+.row small{display:block;color:var(--muted);font-size:.8rem}
+.row .val{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.row s{color:var(--muted);font-weight:300}
+.chip{display:inline-block;font:500 .75rem var(--sans);color:#fff;background:var(--accent-deep);border-radius:999px;padding:5px 12px}
+.row .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px 8px;border-radius:50%}
+.row .x:hover{background:var(--sand);color:var(--ink)}
+.row.new{animation:slide .55s ease both}
+@keyframes slide{from{opacity:0;transform:translateX(16px);background:var(--accent-soft)}to{opacity:1;transform:none;background:transparent}}
+.empty{padding:22px 0;color:var(--muted);font-size:.92rem}
+
+/* שדרוגים להוספה */
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.up{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:12px;transition:transform .35s,box-shadow .35s}
+.up:hover{transform:translateY(-4px);box-shadow:0 22px 46px rgba(60,50,30,.1)}
+.up .tag{font:500 .72rem var(--sans);letter-spacing:.12em;color:var(--accent)}
+.up h3{font:400 1.45rem/1.25 var(--serif);margin:0}
+.up p{margin:0;color:var(--muted);font-size:.9rem;min-height:2.6em}
+.up .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.up .v{font:300 1.4rem var(--serif)}
+.up .v small{display:block;font:400 .7rem var(--sans);color:var(--muted);letter-spacing:.06em}
+.add{border:1px solid var(--accent);background:transparent;color:var(--accent-deep);border-radius:999px;padding:9px 18px;font:500 .88rem var(--sans);cursor:pointer;transition:.2s}
+.add:hover{background:var(--accent-soft)}
+.up.used{opacity:.5}
+.up.used .add{display:none}
+.tip{margin-top:20px;color:var(--muted);font-size:.9rem}
+
+/* כרטיס מחיר */
+aside{position:sticky;top:96px}
+.price{background:var(--paper);border:1px solid var(--line);border-radius:32px;padding:34px 30px 30px;box-shadow:0 30px 70px rgba(60,50,30,.08);text-align:center}
+.price .was{font:300 1.7rem/1 var(--serif);color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.arrow{margin:14px auto 10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-deep)}
+.arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.price .now{font:300 3.2rem/1 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.price .cap{margin-top:10px;font-size:.85rem;color:var(--muted)}
+.save{margin:22px auto 0;display:inline-block;background:var(--accent-soft);color:var(--accent-deep);border-radius:999px;padding:9px 20px;font:500 .95rem var(--sans);transition:.3s}
+.save.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(.9)}100%{transform:scale(1)}}
+.split{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:10px;text-align:right;font-size:.92rem}
+.split div{display:flex;justify-content:space-between;gap:10px}
+.split span{color:var(--muted)}
+.btn{display:block;width:100%;margin-top:22px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
+.btn:hover{background:var(--accent-deep)}
+@media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="steps"><span class="done"><i></i>תאריך</span><span class="done"><i></i>מוזמנים</span><span class="done"><i></i>תפריט</span><span class="done"><i></i>כשרות</span><span class="done"><i></i>שעות</span><span class="on"><i></i>הטבות</span></div>
+  <div class="who">הצעה ל: נועה ואורי</div>
+</header>
+
+<div class="page">
+  <main>
+    <p class="eyebrow">שלב 6 · הטבות</p>
+    <h1>מה הזוג מקבל</h1>
+    <p class="lead">כל ההטבות שסוכמו בשלבים הקודמים במקום אחד, ואפשר להוסיף שדרוגים. המחיר המקורי מוצג מול המחיר שלכם.</p>
+
+    <section class="blk" style="border-top:0;padding-top:20px;margin-top:20px">
+      <div id="groups"></div>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec">הוספת שדרוג</h2>
+      <p>שדרוג נותן לזוג יותר, בלי לשנות את המחיר. הוא נכנס לרשימת ההטבות.</p>
+      <div class="ups" id="ups"></div>
+      <p class="tip">שדרוגים ומחירים בדוגמה בלבד.</p>
+    </section>
+  </main>
+
+  <aside>
+    <div class="price">
+      <span class="lbl">מחיר מקורי</span>
+      <div class="was" id="was">—</div>
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+      <span class="lbl">המחיר שלכם</span>
+      <div class="now" id="now">—</div>
+      <div class="cap">כולל הכול, ללא עלויות נסתרות</div>
+      <div class="save" id="save"></div>
+      <div class="split" id="split"></div>
+      <button class="btn" onclick="Offer.go('08-terms.html')">המשך ליצירת הצעה</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
+const $ = id => document.getElementById(id);
+const IC = {
+  m:'<path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M8 12c0-3 2-5 4-5s4 2 4 5M12 7V4"/>',
+  hours:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+  o:'<path d="M12 3v3M12 18v3M4.5 7.5l2 2M17.5 14.5l2 2M3 12h3M18 12h3M4.5 16.5l2-2M17.5 9.5l2-2"/><circle cx="12" cy="12" r="3.5"/>',
+  u1:'<path d="M12 3l2.4 5 5.6.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.6-.8Z"/>',
+  u2:'<path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9L3.3 14.7l.9-2.9-.9-2.9 2.4-1.8.9-2.9 3 .2Z"/><path d="m9 12 2 2 4-4"/>',
+  u3:'<path d="M7 3h10l-1 7a4 4 0 0 1-8 0Z"/><path d="M12 14v7M8 21h8"/>'
+};
+const icOf = a => a.id.indexOf('m_')===0?IC.m : a.id==='hours'?IC.hours : a.id.indexOf('o_')===0?IC.o : (IC[a.id.slice(2)]||IC.o);
+let justAdded = null;
+
+function tween(el,to,f){
+  const from=+el.dataset.v||0; el.dataset.v=to; if(from===to){el.textContent=f(to);return}
+  const t0=performance.now(); cancelAnimationFrame(el._r);
+  (function s(t){const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(s)})(t0);
+}
+function row(a,removable,isNew){
+  return `<div class="row ${isNew?'new':''}">
+    <div class="nm"><div class="dot"><svg viewBox="0 0 24 24">${icOf(a)}</svg></div><div><b>${a.name}</b><small>${a.sub||a.group}</small></div></div>
+    <div class="val"><s>${fmt(a.value)}</s><span class="chip">מתנה</span>${removable?`<button class="x" data-rm="${a.id.slice(2)}" aria-label="הסרה">✕</button>`:''}</div></div>`;
+}
+function draw(){
+  const C = Offer.calc(), used = new Set(Offer.state().ups);
+  const gifts = C.adj.filter(a=>a.mode==='gift'&&a.group!=='שדרוגים'), ups = C.adj.filter(a=>a.group==='שדרוגים'), paidL = C.adj.filter(a=>a.mode==='paid');
+  $('groups').innerHTML =
+    `<div class="grp"><div class="grp-h"><span class="lbl">מהשלבים הקודמים</span></div><div class="rows">${gifts.length?gifts.map(a=>row(a,false,false)).join(''):'<div class="empty">אין הטבות מהשלבים הקודמים</div>'}</div></div>`+
+    `<div class="grp"><div class="grp-h"><span class="lbl">שדרוגים</span></div><div class="rows">${ups.length?ups.map(a=>row(a,true,a.id==='u_'+justAdded)).join(''):'<div class="empty">עדיין לא נוספו שדרוגים</div>'}</div></div>`;
+  $('ups').innerHTML = Offer.UPS.map(u=>`<div class="up ${used.has(u.id)?'used':''}">
+    <span class="tag">${u.tag}</span><h3>${u.name}</h3><p>${u.desc}</p>
+    <div class="foot"><span class="v"><small>שווי</small>${fmt(u.value)}</span>${used.has(u.id)?'<span class="chip">נוסף</span>':`<button class="add" data-up="${u.id}">הוספה</button>`}</div></div>`).join('');
+  tween($('was'),C.original,fmt); tween($('now'),C.total,fmt);
+  $('save').textContent=`חיסכון של ${fmt(C.gift)}`; $('save').classList.remove('bump'); void $('save').offsetWidth; $('save').classList.add('bump');
+  $('split').innerHTML=`<div><span>${C.kash?'כשרות '+C.kash.name:'מחיר בסיס'}</span><b>${fmt(C.food)}</b></div>`+paidL.map(p=>`<div><span>${p.name}</span><b>${fmt(p.value)}</b></div>`).join('')+`<div><span>הטבות במתנה</span><b style="color:var(--accent-deep)">${fmt(C.gift)}</b></div>`;
+  justAdded=null;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-up]'); if(a){ const id=a.dataset.up; Offer.set(s=>{ if(s.ups.indexOf(id)<0) s.ups.push(id); }); justAdded=id; draw(); return; }
+  const r=e.target.closest('[data-rm]'); if(r){ const id=r.dataset.rm; Offer.set(s=>{ s.ups=s.ups.filter(x=>x!==id); }); draw(); }
+});
+draw();
+</script>
+</body>
+</html>

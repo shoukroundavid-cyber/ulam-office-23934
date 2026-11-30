@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח סגנון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.7 var(--sans)}
+.wrap{max-width:1040px;margin:0 auto;padding:56px 24px 90px}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font:300 clamp(2.4rem,6vw,3.6rem)/1.1 var(--serif);margin:0 0 14px;letter-spacing:-.01em}
+h2{font:400 1.9rem/1.2 var(--serif);margin:0 0 6px}
+.lead{max-width:56ch;color:var(--muted);margin:0}
+section{margin-top:72px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:28px}
+.sec-h small{color:var(--muted);font-size:.85rem}
+
+/* צבעים */
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.sw div{border-radius:20px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+.sw i{display:block;height:96px}
+.sw b{display:block;padding:12px 14px 0;font-weight:500;font-size:.92rem}
+.sw span{display:block;padding:0 14px 14px;color:var(--muted);font-size:.8rem;direction:ltr;text-align:right}
+
+/* כתב */
+.type{display:grid;gap:26px;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:36px}
+.t1{font:300 clamp(2.6rem,7vw,4rem)/1.05 var(--serif)}
+.t2{font:400 2rem/1.2 var(--serif)}
+.t3{font:500 1.15rem/1.4 var(--sans)}
+.t4{max-width:58ch;margin:0}
+.t5{font:400 .8rem/1.4 var(--sans);color:var(--muted);letter-spacing:.06em}
+.num{font:300 3.4rem/1 var(--serif);letter-spacing:-.01em}
+.lbl{display:block;font:500 11px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+
+/* רכיבים */
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{font:500 1rem/1 var(--sans);border:1px solid transparent;border-radius:999px;padding:17px 30px;cursor:pointer;transition:.25s}
+.btn.p{background:var(--accent);color:#fff;box-shadow:0 10px 26px rgba(94,136,163,.32)}
+.btn.p:hover{background:var(--accent-deep);transform:translateY(-1px)}
+.btn.s{background:transparent;color:var(--accent-deep);border-color:var(--accent)}
+.btn.s:hover{background:var(--accent-soft)}
+.btn.d{background:var(--ink);color:#fff}
+.link{color:var(--accent-deep);text-decoration:none;border-bottom:1px solid rgba(70,104,127,.35);padding-bottom:2px;font-weight:400}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 18px;font:400 .92rem/1 var(--sans);color:var(--ink)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
+.field{width:min(100%,320px)}
+.field label{display:block;font:500 11px/1 var(--sans);letter-spacing:.12em;color:var(--muted);margin-bottom:9px}
+.field div{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:15px 18px;font-size:1rem}
+.orn{display:flex;align-items:center;gap:14px;color:var(--line);margin:6px 0}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:var(--line)}
+.orn span{color:var(--accent);font-size:.8rem}
+
+/* כרטיסים */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:0 24px 60px rgba(60,50,30,.06)}
+.kv{display:grid}
+.kv>div{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0}
+.kv>div+div{border-top:1px solid var(--line)}
+.kv span{color:var(--muted)}
+.kv b{font:500 1rem var(--sans)}
+.kv .big b{font:300 1.7rem var(--serif)}
+
+/* טלפון */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center}
+.stage p{max-width:42ch}
+.phone{width:340px;margin:0 auto;border-radius:48px;background:#1b1d21;padding:11px;box-shadow:0 40px 90px rgba(40,35,20,.25)}
+.screen{border-radius:38px;background:var(--cream);overflow:hidden;height:730px;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:99px;background:#1b1d21;z-index:5}
+.bar{padding:46px 22px 10px;display:flex;justify-content:space-between;align-items:center}
+.vn{font:400 1.05rem var(--serif);letter-spacing:.01em}
+.av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent-deep);font:500 .8rem var(--sans)}
+.scroll{flex:1;overflow:hidden;padding:0 20px}
+.hero{position:relative;height:160px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#cfdde8 0%,#e9e2d4 62%,#f1e7d6 100%)}
+.hero::before{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:62%;height:84%;border-radius:200px 200px 0 0;background:linear-gradient(180deg,#f9efe0 0%,#f4e2c8 100%);box-shadow:inset 0 0 40px rgba(255,255,255,.7)}
+.hero::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:44%;height:66%;border-radius:200px 200px 0 0;border:1px solid rgba(94,136,163,.35);border-bottom:0}
+.hero .sun{position:absolute;top:30px;right:34px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,0) 70%)}
+.hero .grain{position:absolute;inset:0;opacity:.18;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.hero .cap{position:absolute;right:16px;bottom:14px;left:16px;z-index:2;color:#3b3d42}
+.hero .cap small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#6c7076;margin-bottom:6px}
+.hero .cap b{font:300 1.7rem/1.1 var(--serif)}
+.ph-h{margin:16px 4px 2px}
+.ph-h small{font:500 10px/1 var(--sans);letter-spacing:.16em;color:var(--accent)}
+.ph-h h3{font:300 1.9rem/1.15 var(--serif);margin:8px 0 4px}
+.ph-h p{margin:0;color:var(--muted);font-size:.9rem}
+.ph-card{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:6px 18px}
+.ph-card .kv>div{padding:10px 0;font-size:.9rem}
+.price{margin-top:12px;background:var(--ink);color:#fff;border-radius:22px;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-end}
+.price small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:8px}
+.price b{font:300 2.1rem/1 var(--serif)}
+.price span{font-size:.78rem;color:#aab0b8}
+.tabs{display:flex;justify-content:space-around;padding:12px 8px 20px;background:var(--paper);border-top:1px solid var(--line)}
+.tabs div{display:grid;gap:4px;justify-items:center;font:400 10px/1 var(--sans);color:var(--muted)}
+.tabs div.on{color:var(--accent-deep)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:860px){.stage{grid-template-columns:1fr}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">חלק א' · לוח סגנון</p>
+  <h1>הרגשה של מגזין,<br>לא של תוכנה.</h1>
+  <p class="lead">זה הכיוון הראשון: בהיר, שקט, הרבה אוויר, כותרות בגופן עם שריפים וכפתורים עגולים. לפני שמתקדמים, תגיד מה עובד ומה לא.</p>
+
+  <section>
+    <div class="sec-h"><h2>צבעים</h2><small>אפשר להחליף את צבע המותג לכל אולם</small></div>
+    <div class="sw">
+      <div><i style="background:#FAF7F2"></i><b>שמנת</b><span>#FAF7F2 · רקע</span></div>
+      <div><i style="background:#F0EAE0"></i><b>חול</b><span>#F0EAE0 · משטחים</span></div>
+      <div><i style="background:#E6DFD2"></i><b>קו עדין</b><span>#E6DFD2 · קווים</span></div>
+      <div><i style="background:#5E88A3"></i><b>כחול אבק</b><span>#5E88A3 · צבע מותג</span></div>
+      <div><i style="background:#46687F"></i><b>כחול עמוק</b><span>#46687F · לחיצה</span></div>
+      <div><i style="background:#23262B"></i><b>דיו</b><span>#23262B · טקסט</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>כתב</h2><small>כותרות בגופן עם שריפים, טקסט נקי</small></div>
+    <div class="type">
+      <div><span class="lbl">כותרת ראשית</span><div class="t1">ההצעה שלכם</div></div>
+      <div><span class="lbl">כותרת משנה</span><div class="t2">שמירת התאריך שלכם</div></div>
+      <div><span class="lbl">כותרת קטנה</span><div class="t3">חבילת שף · 180 מוזמנים</div></div>
+      <div><span class="lbl">טקסט רגיל</span><p class="t4">הארוחה כוללת חמישה סוגי סלטים לבחירתכם, מנה עיקרית, ופינוקי קינוח. ההצעה תקפה עד סוף החודש.</p></div>
+      <div><span class="lbl">הערה קטנה</span><div class="t5">כולל מע"מ · ללא עלויות נסתרות</div></div>
+      <div><span class="lbl">מספרים</span><div class="num">₪ 117,095</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>רכיבים</h2><small>כפתורים, בחירות ושדות</small></div>
+    <div class="type">
+      <div class="row"><button class="btn p">אישור והמשך</button><button class="btn s">לצפייה בתפריט</button><button class="btn d">שמירת תאריך</button><a class="link" href="#">פרטים נוספים</a></div>
+      <div class="row"><span class="chip on">חמישי</span><span class="chip">שישי ושבת</span><span class="chip">אמצע שבוע</span><span class="chip">חג</span></div>
+      <div class="row"><div class="field"><label>תאריך האירוע</label><div>27 במאי 2027</div></div><div class="field"><label>מספר מוזמנים</label><div>180</div></div></div>
+      <div class="orn"><span>◆</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>כרטיסים</h2><small>שורות פרטים וסיכום מחיר</small></div>
+    <div class="cards">
+      <div class="card"><span class="lbl">מה סוכם</span>
+        <div class="kv">
+          <div><span>תאריך</span><b>27 במאי 2027</b></div>
+          <div><span>מוזמנים</span><b>180</b></div>
+          <div><span>כשרות</span><b>מהדרין</b></div>
+          <div><span>שעות</span><b>19:30 – 00:30</b></div>
+        </div>
+      </div>
+      <div class="card"><span class="lbl">סיכום מחיר</span>
+        <div class="kv">
+          <div><span>מחיר מקורי</span><b style="text-decoration:line-through;color:var(--muted);font-weight:300">₪ 124,000</b></div>
+          <div><span>הנחת פגישה</span><b style="color:var(--accent-deep)">− ₪ 6,905</b></div>
+          <div class="big"><span>סה"כ</span><b>₪ 117,095</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>מסך הזוג בטלפון</h2><small>איך ייראה מה שהם מקבלים אחרי הפגישה</small></div>
+    <div class="stage">
+      <div>
+        <p class="eyebrow">דוגמה ראשונה</p>
+        <h2>הכול במקום אחד, בלי לחפש.</h2>
+        <p class="lead" style="margin-top:12px">אחרי הפגישה הזוג נכנס לטלפון ורואה בדיוק מה סוכם: מנות, שעות ומחיר. בלי ניירות ובלי להתקשר לשאול.</p>
+      </div>
+      <div class="phone"><div class="screen"><div class="notch"></div>
+        <div class="bar"><span class="vn">אולם הדוגמה</span><span class="av">נא</span></div>
+        <div class="scroll">
+          <div class="hero"><span class="sun"></span><span class="grain"></span><div class="cap"><small>האירוע שלכם</small><b>נועה &amp; אורי</b></div></div>
+          <div class="ph-h"><small>ההצעה שלכם</small><h3>27 במאי 2027</h3><p>יום חמישי · 180 מוזמנים</p></div>
+          <div class="ph-card"><div class="kv">
+            <div><span>תפריט</span><b>חבילת שף</b></div>
+            <div><span>כשרות</span><b>מהדרין</b></div>
+            <div><span>שעות</span><b>19:30 – 00:30</b></div>
+          </div></div>
+          <div class="price"><div><small>סה"כ כולל הכול</small><b>₪ 117,095</b></div><span>תקף עד 12.12</span></div>
+        </div>
+        <div class="tabs">
+          <div class="on"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>הצעה</div>
+          <div><svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 3 3v7M9 3v6M12 3v6M18 3c-2 2-3 5-3 8h3v10"/></svg>תפריט</div>
+          <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>שעות</div>
+          <div><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>תשלום</div>
+          <div><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>הערות</div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

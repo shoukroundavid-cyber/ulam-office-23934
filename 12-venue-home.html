@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המסך של האולם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
+  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4; --warm:#F6EEDF; --warm-ink:#8A6A3D;
+  --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--sans)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 40px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.92);position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+.vn{font:400 1.3rem var(--serif)}
+.user{display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted)}
+.user b{color:var(--ink);font-weight:500}
+.av{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font:400 1.05rem var(--serif);color:var(--accent-deep)}
+.page{max-width:1240px;margin:0 auto;padding:40px 40px 100px}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 12px}
+h1{font:300 clamp(2rem,4vw,2.8rem)/1.1 var(--serif);margin:0 0 6px}
+.lead{color:var(--muted);margin:0}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+h2{font:400 1.5rem/1.2 var(--serif);margin:0}
+.sec{margin-top:44px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:18px}
+.sec-h small{color:var(--muted);font-size:.85rem}
+
+/* היום */
+.today{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tk{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;transition:transform .3s,box-shadow .3s,opacity .4s;box-shadow:0 18px 44px rgba(60,50,30,.05)}
+.tk:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(60,50,30,.1)}
+.tk.gone{opacity:0;transform:scale(.96)}
+.tk .why{display:flex;align-items:center;gap:8px;font:500 .72rem var(--sans);letter-spacing:.1em;color:var(--warm-ink)}
+.tk .why i{width:8px;height:8px;border-radius:50%;background:var(--warm-ink)}
+.tk b{font:400 1.25rem/1.25 var(--serif)}
+.tk p{margin:0;color:var(--muted);font-size:.92rem}
+.tk .row{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+.btn{border:0;border-radius:999px;padding:11px 22px;background:var(--accent);color:#fff;font:500 .9rem var(--sans);cursor:pointer;box-shadow:0 8px 20px rgba(94,136,163,.28);transition:.25s}
+.btn:hover{background:var(--accent-deep)}
+.btn.s{background:transparent;color:var(--accent-deep);border:1px solid var(--accent);box-shadow:none}
+.btn.s:hover{background:var(--accent-soft)}
+.search{position:relative;margin-top:28px;max-width:680px}
+.search>svg{position:absolute;top:50%;right:22px;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;pointer-events:none}
+.search input{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:18px 56px 18px 52px;font:300 1.1rem var(--sans);color:var(--ink);outline:0;box-shadow:0 18px 44px rgba(60,50,30,.06);transition:.25s}
+.search input::placeholder{color:#B5B0A5}
+.search input:focus{border-color:var(--accent);box-shadow:0 22px 54px rgba(94,136,163,.2)}
+.search .qx{position:absolute;top:50%;left:16px;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:var(--sand);cursor:pointer;font-size:.85rem;color:var(--muted)}
+.res{position:absolute;top:calc(100% + 10px);right:0;left:0;background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 70px rgba(60,50,30,.16);padding:8px;z-index:20;display:none}
+.res.on{display:block;animation:in .25s ease both}
+.rs{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;cursor:pointer;transition:background .2s}
+.rs:hover,.rs.hi{background:var(--accent-soft)}
+.rs b{display:block;font:400 1.05rem var(--serif)}
+.rs small{color:var(--muted);font-size:.82rem}
+.rs .pill{margin-right:auto}
+mark{background:#F3E2B8;color:inherit;border-radius:4px;padding:0 2px}
+.nores{padding:18px 16px;color:var(--muted);font-size:.94rem}
+.none{padding:36px;text-align:center;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:26px}
+
+/* סטטוסים */
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.st{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 20px;font:400 .92rem var(--sans);cursor:pointer;display:flex;align-items:center;gap:10px;transition:.25s}
+.st b{font:300 1.3rem var(--serif)}
+.st:hover{border-color:var(--accent)}
+.st.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%}
+.c-new{background:#C9BFAA}.c-tour{background:#9DB9CB}.c-sent{background:var(--accent)}.c-think{background:#D2A86A}.c-won{background:#4B8F6B}.c-lost{background:#B7B9BD}
+.pill{display:inline-flex;align-items:center;gap:8px;font:500 .8rem var(--sans);border-radius:999px;padding:5px 14px;background:var(--cream);border:1px solid var(--line)}
+.list{display:grid;gap:10px}
+.cp{display:grid;grid-template-columns:auto 1.3fr 1fr 1.4fr auto;gap:18px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:16px 22px;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s}
+.cp:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(60,50,30,.08);border-color:var(--accent)}
+.cp b{display:block;font:400 1.1rem var(--serif)}
+.cp small{color:var(--muted);font-size:.82rem}
+.cp .nx{font-size:.88rem}
+.cp .nx small{display:block}
+.cp .arrow{color:var(--muted)}
+
+/* לוח זמנים */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px 12px;min-height:170px}
+.day.today{border-color:var(--accent);background:linear-gradient(180deg,#fff,#F2F7FA)}
+.day h4{margin:0 0 10px;font:500 .8rem var(--sans);color:var(--muted);display:flex;justify-content:space-between}
+.day h4 b{font:400 1.15rem var(--serif);color:var(--ink)}
+.ev{border-radius:14px;padding:8px 10px;margin-bottom:6px;font-size:.78rem;line-height:1.35;background:var(--accent-soft);color:var(--accent-deep)}
+.ev.call{background:var(--warm);color:var(--warm-ink)}
+.ev b{display:block;font-weight:500}
+
+/* סיכומי שיחות */
+.calls{display:grid;gap:12px}
+.call{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px 24px;display:grid;grid-template-columns:auto 1fr;gap:18px}
+.call .ic{width:44px;height:44px;border-radius:50%;background:var(--warm);display:grid;place-items:center;color:var(--warm-ink)}
+.call .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.call .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.call b{font:400 1.1rem var(--serif)}
+.call small{color:var(--muted);font-size:.8rem}
+.call p{margin:6px 0 0;font-size:.94rem}
+.ai{display:inline-block;margin-top:8px;font:500 .68rem var(--sans);letter-spacing:.08em;color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+
+/* מגירה */
+.ov{position:fixed;inset:0;background:rgba(35,38,43,.4);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.3s;z-index:40}
+.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(520px,100%);background:var(--cream);z-index:50;transform:translateX(-105%);transition:transform .45s cubic-bezier(.2,.9,.3,1);overflow-y:auto;padding:34px 34px 60px;box-shadow:30px 0 80px rgba(35,38,43,.2)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.dh h3{font:300 2rem/1.1 var(--serif);margin:0 0 4px}
+.dh small{color:var(--muted)}
+.x{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:1.1rem}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+.opt{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;font:400 .86rem var(--sans);cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s}
+.opt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px 22px;margin-bottom:16px}
+.kv{display:flex;justify-content:space-between;padding:9px 0;font-size:.94rem}
+.kv+.kv{border-top:1px solid var(--line)}
+.kv span{color:var(--muted)}
+.rem{display:flex;align-items:center;gap:12px;background:var(--warm);color:var(--warm-ink);border-radius:20px;padding:14px 18px;margin-bottom:16px;font-size:.92rem}
+.rem svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tlv{position:relative;padding-right:28px;margin-top:8px}
+.tlv::before{content:"";position:absolute;right:7px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.e{position:relative;padding:0 0 20px;animation:in .45s ease both}
+.e i{position:absolute;right:-28px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid var(--accent-deep)}
+.e.callx i{border-color:var(--warm-ink)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.e b{display:block;font:500 .95rem var(--sans)}
+.e small{color:var(--muted);font-size:.78rem}
+.e p{margin:4px 0 0;font-size:.92rem;color:var(--ink)}
+.rec{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border-radius:20px;padding:16px 18px;color:var(--accent-deep);margin-bottom:16px}
+.rec .bars{display:flex;gap:3px;align-items:center;height:22px}
+.rec .bars i{width:3px;border-radius:3px;background:var(--accent-deep);animation:wv .9s ease-in-out infinite}
+.rec .bars i:nth-child(1){height:8px}.rec .bars i:nth-child(2){height:18px;animation-delay:.1s}.rec .bars i:nth-child(3){height:12px;animation-delay:.2s}.rec .bars i:nth-child(4){height:22px;animation-delay:.3s}.rec .bars i:nth-child(5){height:10px;animation-delay:.4s}
+@keyframes wv{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1.2)}}
+.hint{font-size:.78rem;color:var(--muted);margin-top:10px}
+@media (max-width:980px){.page{padding:28px 20px 80px}.top{padding:16px 20px}.cp{grid-template-columns:auto 1fr;gap:10px 14px}.cp .nx,.cp .arrow{display:none}.week{grid-template-columns:repeat(2,1fr)}.drawer{padding:26px 20px 50px}}
+</style>
+<script src="venue.config.js"></script>
+<script src="offer.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="vn">אולם הדוגמה</div>
+  <div class="user"><span>שלום, <b>מיכל</b> · מנהלת אירועים</span><div class="av">מ</div></div>
+</header>
+
+<div class="page">
+  <p class="eyebrow" id="today"></p>
+  <h1>שלום מיכל</h1>
+  <p class="lead" id="lead"></p>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="חיפוש זוג: שם, טלפון או תאריך" autocomplete="off" aria-label="חיפוש זוג"><button class="qx" id="qx" hidden aria-label="ניקוי">✕</button><div class="res" id="res"></div></div>
+
+  <section class="sec">
+    <div class="sec-h"><h2>מה צריך לעשות היום</h2><small id="todayN"></small></div>
+    <div class="today" id="todayList"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>הזוגות שלכם</h2><small>לחצו על זוג כדי לראות הכול</small></div>
+    <div class="stats" id="stats"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>לוח זמנים</h2><small>השבוע</small></div>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>סיכומי שיחות אחרונות</h2><small>מסוכם אוטומטית</small></div>
+    <div class="calls" id="calls"></div>
+  </section>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="dr"></aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const D = 864e5, NOW = Date.now();
+const fd = (t,o) => new Date(t).toLocaleDateString('he-IL',o||{day:'numeric',month:'long'});
+const fh = t => new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
+const ST = [{k:'new',n:'חדש'},{k:'tour',n:'סיור'},{k:'sent',n:'הצעה נשלחה'},{k:'think',n:'מתלבטים'},{k:'won',n:'נסגר'},{k:'lost',n:'לא רלוונטי'}];
+const stN = k => ST.find(s=>s.k===k).n;
+const PHONE = '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>';
+const BELL = '<svg viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+
+const COUPLES = [
+ {id:1,n:'נועה ואורי',ph:'050-1234567',d:'27 במאי 2027',g:180,st:'sent',total:117095,opened:3,last:NOW-2*3600e3,next:{t:'להתקשר ולבדוק אם יש שאלות',at:NOW+D},
+  ev:[{ty:'tour',t:'סיור באולם',at:NOW-5*3600e3},{ty:'quote',t:'ההצעה נשלחה לטלפון',at:NOW-4*3600e3},{ty:'open',t:'הזוג פתחו את ההצעה (3 פעמים)',at:NOW-2*3600e3},{ty:'note',t:'האפטר נבדק מול הצוות. נחזור אליהם עם תשובה.',at:NOW-90*60e3}]},
+ {id:2,n:'לי ואיתי',ph:'052-7654321',d:'1 ביולי 2027',g:190,st:'sent',total:121300,opened:5,last:NOW-3*3600e3,next:{t:'להתקשר: פתחו את ההצעה 5 פעמים',at:NOW},
+  ev:[{ty:'tour',t:'סיור באולם',at:NOW-3*D},{ty:'quote',t:'ההצעה נשלחה לטלפון',at:NOW-3*D+36e5},{ty:'open',t:'הזוג פתחו את ההצעה (5 פעמים)',at:NOW-3*3600e3}]},
+ {id:3,n:'תמר ויובל',ph:'054-2223344',d:'24 ביוני 2027',g:260,st:'think',total:148200,opened:2,last:NOW-4*D,next:{t:'לחזור אליהם, 4 ימים בלי תגובה',at:NOW},
+  ev:[{ty:'tour',t:'סיור באולם',at:NOW-5*D},{ty:'quote',t:'ההצעה נשלחה',at:NOW-5*D+36e5},{ty:'call',t:'שיחה: מתלבטים מול אולם נוסף',at:NOW-4*D,s:'הזוג מתלבט מול אולם נוסף בצפון. החשש העיקרי הוא המחיר של הבר. סוכם שנבדוק שדרוג בר במתנה ונחזור אליהם.'}]},
+ {id:4,n:'מיכל ודניאל',ph:'053-9876543',d:'3 ביוני 2027',g:220,st:'tour',total:0,opened:0,last:NOW-D,next:{t:'סיור: יום ראשון 18:00',at:NOW+3*D},
+  ev:[{ty:'new',t:'פנייה ראשונה בטלפון',at:NOW-2*D},{ty:'tour',t:'נקבע סיור ליום ראשון',at:NOW-D}]},
+ {id:5,n:'שירה ועומר',ph:'050-5556677',d:'17 ביוני 2027',g:150,st:'won',total:98400,opened:4,last:NOW-6*D,next:{t:'לשלוח חוזה לחתימה',at:NOW+2*D},
+  ev:[{ty:'tour',t:'סיור באולם',at:NOW-10*D},{ty:'quote',t:'ההצעה נשלחה',at:NOW-9*D},{ty:'call',t:'שיחה: מוכנים לסגור',at:NOW-7*D,s:'הזוג מרוצים מההצעה ורוצים לשמור את התאריך. סוכם מקדמה השבוע.'},{ty:'won',t:'התאריך נשמר, התקבלה מקדמה',at:NOW-6*D}]},
+ {id:6,n:'גל ורוני',ph:'058-1112233',d:'8 ביולי 2027',g:170,st:'new',total:0,opened:0,last:NOW-3600e3,next:{t:'ליצור קשר ולקבוע סיור',at:NOW},
+  ev:[{ty:'new',t:'פנייה חדשה דרך האתר',at:NOW-3600e3}]},
+ {id:7,n:'נעמה ואלון',ph:'055-4445566',d:'15 ביולי 2027',g:300,st:'lost',total:0,opened:0,last:NOW-12*D,next:null,
+  ev:[{ty:'tour',t:'סיור באולם',at:NOW-15*D},{ty:'call',t:'שיחה: בחרו אולם אחר',at:NOW-12*D,s:'הזוג בחרו אולם גדול יותר, כי יש להם 300 מוזמנים. אין צורך בהמשך.'}]}
+];
+const CALLS = [
+ {c:'תמר ויובל',at:NOW-4*D,s:COUPLES[2].ev[2].s},
+ {c:'שירה ועומר',at:NOW-7*D,s:COUPLES[4].ev[2].s},
+ {c:'נעמה ואלון',at:NOW-12*D,s:COUPLES[6].ev[1].s}
+];
+let filter = null, open = null, query = '';
+const norm = s => String(s).toLowerCase().replace(/[\s\-]/g,'');
+const match = c => { if(!query) return true; const q=norm(query); return norm(c.n).includes(q)||norm(c.ph).includes(q)||norm(c.d).includes(q)||norm(stN(c.st)).includes(q); };
+const hl = t => { if(!query) return t; const q=query.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); if(!q) return t; return String(t).replace(new RegExp('('+q+')','gi'),'<mark>$1</mark>'); };
+
+/* ---------- היום ---------- */
+function today(){
+  const d = new Date(); $('today').textContent = d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const tasks = COUPLES.filter(c=>c.next && c.next.at<=NOW+3600e3*6 && c.st!=='lost' && !c.done);
+  $('todayN').textContent = tasks.length ? tasks.length+' משימות' : '';
+  $('lead').textContent = tasks.length ? `יש ${tasks.length} דברים שכדאי לטפל בהם היום.` : 'הכול מטופל. אין משימות להיום.';
+  $('todayList').innerHTML = tasks.map(c=>`<div class="tk" data-id="${c.id}">
+    <div class="why"><i></i>${c.st==='new'?'פנייה חדשה':c.opened>=5?'פתחו הרבה פעמים':c.st==='think'?'תזכורת אוטומטית':'המשך'}</div>
+    <b>${c.n}</b><p>${c.next.t}</p>
+    <div class="row"><button class="btn" data-open="${c.id}">פתיחה</button><button class="btn s" data-done="${c.id}">בוצע</button></div></div>`).join('') || '<div class="none">אין משימות להיום. יום שקט.</div>';
+}
+/* ---------- זוגות ---------- */
+function stats(){
+  $('stats').innerHTML = ST.map(s=>{ const n=COUPLES.filter(c=>c.st===s.k).length;
+    return `<button class="st ${filter===s.k?'on':''}" data-f="${s.k}"><span class="dot c-${s.k}"></span>${s.n}<b>${n}</b></button>`; }).join('');
+}
+function list(){
+  const arr = COUPLES.filter(c=>(!filter||c.st===filter)&&match(c));
+  $('list').innerHTML = arr.map(c=>`<div class="cp" data-open="${c.id}">
+    <div class="av" style="width:46px;height:46px;font-size:1.2rem">${c.n[0]}</div>
+    <div><b>${hl(c.n)}</b><small>${hl(c.ph)} · ${c.d} · ${c.g} מוזמנים</small></div>
+    <div><span class="pill"><span class="dot c-${c.st}"></span>${stN(c.st)}</span></div>
+    <div class="nx">${c.next?c.next.t:'—'}<small>${c.next?(c.next.at<=NOW+36e5?'היום':fd(c.next.at)):'קשר אחרון: '+fd(c.last)}</small></div>
+    <div class="arrow">‹</div></div>`).join('') || '<div class="none">אין זוגות בסטטוס הזה.</div>';
+}
+/* ---------- שבוע ---------- */
+function week(){
+  const now = new Date(); const start = new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay());
+  const EVT = [{dow:now.getDay(),h:'10:00',t:'שיחה: תמר ויובל',c:1},{dow:now.getDay(),h:'16:30',t:'שיחה: לי ואיתי',c:1},
+    {dow:(now.getDay()+3)%7,h:'18:00',t:'סיור: מיכל ודניאל'},{dow:(now.getDay()+1)%7,h:'12:00',t:'להכין חוזה: שירה ועומר',c:1},{dow:(now.getDay()+2)%7,h:'17:00',t:'סיור: גל ורוני'}];
+  $('week').innerHTML = [0,1,2,3,4,5,6].map(i=>{ const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), isT=d.toDateString()===now.toDateString();
+    return `<div class="day ${isT?'today':''}"><h4><span>${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][i]}</span><b>${d.getDate()}</b></h4>`+
+      EVT.filter(e=>e.dow===i).sort((a,b)=>a.h>b.h?1:-1).map(e=>`<div class="ev ${e.c?'call':''}"><b>${e.h}</b>${e.t}</div>`).join('')+`</div>`; }).join('');
+}
+/* ---------- שיחות ---------- */
+function calls(){
+  $('calls').innerHTML = CALLS.map(c=>`<div class="call"><div class="ic">${PHONE}</div><div><div class="h"><b>${c.c}</b><small>${fd(c.at)} · ${fh(c.at)}</small></div><p>${c.s}</p><span class="ai">סוכם אוטומטית</span></div></div>`).join('');
+}
+/* ---------- מגירה ---------- */
+const EI = {tour:'סיור',quote:'הצעה',open:'צפייה',call:'שיחה',note:'הערה',won:'נסגר',new:'פנייה'};
+function drawer(){
+  const c = COUPLES.find(x=>x.id===open); if(!c) return;
+  const rem = c.st==='sent'||c.st==='think'||c.st==='new';
+  $('dr').innerHTML = `<div class="dh"><div><h3>${c.n}</h3><small>${c.d} · ${c.g} מוזמנים</small></div><button class="x" id="cl" aria-label="סגירה">✕</button></div>
+    <span class="lbl" style="margin-top:22px">איפה זה עומד</span>
+    <div class="opts">${ST.map(s=>`<button class="opt ${c.st===s.k?'on':''}" data-st="${s.k}"><span class="dot c-${s.k}"></span>${s.n}</button>`).join('')}</div>
+    ${c.total?`<div class="box"><div class="kv"><span>סכום ההצעה</span><b>${fmt(c.total)}</b></div><div class="kv"><span>נפתחה</span><b>${c.opened} פעמים</b></div><div class="kv"><span>צפייה אחרונה</span><b>${fd(c.last)}</b></div></div>`:''}
+    ${rem&&c.next?`<div class="rem">${BELL}<span><b>תזכורת:</b> ${c.next.t}<br><small>${c.next.at<=NOW+36e5?'היום':fd(c.next.at)}</small></span></div>`:''}
+    <div id="recbox"></div>
+    <button class="btn" id="callBtn" style="width:100%;margin-bottom:6px">הדמיה: שיחה עם הזוג</button>
+    <p class="hint">בגרסה אמיתית השיחה מוקלטת ומסוכמת אוטומטית.</p>
+    <span class="lbl" style="margin-top:28px">מה היה עד עכשיו</span>
+    <div class="tlv" id="tlv">${[...c.ev].reverse().map(e=>evHtml(e)).join('')}</div>`;
+  $('cl').onclick=closeD;
+  $('callBtn').onclick=()=>simCall(c);
+}
+function evHtml(e){ return `<div class="e ${e.ty==='call'?'callx':''}"><i></i><b>${e.t}</b><small>${EI[e.ty]||''} · ${fd(e.at)} · ${fh(e.at)}</small>${e.s?`<p>${e.s}</p><span class="ai">סוכם אוטומטית</span>`:''}</div>`; }
+function openD(id){ open=id; drawer(); $('dr').classList.add('on'); $('ov').classList.add('on'); }
+function closeD(){ $('dr').classList.remove('on'); $('ov').classList.remove('on'); open=null; render(); }
+function simCall(c){
+  $('callBtn').disabled=true;
+  $('recbox').innerHTML='<div class="rec"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><span>מקליט ומסכם את השיחה…</span></div>';
+  setTimeout(()=>{
+    const s = 'דיברנו על המחיר של הבר ועל האפטר. הזוג מעוניינים בבר פרימיום ורוצים להתייעץ עם ההורים. סוכם שנשלח להם הצעה מעודכנת עד סוף השבוע.';
+    const ev = {ty:'call',t:'שיחה עם הזוג',at:Date.now(),s}; c.ev.push(ev); CALLS.unshift({c:c.n,at:ev.at,s});
+    c.last=ev.at; c.next={t:'לשלוח הצעה מעודכנת. תזכורת אוטומטית בעוד 3 ימים',at:NOW+3*D}; if(c.st==='new'||c.st==='tour') c.st='sent';
+    $('recbox').innerHTML=''; drawer(); calls();
+  },2400);
+}
+function render(){ today(); stats(); list(); calls(); }
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'); if(f){ filter = filter===f.dataset.f?null:f.dataset.f; stats(); list(); return }
+  const dn=e.target.closest('[data-done]'); if(dn){ const c=COUPLES.find(x=>x.id==dn.dataset.done); const card=dn.closest('.tk'); card.classList.add('gone'); setTimeout(()=>{ c.done=true; c.next=null; render() },380); return }
+  const o=e.target.closest('[data-open]'); if(o){ openD(+o.dataset.open); return }
+  const s=e.target.closest('[data-st]'); if(s){ const c=COUPLES.find(x=>x.id===open); c.st=s.dataset.st; if(c.st==='won'||c.st==='lost') c.next=null; drawer(); return }
+});
+$('ov').onclick=closeD;
+$('week') && week(); render();
+function results(){
+  const r=$('res'); if(!query.trim()){ r.classList.remove('on'); return }
+  const m=COUPLES.filter(match).slice(0,5);
+  r.innerHTML = m.length ? m.map((c,i)=>`<div class="rs ${i===0?'hi':''}" data-open="${c.id}"><div class="av" style="width:42px;height:42px">${c.n[0]}</div><div><b>${hl(c.n)}</b><small>${hl(c.ph)} · ${c.d}</small></div><span class="pill"><span class="dot c-${c.st}"></span>${stN(c.st)}</span></div>`).join('') : '<div class="nores">לא נמצא זוג. נסו שם אחר או מספר טלפון.</div>';
+  r.classList.add('on');
+}
+$('q').addEventListener('input',e=>{ query=e.target.value; $('qx').hidden=!query; results(); list(); });
+$('q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const m=COUPLES.filter(match)[0]; if(m){ $('res').classList.remove('on'); openD(m.id) } } if(e.key==='Escape'){ $('res').classList.remove('on') } });
+$('qx').onclick=()=>{ query=''; $('q').value=''; $('qx').hidden=true; results(); list(); $('q').focus(); };
+document.addEventListener('click',e=>{ if(!e.target.closest('.search')) $('res').classList.remove('on'); });
+</script>
+</body>
+</html>
