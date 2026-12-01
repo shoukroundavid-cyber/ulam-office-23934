@@ -27,7 +27,7 @@
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(timer||!cid||role!=='couple') return;
       const tick=async()=>{ try{ const ms=await S.fetchMsgs(cid);
-        ms.forEach(b=>{ if(b.from!=='venue') return; if(RANK[b.s]>RANK[S.get()]) S.setLocal(b.s);
+        ms.forEach(b=>{ if(b.from!=='venue') return; if(b.ackEvt){ try{ localStorage.setItem('ack_'+b.ackEvt,'1') }catch(e){} return } if(RANK[b.s]>RANK[S.get()]) S.setLocal(b.s);
           if(b.s==='closed'&&!acked){ acked=true; S.pub(cid,{ack:'closed',from:'couple'}) } }) }catch(e){} };
       tick(); timer=setInterval(tick,3000); }
   };

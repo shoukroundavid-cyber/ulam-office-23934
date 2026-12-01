@@ -131,5 +131,5 @@ window.Offer = (function(){
   const fmt = n => '₪ '+Math.round(n).toLocaleString('he-IL');
   const fd = (d,o) => new Date(d).toLocaleDateString('he-IL',o||{day:'numeric',month:'long',year:'numeric'});
   return {V,CATS,KASH,MENU,OPTS,UPS,WINTER,INCL_H,HOUR_PRICE,DEP_PCT,CANCEL,STEPS,
-    state:()=>S, set, reset, calc, pack, unpack, phoneLink, go, parseDate, dateKey, catKey, isWinter, toMin, fmt, fd};
+    state:()=>S, defaults:()=>clone(DEF), set, reset, calc, pack, unpack, phoneLink, go, parseDate, dateKey, catKey, isWinter, toMin, fmt, fd};
 })();

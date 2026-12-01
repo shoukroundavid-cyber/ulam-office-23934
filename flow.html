@@ -5,31 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#FAF7F2">
 <title>הצעת מחיר</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#FAF7F2}
-iframe{border:0;width:100%;height:100%;display:block;background:#FAF7F2}
+:root{--cream:#FAF7F2;--paper:#fff;--ink:#23262B;--muted:#7C8189;--line:#E6DFD2;--accent:#5E88A3;--accent-deep:#46687F;--accent-soft:#E7EFF4;--warn:#B5651D;--warn-soft:#F8EBDD;--ok:#2f7a52;--ok-soft:#E3F1E9;--bad:#a2503d;--serif:'Frank Ruhl Libre',Georgia,serif;--sans:'Heebo',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--cream);font:300 15px/1.5 var(--sans);color:var(--ink)}
+.bar{position:fixed;top:0;left:0;right:0;height:54px;z-index:5;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.bar b{font:400 1rem var(--serif)}
+.chip{display:inline-block;border-radius:999px;padding:3px 12px;font:500 .74rem var(--sans);background:var(--accent-soft);color:var(--accent-deep)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.w{background:var(--warn-soft);color:var(--warn)}.chip.b{background:#f3dcd5;color:var(--bad)}
+.bar button,.bar a{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 15px;font:400 .84rem var(--sans);cursor:pointer;color:var(--ink);text-decoration:none}
+.bar button:hover,.bar a:hover{border-color:var(--accent)}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar .sp{flex:1}
+iframe{position:fixed;top:54px;left:0;right:0;bottom:0;width:100%;height:calc(100% - 54px);border:0;display:block;background:var(--cream)}
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(35,38,43,.45)}
+.ov.on{display:flex}
+.box{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:var(--cream);border-radius:28px;padding:26px}
+.box h2{margin:0 0 4px;font:400 1.6rem var(--serif)}
+.box p{margin:0 0 14px;color:var(--muted)}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rw span{color:var(--muted);font-size:.9rem}.rw b{font-weight:500}
+.rw button{border:0;background:none;color:var(--accent-deep);cursor:pointer;font:400 .84rem var(--sans);text-decoration:underline}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:999px;padding:12px 22px;background:var(--accent);color:#fff;font:500 .94rem var(--sans);cursor:pointer}
+.btn.s{background:transparent;color:var(--accent-deep);border:1px solid var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){.bar .hide-m{display:none}}
 </style>
 </head>
 <body>
+<div class="bar" id="bar">
+  <b>הצעת מחיר</b>
+  <span class="chip" id="stepChip">שלב 1 מתוך 8</span>
+  <span class="chip ok" id="saveChip">טיוטה נשמרה אוטומטית</span>
+  <span class="chip" id="dateChip">התאריך: בדיקה…</span>
+  <span class="sp"></span>
+  <button id="bBack" disabled>‹ שלב קודם</button>
+  <button id="bReview">סקירה לפני שיתוף</button>
+  <a id="bOut" class="hide-m" href="office.html">יציאה למשרד</a>
+</div>
 <iframe id="f" title="הצעת מחיר"></iframe>
+
+<div class="ov" id="ovResume"><div class="box">
+  <h2>יש טיוטה שמורה</h2><p id="resumeTxt"></p>
+  <div class="acts"><button class="btn" id="bResume">להמשיך מהטיוטה</button><button class="btn s" id="bFresh">להתחיל הצעה חדשה</button></div>
+</div></div>
+
+<div class="ov" id="ovReview"><div class="box" role="dialog" aria-label="סקירה לפני שיתוף">
+  <h2>סקירה לפני שיתוף</h2><p>כך ההצעה נראית עכשיו. לחצו "עריכה" כדי לחזור לסעיף.</p>
+  <div id="revRows"></div><div id="revDate" style="margin-top:12px"></div>
+  <div class="acts"><button class="btn" id="bToLast">להמשיך ליצירת הקישור</button><button class="btn s" id="bRevClose">סגירה</button></div>
+</div></div>
+
 <script>
-/* זרימת צד א׳: כל השלבים במקום אחד. כל "המשך" בתוך שלב מעביר לשלב הבא כאן, בלי לחזור לדף הראשי. */
+/* זרימת צד א׳: כל השלבים במקום אחד. "המשך" בתוך שלב מעביר לשלב הבא כאן. הטיוטה נשמרת אוטומטית. */
 var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-hours.html','05-specials.html','08-terms.html','09-couple-access.html'];
-var fr=document.getElementById('f'), freshLeft=true;
-/* פתיחה מכרטיס ליד במשרד: flow.html?lead=מספר. הפרטים של הליד ממלאים את ההצעה מראש. */
+var NAMES=['תאריך','מוזמנים','תפריט','כשרות','שעות','הטבות','תשלום ותנאים','כניסת הזוג'];
+var fr=document.getElementById('f'), freshLeft=true, cur=0, linkCreated=false;
+function $(i){ return document.getElementById(i) }
+/* פתיחה מכרטיס ליד: flow.html?lead=מספר. הפרטים של הליד ממלאים את ההצעה מראש. */
 var LEAD=0, PRESET=null;
-try{ var m=/[?&]lead=(\d+)/.exec(location.search); if(m){ LEAD=+m[1]; var D=JSON.parse(localStorage.getItem('officeData4')||'null'); var L=D&&D.leads.filter(function(x){return x.id===LEAD})[0]; if(L) PRESET={names:L.names,phone:L.phone,date:L.date,guests:L.guests,cid:L.cid} } }catch(e){}
-window.__FLOW={
-  leadId:LEAD, preset:PRESET,
-  mem:{},
-  consumeFresh:function(){ var v=freshLeft; freshLeft=false; return v },
-  go:function(file){ var name=String(file).split('?')[0].split('#')[0]; if(STEPS.indexOf(name)<0){ location.href=file; return } show(name) }
-};
-function show(name){
-  if(window.__PAGES) fr.srcdoc=window.__PAGES[name]; else fr.src=name;
-  try{ history.replaceState(null,'','#'+STEPS.indexOf(name)) }catch(e){}
+try{ var m=/[?&]lead=(\d+)/.exec(location.search); if(m){ LEAD=+m[1]; var D0=JSON.parse(localStorage.getItem('officeData4')||'null'); var L=D0&&D0.leads.filter(function(x){return x.id===LEAD})[0]; if(L) PRESET={names:L.names,phone:L.phone,date:L.date,guests:L.guests,cid:L.cid} } }catch(e){}
+function office(){ try{ return JSON.parse(localStorage.getItem('officeData4')||'null') }catch(e){ return null } }
+/* האם התאריך של ההצעה פנוי ביומן של האולם */
+function dateStatus(){
+  try{ var O=fr.contentWindow.Offer; var C=O.calc(), k=O.dateKey(C.d), Dd=office(), c=Dd&&Dd.cal&&Dd.cal[k];
+    var me=(LEAD||0), other=c&&c.lead&&c.lead!==me? (Dd.leads.filter(function(x){return x.id===c.lead})[0]||{names:'זוג אחר'}).names:'';
+    if(!Dd||!c) return {k:k,state:'free',txt:'פנוי',block:false};
+    if(c.type==='blocked') return {k:k,state:'blocked',txt:'חסום ('+(c.label||'')+')',block:true,msg:'התאריך חסום ביומן'};
+    if(c.type==='booked'&&c.lead!==me) return {k:k,state:'booked',txt:'סגור ל'+other,block:true,msg:'התאריך סגור ל'+other+'. בחרו תאריך אחר.'};
+    if(c.type==='hold'&&c.lead!==me) return {k:k,state:'hold',txt:'שמור ל'+other+(c.exp?' עד '+c.exp.split('-').reverse().slice(0,2).join('/'):''),block:false,warn:'התאריך שמור לזוג אחר. כדאי לוודא לפני שליחה.'};
+    return {k:k,state:'mine',txt:'פנוי',block:false}
+  }catch(e){ return {state:'unknown',txt:'לא נבדק',block:false} } }
+function saveDraft(){ try{ localStorage.setItem('flowDraft',JSON.stringify({step:cur,ts:Date.now(),lead:LEAD,done:linkCreated})) }catch(e){} }
+function refreshBar(){
+  $('stepChip').textContent='שלב '+(cur+1)+' מתוך 8 · '+NAMES[cur];
+  $('bBack').disabled=cur===0;
+  var s=dateStatus(), ch=$('dateChip'); ch.textContent='התאריך: '+s.txt; ch.className='chip '+(s.state==='free'||s.state==='mine'?'ok':s.state==='hold'?'w':s.state==='unknown'?'':'b');
+  $('saveChip').textContent=linkCreated?'הקישור נוצר':'טיוטה נשמרה אוטומטית'; $('saveChip').className='chip '+(linkCreated?'ok':'ok');
 }
-show(STEPS[0]);
+window.__FLOW={
+  leadId:LEAD, preset:PRESET, mem:{},
+  consumeFresh:function(){ var v=freshLeft; freshLeft=false; return v },
+  dateStatus:dateStatus,
+  setStatus:function(s){ if(s==='link'){ linkCreated=true; saveDraft(); refreshBar() } },
+  go:function(file){ var name=String(file).split('?')[0].split('#')[0]; var i=STEPS.indexOf(name); if(i<0){ location.href=file; return } show(i) }
+};
+function show(i){
+  cur=i; var name=STEPS[i];
+  if(window.__PAGES) fr.srcdoc=window.__PAGES[name]; else fr.src=name;
+  try{ history.replaceState(null,'','#'+i) }catch(e){}
+  saveDraft(); refreshBar();
+}
+fr.addEventListener('load',function(){ refreshBar(); try{ fr.contentWindow.addEventListener('input',function(){ saveDraft(); $('saveChip').textContent='טיוטה נשמרה'; setTimeout(refreshBar,40) }); fr.contentWindow.addEventListener('click',function(){ setTimeout(refreshBar,300) }) }catch(e){} });
+$('bBack').onclick=function(){ if(cur>0) show(cur-1) };
+/* סקירה לפני שיתוף */
+function fmt(n){ return '₪ '+Math.round(n).toLocaleString('he-IL') }
+$('bReview').onclick=function(){
+  try{ var O=fr.contentWindow.Offer, S=O.state(), C=O.calc(), d=C.d;
+    var rows=[['תאריך',d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),0],['מוזמנים',C.billable+' לחיוב (מינימום '+C.minG+')',1],['תפריט ותוספות',(C.adj.length?C.adj.length+' תוספות והטבות':'בסיס החבילה'),2],['כשרות',C.kash?C.kash.name:'לא נבחרה',3],['שעות',S.hours.start+' – '+S.hours.end,4],['הטבות ושדרוגים',(S.ups||[]).length?(S.ups.length+' שדרוגים'):'לא נבחרו',5],['מחיר כולל',fmt(C.total)+(C.gift?' (חיסכון '+fmt(C.gift)+')':''),6],['מקדמה ויתרה',fmt(C.dep)+' + '+fmt(C.fin),6],['זוג',(S.couple.names||'עוד לא הוזן')+' · '+(S.couple.phone||'ללא טלפון'),7]];
+    $('revRows').innerHTML=rows.map(function(r){ return '<div class="rw"><span>'+r[0]+'</span><b>'+r[1]+'</b><button data-s="'+r[2]+'">עריכה</button></div>' }).join('');
+    var ds=dateStatus(); $('revDate').innerHTML='<span class="chip '+(ds.state==='free'||ds.state==='mine'?'ok':ds.state==='hold'?'w':'b')+'">התאריך ביומן: '+ds.txt+'</span>'+(ds.msg?'<p style="margin:8px 0 0;color:var(--bad)">'+ds.msg+'</p>':'')+(ds.warn?'<p style="margin:8px 0 0;color:var(--warn)">'+ds.warn+'</p>':'');
+  }catch(e){ $('revRows').innerHTML='<p>לא ניתן לטעון את הסקירה.</p>' }
+  $('ovReview').classList.add('on');
+};
+$('revRows').addEventListener('click',function(e){ var b=e.target.closest('button[data-s]'); if(b){ $('ovReview').classList.remove('on'); show(+b.dataset.s) } });
+$('bRevClose').onclick=function(){ $('ovReview').classList.remove('on') };
+$('bToLast').onclick=function(){ $('ovReview').classList.remove('on'); show(7) };
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ $('ovReview').classList.remove('on') } });
+/* טיוטה שמורה: להמשיך או להתחיל מחדש */
+var draft=null; try{ draft=JSON.parse(localStorage.getItem('flowDraft')||'null') }catch(e){}
+if(!LEAD&&draft&&!draft.done&&draft.step>0&&!/[?&]new/.test(location.search)){
+  $('resumeTxt').textContent='הפסקתם בשלב '+(draft.step+1)+' ('+NAMES[draft.step]+'). רוצים להמשיך מאותו מקום?';
+  $('ovResume').classList.add('on');
+  $('bResume').onclick=function(){ freshLeft=false; $('ovResume').classList.remove('on'); show(draft.step) };
+  $('bFresh').onclick=function(){ $('ovResume').classList.remove('on'); show(0) };
+} else { show(0) }
 </script>
 </body>
 </html>

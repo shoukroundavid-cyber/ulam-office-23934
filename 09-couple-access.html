@@ -114,7 +114,7 @@ aside{position:sticky;top:96px}
         <label class="f"><span class="lbl">טלפון</span><input id="tel" class="tel" inputmode="tel" placeholder="050-0000000" autocomplete="off"><small id="telh">מספר נייד של אחד מבני הזוג</small></label>
       </div>
       <label class="f" style="margin-top:20px"><span class="lbl">כתובת האתר (כדי שהקוד יפתח בטלפון)</span><input id="base" class="tel" placeholder="http://192.168.1.20:8000" autocomplete="off"><small id="baseh"></small></label>
-      <button class="btn" id="go" disabled>יצירת כניסה לזוג</button>
+      <button class="btn" id="go" disabled>יצירת כניסה לזוג</button><small id="dateErr" role="alert" style="display:block;margin-top:10px;color:#a2503d"></small>
     </div>
 
     <div class="qrbox" id="qrbox">
@@ -221,7 +221,8 @@ let link = '';
 $('go').addEventListener('click',()=>{
   Offer.set(s=>{ s.couple.names=$('nm').value.trim(); s.couple.phone=$('tel').value; });
   state.created=true; $('qh').textContent = $('nm').value.trim()+', ההצעה מחכה לכם';
-  window.__cid=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.preset&&parent.__FLOW.preset.cid)||newCid(); link = Offer.phoneLink($('base').value.trim())+'&c='+window.__cid;
+  try{ const ds=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.dateStatus)?parent.__FLOW.dateStatus():null; const de=document.getElementById('dateErr'); if(de){ de.textContent=ds&&ds.block?ds.msg:(ds&&ds.warn?ds.warn:''); } if(ds&&ds.block){ return } }catch(e){}
+window.__cid=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.preset&&parent.__FLOW.preset.cid)||newCid(); link = Offer.phoneLink($('base').value.trim())+'&c='+window.__cid;
   makeQR($('qr'),link);
   const short = link.length>70 ? link.slice(0,52)+'…' : link;
   $('linkTxt').textContent = $('base').value.trim() ? 'הקוד פותח: '+short : 'שימו לב: אין כתובת אתר, ולכן הקוד לא יפתח בטלפון עד שתוסיפו אחת.';
@@ -244,7 +245,7 @@ function bridgeSave(){
   P=P.filter(x=>!(x.lid&&x.lid===lid)&&!(x.phone&&x.phone===rec.phone)); P.push(rec);
   try{ localStorage.setItem('officePending',JSON.stringify(P)) }catch(e){}
   $('bridgeSub').textContent=rec.names+' · '+C.d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+Offer.fmt(C.total);
-  $('bridge').classList.add('show');
+  $('bridge').classList.add('show'); try{ parent.__FLOW&&parent.__FLOW.setStatus&&parent.__FLOW.setStatus('link') }catch(e){}
 }
 $('toOffice').addEventListener('click',()=>{ try{ (window.top||window).location.href='office.html#openlast' }catch(e){ location.href='office.html#openlast' } });
 tl(); valid();
