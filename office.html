@@ -177,6 +177,42 @@ mark{background:#FFE9B8;border-radius:4px;padding:0 1px}
 .tc.booked small,.tc.closed small{font-size:.68rem;opacity:.8}
 .tc.closed{background:repeating-linear-gradient(135deg,#efe9dd,#efe9dd 6px,#f6f1e7 6px,#f6f1e7 12px);color:var(--muted);cursor:default}
 .tc.past{opacity:.3;cursor:default;background:var(--cream)}
+.evtabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}
+.evtabs::-webkit-scrollbar{display:none}
+.evtabs button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 20px;font:400 .94rem var(--sans);color:var(--muted);cursor:pointer;white-space:nowrap;transition:.2s}
+.evtabs button:hover{border-color:var(--accent)}
+.evtabs button.on{background:var(--night);border-color:var(--night);color:#fff}
+.evtabs .n{background:var(--bad);color:#fff;border-radius:999px;font:500 .68rem var(--sans);padding:1px 7px;margin-right:8px}
+.stg6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.stg6>div{text-align:center;font-size:.76rem;color:var(--muted);line-height:1.25}
+.stg6 i{display:block;height:8px;border-radius:99px;background:var(--sand);margin-bottom:8px}
+.stg6 .done i{background:var(--ok)}.stg6 .done{color:var(--ok)}
+.stg6 .cur i{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}.stg6 .cur{color:var(--ink);font-weight:500}
+.nextb{border-radius:24px;padding:20px 24px;background:var(--accent-soft);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nextb small{display:block;color:var(--accent-deep);font:500 .72rem var(--sans);letter-spacing:.1em}
+.nextb b{display:block;font:400 1.35rem/1.3 var(--serif);margin:3px 0 2px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.fact small{display:block;color:var(--muted);font-size:.78rem}
+.fact b{display:block;font:300 1.9rem/1.1 var(--serif);margin:4px 0}
+.fact span{color:var(--muted);font-size:.8rem;line-height:1.35;display:block}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:right;font:500 .72rem var(--sans);color:var(--muted);padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 8px;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:top}
+.tbl tr[data-vedit]:hover td{background:var(--cream)}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 14px;line-height:1.5}
+.tk{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.tk:last-child{border-bottom:0}
+.tk:hover{background:var(--cream)}
+.tk.done .tn{color:var(--muted);text-decoration:line-through}
+.prod{background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px 34px}
+.prod .ph{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:6px}
+.prod .ph small{color:var(--muted);letter-spacing:.14em;font-size:.72rem}
+.prod .ph h1{font-size:2rem}.prod .ph p{margin:4px 0 0;color:var(--muted)}
+.prod h3{margin:22px 0 6px;font:500 .9rem var(--sans);letter-spacing:.08em;color:var(--accent-deep);border-bottom:1px solid var(--line);padding-bottom:6px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media print{aside,.gs,.noprint,#toast,.sheet{display:none!important}.app{display:block}main{padding:0!important;max-width:none}body{background:#fff}.prod{border:0;padding:0;border-radius:0}}
+@media (max-width:900px){.facts{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr}.stg6{font-size:.7rem}.prod{padding:20px}}
 .bridge2{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0 4px}
 .bridge2>b{display:block;font:500 .78rem var(--sans);letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
 .brs{display:flex;gap:8px 14px;flex-wrap:wrap}
@@ -291,6 +327,10 @@ function seed(){
   leads[5].app='prep'; leads[5].prog={done:6,tot:15,urgent:['לסגור צלם'],vendors:[{c:'DJ',n:'ניצן הדי.ג׳יי'}],budget:38,rsvp:{inv:140,yes:82,no:11},final:null,active:now-12*DAY};
   leads[6].app='prep'; leads[6].prog={done:11,tot:15,urgent:[],vendors:[{c:'צלם',n:'אורן הצלם'},{c:'DJ',n:'DJ שחר'},{c:'פרחים',n:'סטודיו עלה'}],budget:71,rsvp:{inv:190,yes:150,no:14},final:null,active:now-2*DAY};
   leads[7].app='invited'; leads[7].appAt=now-5*DAY;
+  [5,6,7].forEach(i=>ensureEv(leads[i]));
+  leads[6].ev.menu.tasting=dk(addD(T0,-12)); leads[6].ev.vendors=[{c:'צלם',n:'אורן הצלם',phone:'052-1112223',by:'הזוג',arrive:'17:00',need:'פינת צילום ליד החופה',contact:'מיכל'},{c:'DJ',n:'DJ שחר',phone:'054-3332211',by:'הזוג',arrive:'',need:'חיבור חשמל לבמה',contact:'מיכל'},{c:'פרחים',n:'סטודיו עלה',phone:'050-7778899',by:'האולם',arrive:'15:00',need:'כניסה דרך הדלת האחורית',contact:'מיכל'}];
+  leads[5].ev.vendors=[{c:'DJ',n:'ניצן הדי.ג׳יי',phone:'053-4445566',by:'הזוג',arrive:'',need:'',contact:'מיכל'}];
+  leads[5].ev.changes=[{n:'שדרוג חבילת הבר',amt:3500,by:'רוני',at:dk(addD(T0,-20))}];
   const cal={}; leads.forEach(l=>{ if(l.stage==='closed') cal[l.date]={type:'booked',lead:l.id}; if(l.hold) cal[l.date]={type:'hold',lead:l.id,exp:l.holdExp}; });
   cal[dateFor(150,5)]={type:'blocked',label:'אירוע פרטי'};
   const tdate=off=>{ let d=addD(T0,off); while(d.getDay()>=5) d=addD(d,1); return dk(d) };
@@ -324,7 +364,7 @@ function setStage(id,st,force){
     if(!l.date){ toast('הוסיפו תאריך אירוע לפני הסגירה'); openLead(id); return }
     const c=D.cal[l.date]; if(c&&c.type==='booked'&&c.lead!==id){ toast('התאריך כבר סגור לזוג אחר'); return }
     if(c&&c.type==='blocked'){ toast('התאריך חסום'); return }
-    l.hold=false; D.cal[l.date]={type:'booked',lead:id}; mkPay(l); l.next=null; touch(l,'נסגר: נשמר התאריך '+fds(l.date)); toast('נסגר! נוצר תיק זוג ותאריך '+fds(l.date)+' נשמר ביומן');
+    l.hold=false; D.cal[l.date]={type:'booked',lead:id}; mkPay(l); l.closedAt=Date.now(); ensureEv(l); l.ev.stage=1; l.next=null; touch(l,'נסגר: נשמר התאריך '+fds(l.date)); toast('נסגר! נוצר תיק זוג ותאריך '+fds(l.date)+' נשמר ביומן');
   } else if(l.stage==='closed'){
     if(l.pay&&l.pay.dep.paid){ toast('שולמה מקדמה. לא ניתן להחזיר שלב'); return }
     if(D.cal[l.date]&&D.cal[l.date].lead===id) delete D.cal[l.date]; delete l.pay; l.total=0;
@@ -338,7 +378,7 @@ function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(
 /* ---------- ניווט ---------- */
 function nav(){
   const bg={leads:D.leads.filter(l=>l.stage==='new').length,couples:closed().filter(l=>cState(l).k!=='ok').length};
-  $('nav').innerHTML=[['dash','בקר'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','זוגות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd">${bg[k]}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=[['dash','בקר'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd">${bg[k]}</span>`:''}</button>`).join('');
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
 
@@ -349,6 +389,7 @@ function attention(){
   active().forEach(l=>{ if(l.q&&l.q.state==='approved') a.push({t:'w',txt:`${l.names} אישרו את ההצעה`,sub:'נשאר לאשר מקדמה ולהפעיל להם את האפליקציה',go:()=>openApprove(l.id)}) });
   active().forEach(l=>{ const d=Math.floor((Date.now()-l.last)/DAY); if(d>=5) a.push({t:'b',txt:`${l.names}: אין קשר ${d} ימים`,sub:STG[l.stage],go:()=>openLead(l.id)}) });
   closed().forEach(l=>{ if(l.pay&&!l.pay.fin.paid){ const d=diff(l.pay.fin.due); if(d<=21) a.push({t:d<0?'b':'w',txt:`תשלום סופי של ${l.names}: ${fmt(l.pay.fin.amt)}`,sub:d<0?`באיחור של ${-d} ימים`:d===0?'היום':`בעוד ${d} ימים`,go:()=>go('couple',l.id)}) } });
+  closed().forEach(l=>{ if(l.ev){ syncTasks(l); const o=l.ev.tasks.filter(tOver); if(o.length) a.push({t:'b',txt:`: ${o.length} משימות באיחור`,sub:o[0].n,go:()=>{ evTab='tk'; go('couple',l.id) }}) } });
   closed().forEach(l=>{ const st=cState(l);
     if(l.app!=='prep'){ const d=l.appAt?Math.floor((Date.now()-l.appAt)/DAY):null; a.push({t:l.app==='invited'&&d<3?'w':'b',txt:l.app==='invited'?`${l.names}: עוד לא הצטרפו לאפליקציה`:`${l.names}: האפליקציה עוד לא הופעלה`,sub:l.app==='invited'?`נשלחה הזמנה ${ago(l.appAt)}`:'סגרו תאריך, צריך להפעיל להם את האפליקציה',go:()=>go('couple',l.id)}) }
     else { if(st.k==='help') a.push({t:'b',txt:`${l.names}: זקוקים לעזרה`,sub:quiet(l)>=10?`לא נכנסו לאפליקציה ${quiet(l)} ימים`:`${l.prog.done} מתוך ${l.prog.tot} משימות, ${l.prog.urgent.length} דחופות`,go:()=>go('couple',l.id)});
@@ -475,20 +516,20 @@ function couplesView(){
   const all=closed(), rev=all.reduce((s,l)=>s+(l.total||0),0);
   const a=all.filter(l=>cf==='all'||cState(l).k===cf);
   const cnt=k=>all.filter(l=>cState(l).k===k).length;
-  return `<div class="pg"><div class="top"><div><p class="eyebrow">אחרי הסגירה</p><h1>זוגות</h1><p class="sub">${all.length} זוגות · סכום הצעות שנסגרו ${fmt(rev)}. לחצו על זוג למעקב המלא.</p></div></div>
+  return `<div class="pg"><div class="top"><div><p class="eyebrow">אחרי הסגירה</p><h1>תיקי אירוע</h1><p class="sub">${all.length} אירועים · סכום הצעות שנסגרו ${fmt(rev)}. לחצו על אירוע לפתיחת התיק המלא.</p></div></div>
   <div class="fl">${[['all','הכול ('+all.length+')'],['help','זקוקים לעזרה ('+cnt('help')+')'],['noapp','בלי אפליקציה ('+cnt('noapp')+')'],['ok','במסלול ('+cnt('ok')+')']].map(([k,t])=>`<button class="${cf===k?'on':''}" data-cf="${k}">${t}</button>`).join('')}</div>
   <div class="clist">${a.map(l=>{ const d=diff(l.date), st=cState(l), p=l.prog, pc=p?Math.round(p.done/p.tot*100):0, fd2=p&&!p.final?diff(finalDue(l)):null;
     return `<div class="cp" data-couple="${l.id}"><div class="dn"><b>${d}</b><small>ימים</small></div>
      <div class="tx"><b>${esc(l.names)}</b><small>${fdl(l.date)} · ${l.guests} מוזמנים</small>
       ${p?`<div class="pb ${st.k==='help'?'w':'ok'}"><i style="width:${pc}%"></i></div><small>${p.done} מתוך ${p.tot} משימות · נכנסו לאחרונה ${ago(p.active)}</small>`:''}
-      <div class="chips"><span class="tag ${st.c}">${st.t}</span>${l.pay&&!l.pay.dep.paid?'<span class="tag w">מקדמה לא שולמה</span>':''}${p&&p.urgent.length?`<span class="tag b">דחוף: ${esc(p.urgent[0])}</span>`:''}${fd2!==null&&fd2<=30?`<span class="tag ${fd2<=7?'b':'w'}">מספר סופי בעוד ${Math.max(0,fd2)} ימים</span>`:''}${p&&p.final?`<span class="tag o">מספר סופי: ${p.final}</span>`:''}</div></div></div>` }).join('')||'<div class="empty">אין זוגות בקבוצה הזו.</div>'}</div></div>`;
+      <div class="chips">${l.ev?`<span class="tag n">${EV_STAGES[l.ev.stage]}</span>`:''}${l.ev&&l.ev.tasks.filter(tOver).length?`<span class="tag b">${l.ev.tasks.filter(tOver).length} משימות באיחור</span>`:''}<span class="tag ${st.c}">${st.t}</span>${l.pay&&!l.pay.dep.paid?'<span class="tag w">מקדמה לא שולמה</span>':''}${p&&p.urgent.length?`<span class="tag b">דחוף: ${esc(p.urgent[0])}</span>`:''}${fd2!==null&&fd2<=30?`<span class="tag ${fd2<=7?'b':'w'}">מספר סופי בעוד ${Math.max(0,fd2)} ימים</span>`:''}${p&&p.final?`<span class="tag o">מספר סופי: ${p.final}</span>`:''}</div></div></div>` }).join('')||'<div class="empty">אין זוגות בקבוצה הזו.</div>'}</div></div>`;
 }
 function couplesViewOld(){
   const a=closed();
   return `<div class="pg"><div class="top"><div><p class="eyebrow">אחרי הסגירה</p><h1>זוגות</h1><p class="sub">כל מי שסגר תאריך. לחצו על זוג לתיק המלא.</p></div></div>
   <div class="clist">${a.map(l=>{ const d=diff(l.date), unpaid=l.pay&&(!l.pay.dep.paid||!l.pay.fin.paid); return `<div class="cp" data-couple="${l.id}"><div class="dn"><b>${d}</b><small>ימים</small></div><div class="tx"><b>${esc(l.names)}</b><small>${fdl(l.date)} · ${l.guests} מוזמנים</small></div>${unpaid?'<span class="tag w">תשלום פתוח</span>':'<span class="tag o">שולם</span>'}<span class="tag ${l.app==='active'?'o':''}">${l.app==='active'?'באפליקציה':'לא הצטרפו'}</span></div>` }).join('')||'<div class="empty">עוד אין זוגות שסגרו. כשליד עובר ל"נסגר", נוצר כאן תיק.</div>'}</div></div>`;
 }
-function coupleView(){
+function coupleViewOld(){
   const l=lead(coupleId); if(!l) return couplesView();
   const d=diff(l.date), P=l.pay;
   const prow=(lbl,x,key)=>`<div class="row"><button class="cb" data-pay="${l.id}|${key}" style="${x.paid?'background:var(--ok);border-color:var(--ok)':''}" aria-label="שולם"><svg viewBox="0 0 24 24" style="${x.paid?'stroke:#fff;opacity:1':''}"><path d="M5 12.5 10 17 19 7"/></svg></button><div class="tx"><b>${lbl}: ${fmt(x.amt)}</b><small>${x.paid?'שולם ב-'+new Date(x.on).toLocaleDateString('he-IL',{day:'numeric',month:'short'}):(x.due?'עד '+fds(x.due):'לשמירת התאריך')}</small></div></div>`;
@@ -541,6 +582,243 @@ function invite(id,afterClose){
   try{ const qr=qrcode(0,'L'); qr.addData(link); qr.make(); $('qrx').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); const s=$('qrx').querySelector('svg'); s.style.width='100%'; s.style.height='100%' }catch(e){}
 }
 
+/* ================= תיק אירוע ================= */
+const EV_STAGES=['ממתין לסגירה','בהכנות','מוכן להפקה','האירוע התקיים','גמר חשבון','תיק סגור'];
+const EV_TABS=[['ov','סקירה'],['ct','חוזה ושריון'],['gu','אורחים'],['mn','תפריט ובר'],['vn','ספקים ולו״ז'],['tk','משימות'],['fn','כספים'],['pr','יום האירוע']];
+const GRP_C={חוזה:'',אורחים:'o',תפריט:'w',ספקים:'n',כספים:'b',הפקה:''};
+const TPL=[
+ {n:'חתימה על החוזה',g:'חוזה',who:'מנהל אירוע',wait:'הזוג',d:'c3',proof:'חוזה חתום ותאריך'},
+ {n:'קבלת מקדמה',g:'כספים',who:'מנהל אירוע',wait:'הזוג',d:'c3',proof:'סכום ותאריך'},
+ {n:'טעימות תפריט',g:'תפריט',who:'מנהל אירוע',wait:'הזוג',d:-30,proof:'מתי התקיימה'},
+ {n:'אישור תפריט',g:'תפריט',who:'מנהל אירוע',wait:'הזוג',d:-14,proof:'התפריט שאושר ותאריך האישור'},
+ {n:'אישור ספקים ושעות הגעה',g:'ספקים',who:'מנהל אירוע',wait:'הזוג',d:-10,proof:'מי אישר'},
+ {n:'מסירת כמות סופית',g:'אורחים',who:'מנהל אירוע',wait:'הזוג',d:-10,proof:'הכמות שאושרה ומועד האישור'},
+ {n:'אישור הושבה',g:'אורחים',who:'מנהל אירוע',wait:'הזוג',d:-7,proof:'מתי אושרה'},
+ {n:'תשלום היתרה',g:'כספים',who:'מנהל אירוע',wait:'הזוג',d:-7,proof:'סכום ותאריך'},
+ {n:'אישור לו״ז היום',g:'הפקה',who:'מנהל אירוע',wait:'הזוג',d:-5,proof:'מי אישר'},
+ {n:'תיאום שעת הגעת הצלם',g:'ספקים',who:'מנהל אירוע',wait:'הצלם',d:-1,proof:'שעה וטלפון'},
+ {n:'הפצת דף הפקה לצוות',g:'הפקה',who:'מנהל אירוע',wait:'—',d:-1,proof:'מתי הועבר לצוות'},
+ {n:'גמר חשבון: כמויות בפועל',g:'כספים',who:'מנהל אירוע',wait:'—',d:2,proof:'הכמות בפועל'}
+];
+let evTab='ov', tkF='all', ASK=null;
+const MGR=()=>(VENUE.contact&&VENUE.contact.name)||'מנהל האירוע';
+const HALL=()=>VENUE.hall||'האולם';
+const sk=h=>(String(h)<'06:00'?'2':'1')+h;
+const addMin=(h,m)=>{ const p=String(h).split(':').map(Number), x=(p[0]*60+p[1]+m)%1440; return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0') };
+const dshort=k=>k?fds(k):'—';
+function genTasks(l){
+  const e=l.ev, ev=pd(l.date), cl=l.closedAt?new Date(l.closedAt):T0;
+  e.tasks=TPL.map((t,i)=>({id:i+1,n:t.n,g:t.g,who:t.who,wait:t.wait,due:typeof t.d==='number'?dk(addD(ev,t.d)):dk(addD(cl,3)),status:'open',proof:'',at:0,proofHint:t.proof}));
+  e.nid=TPL.length+1;
+  syncTasks(l);
+  if(l.stage==='closed') e.tasks.forEach(k=>{ if(k.due<dk(T0)&&diff(k.due)<-1&&['טעימות תפריט','חתימה על החוזה','קבלת מקדמה'].indexOf(k.n)>=0&&k.status!=='done'){ k.status='done'; k.at=Date.now(); k.proof='סומן אוטומטית' } });
+}
+function ensureEv(l){
+  if(l.ev) return l.ev;
+  const H=Offer.state().hours||{start:'19:30',chup:'20:15',end:'00:30'}, cf=l.stage==='closed', mn=((VENUE.prices.days[Offer.catKey(pd(l.date||dk(T0)))]||{}).min)||0;
+  l.ev={stage:cf?1:0,manager:MGR(),hall:HALL(),
+    contract:{signed:cf?1:0,start:H.start,end:H.end,setup:'16:00',teardown:'01:30',terms:'מקדמה '+Offer.DEP_PCT+'%, היתרה 7 ימים לפני האירוע'},
+    guests:{commit:l.guests,final:null,actual:null,minC:mn,kids:Math.round(l.guests*.06),reserves:Math.round(l.guests*.03)},
+    menu:{tasting:null,approved:null,kids:Math.round(l.guests*.06),special:[{n:'צמחוני',c:Math.round(l.guests*.05)},{n:'ללא גלוטן',c:Math.round(l.guests*.02)}],allergies:'',bar:'חבילת בר רגילה',kitchen:''},
+    vendors:(l.prog?l.prog.vendors:[]).map(v=>({c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR()})),
+    sched:[{t:H.start,n:'קבלת פנים'},{t:H.chup,n:'חופה'},{t:addMin(H.chup,45),n:'הגשת הארוחה'},{t:H.end,n:'סיום האירוע'},{t:'01:30',n:'פירוק'}],
+    tasks:[],changes:[],staffNote:'',settled:0};
+  genTasks(l); return l.ev;
+}
+function syncTasks(l){ const e=l.ev; if(!e) return; const T=n=>e.tasks.find(x=>x.n===n), mark=(n,ok,pf)=>{ const k=T(n); if(k&&ok&&k.status!=='done'){ k.status='done'; k.at=Date.now(); k.proof=pf||k.proof } };
+  mark('חתימה על החוזה',e.contract.signed,'נחתם');
+  mark('קבלת מקדמה',(l.pay&&l.pay.dep.paid)||(l.q&&l.q.depPaid),'התקבלה');
+  mark('אישור תפריט',e.menu.approved,e.menu.approved?'אושר ע״י '+e.menu.approved.by:'');
+  mark('טעימות תפריט',e.menu.tasting,'התקיימה ב-'+(e.menu.tasting?fds(e.menu.tasting):''));
+  mark('מסירת כמות סופית',gN(l).final,'כמות '+(gN(l).final||''));
+  mark('תשלום היתרה',l.pay&&l.pay.fin.paid,'שולם');
+  mark('גמר חשבון: כמויות בפועל',e.guests.actual!=null,'בפועל '+e.guests.actual);
+}
+const gN=l=>{ const e=l.ev, final=(e&&e.guests.final)||(l.prog&&l.prog.final)||null, actual=e?e.guests.actual:null, minC=e?e.guests.minC:0, commit=e?e.guests.commit:l.guests;
+  return {est:l.guests,commit,final,actual,minC,bill:Math.max(actual!=null?actual:(final||commit),minC)} };
+function payInfo(l){ if(l.pay) return l.pay; const T=(l.q&&l.q.total)||totalFor(l), dp=(l.q&&l.q.dep)||Math.round(T*Offer.DEP_PCT/100);
+  return {dep:{amt:dp,paid:l.q&&l.q.depPaid?1:0,on:0},fin:{amt:T-dp,due:dk(addD(pd(l.date),-7)),paid:0,on:0}} }
+function fN(l){ const e=l.ev, P=payInfo(l), base=l.total||(l.q&&l.q.total)||totalFor(l), chg=e.changes.reduce((s,c)=>s+c.amt,0), agreed=base+chg, paid=(P.dep.paid?P.dep.amt:0)+(P.fin.paid?P.fin.amt:0);
+  const nxt=!P.dep.paid?{n:'מקדמה',amt:P.dep.amt,due:null}:!P.fin.paid?{n:'תשלום סופי',amt:P.fin.amt+chg,due:P.fin.due}:null;
+  return {base,chg,agreed,paid,balance:agreed-paid,nxt,P} }
+const tOver=k=>k.status!=='done'&&k.due<dk(T0);
+const openTasks=l=>l.ev.tasks.filter(k=>k.status!=='done').sort((a,b)=>a.due<b.due?-1:1);
+function stageChecks(l){ const e=l.ev,g=gN(l),T=n=>{const k=e.tasks.find(x=>x.n===n);return !k||k.status==='done'};
+  if(e.stage===0) return [['חוזה חתום',!!e.contract.signed],['מקדמה התקבלה',!!(l.pay?l.pay.dep.paid:(l.q&&l.q.depPaid))],['התאריך סגור ביומן',!!(D.cal[l.date]&&D.cal[l.date].type==='booked')]];
+  if(e.stage===1) return [['כמות סופית אושרה',!!g.final],['תפריט אושר',!!e.menu.approved],['לו״ז אושר',T('אישור לו״ז היום')],['ספקים ושעות הגעה אושרו',T('אישור ספקים ושעות הגעה')]];
+  if(e.stage===2) return [['עבר תאריך האירוע',diff(l.date)<=0]];
+  if(e.stage===3) return [['הוזנה כמות בפועל',e.guests.actual!=null]];
+  if(e.stage===4) return [['היתרה שולמה או הוסדרה',fN(l).balance<=0||!!e.settled]];
+  return [];
+}
+const NEXT_LBL=['לסגור את האירוע','לעבור למצב "מוכן להפקה"','לסמן שהאירוע התקיים','לעבור לגמר חשבון','לסגור את התיק',''];
+
+/* ---------- חלון שאלה כללי ---------- */
+function ask(title,fields,cb,opts){ opts=opts||{}; ASK={fields,cb,del:opts.del};
+  sheet(`<h3>${title}</h3>${opts.note?`<p class="lead2">${opts.note}</p>`:''}${fields.map((f,i)=>`<label class="fld"><span>${f.l}</span>${f.t==='textarea'?`<textarea id="ak${i}" rows="3">${esc(f.v||'')}</textarea>`:f.t==='select'?`<select id="ak${i}">${f.o.map(o=>`<option ${o===f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="ak${i}" type="${f.t||'text'}" value="${esc(f.v==null?'':f.v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}>`}</label>`).join('')}<div class="acts"><button class="btn" data-askok>שמירה</button>${opts.del?'<button class="btn d" data-askdel>מחיקה</button>':''}<button class="btn s" data-close>ביטול</button></div>`);
+}
+
+/* ---------- התצוגה ---------- */
+function stepper(e){ return `<div class="stg6">${EV_STAGES.map((s,i)=>`<div class="${i<e.stage?'done':i===e.stage?'cur':''}"><i></i>${s}</div>`).join('')}</div>` }
+function coupleView(){
+  const l=lead(coupleId); if(!l) return couplesView(); const e=ensureEv(l); syncTasks(l);
+  const g=gN(l), f=fN(l), op=openTasks(l), over=op.filter(tOver).length, chk=stageChecks(l), ready=chk.every(c=>c[1]);
+  const tabN={tk:over,ov:0};
+  return `<div class="pg"><button class="back noprint" data-v="couples">‹ כל האירועים</button>
+  <div class="hero noprint"><div><small>תיק אירוע · ${esc(e.hall)}</small><h1>חתונת ${esc(l.names)}</h1><small>${fdl(l.date)} · מנהל אירוע: ${esc(e.manager)}</small></div><div class="dd"><b>${Math.max(0,diff(l.date))}</b><small>ימים לאירוע</small></div></div>
+  <div class="card noprint" style="margin-top:14px;padding:16px 20px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font:500 .8rem var(--sans);color:var(--muted);letter-spacing:.08em">איפה אנחנו בדרך</b><span class="tag n">${EV_STAGES[e.stage]}</span></div>${stepper(e)}</div>
+  <div class="evtabs noprint">${EV_TABS.map(([k,t])=>`<button class="${evTab===k?'on':''}" data-evtab="${k}">${t}${tabN[k]?`<span class="n">${tabN[k]}</span>`:''}</button>`).join('')}</div>
+  ${({ov:()=>evOv(l,g,f,op,over,chk,ready),ct:()=>evCt(l),gu:()=>evGu(l,g),mn:()=>evMn(l),vn:()=>evVn(l),tk:()=>evTk(l),fn:()=>evFn(l,f,g),pr:()=>evPr(l,g,f)})[evTab]()}</div>`;
+}
+function evOv(l,g,f,op,over,chk,ready){
+  const e=l.ev, top=op[0], last=e.stage>=5;
+  const nb=last?`<div class="nextb"><div><small>סטטוס</small><b>התיק סגור. הכול הסתיים.</b></div></div>`
+   :ready?`<div class="nextb"><div><small>הכול מוכן</small><b>אפשר ${NEXT_LBL[e.stage]}</b></div><button class="btn" data-evnext>${NEXT_LBL[e.stage]}</button></div>`
+   :`<div class="nextb"><div><small>הצעד הבא</small><b>${top?esc(top.n):'אין משימות פתוחות'}</b><span style="color:var(--muted);font-size:.86rem">${top?(top.wait!=='—'?'ממתינים ל'+esc(top.wait)+' · ':'')+'עד '+fds(top.due)+(tOver(top)?' (באיחור)':''):'כל המשימות הושלמו'}</span></div>${top?`<button class="btn" data-tkopen="${top.id}">פתיחת המשימה</button>`:''}</div>`;
+  return `${nb}
+  <div class="facts" style="margin-top:14px">
+   <div class="fact"><small>אורחים</small><b>${g.final||g.commit}</b><span>${g.est} משוער · ${g.commit} התחייבות · ${g.final?'כמות סופית אושרה':'ממתינים לכמות סופית'}</span></div>
+   <div class="fact"><small>כסף</small><b>${fmt(f.agreed)}</b><span>שולם ${fmt(f.paid)} · יתרה ${fmt(f.balance)}</span></div>
+   <div class="fact"><small>התשלום הבא</small><b style="font-size:1.3rem">${f.nxt?fmt(f.nxt.amt):'אין'}</b><span>${f.nxt?f.nxt.n+(f.nxt.due?' · עד '+fds(f.nxt.due):''):'הכול שולם'}</span></div>
+   <div class="fact"><small>משימות פתוחות</small><b>${op.length}</b><span>${over?over+' באיחור':'אין איחורים'}</span></div>
+  </div>
+  <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>דורש טיפול</h2><button class="link" data-evtab="tk">כל המשימות</button></div>${op.slice(0,5).map(k=>tkRow(k)).join('')||'<div class="empty">אין כרגע משימות פתוחות.</div>'}</div>
+   <div>${!last&&!ready?`<div class="card" style="margin-bottom:16px"><div class="sec-h" style="margin-top:0"><h2>מה צריך כדי להמשיך</h2><small>${EV_STAGES[e.stage]} ← ${EV_STAGES[e.stage+1]}</small></div>${chk.map(c=>`<div class="row"><span class="tag ${c[1]?'o':'b'}">${c[1]?'✓':'חסר'}</span><div class="tx"><b>${c[0]}</b></div></div>`).join('')}</div>`:''}
+   ${appCards(l)}</div></div>
+  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>הערות</h2></div>
+   <div style="display:flex;gap:8px"><input class="srch" id="n_new" placeholder="הוספת הערה" style="max-width:none"><button class="btn" data-addnote="${l.id}">הוספה</button></div>
+   ${l.notes.map(n=>`<div class="note"><small>${ago(n.ts)}</small>${esc(n.t)}</div>`).join('')||'<div class="empty">אין הערות.</div>'}</div>`;
+}
+function evCt(l){
+  const e=l.ev,c=e.contract,q=l.q,f=fN(l);
+  return `<p class="hint">כאן רואים מה נחתם, באיזה חלל ובאיזו שעה. השריון נשאר זמני עד שיש חוזה חתום ומקדמה.</p>
+  <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>חוזה ושריון</h2></div><div class="kv">
+    <div><span>חוזה</span><b>${c.signed?'<span class="tag o">חתום</span>':'<span class="tag w">ממתין לחתימה</span>'}</b></div>
+    <div><span>שריון התאריך</span><b>${D.cal[l.date]&&D.cal[l.date].type==='booked'?'<span class="tag o">סגור ביומן</span>':'<span class="tag w">זמני</span>'}</b></div>
+    <div><span>חלל</span><b>${esc(e.hall)}</b></div><div><span>שעות האירוע</span><b>${esc(c.start)} – ${esc(c.end)}</b></div>
+    <div><span>הקמה</span><b>${esc(c.setup)}</b></div><div><span>פירוק</span><b>${esc(c.teardown)}</b></div>
+    <div><span>תנאי תשלום</span><b style="max-width:60%;text-align:left">${esc(c.terms)}</b></div>
+    <div><span>מסירת כמות סופית</span><b>עד ${fds(dk(addD(pd(l.date),-10)))}</b></div></div>
+    <div class="acts"><button class="btn" data-evedit="ct">עריכה</button><button class="btn ${c.signed?'s':'g'}" data-evsign>${c.signed?'ביטול סימון חתימה':'סימון: החוזה נחתם'}</button></div></div>
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>ההצעה שאושרה</h2><small>הגרסה המקורית</small></div><div class="kv">
+    <div><span>תאריך</span><b>${fds(l.date)}</b></div><div><span>מוזמנים בהצעה</span><b>${l.guests}</b></div>
+    <div><span>מינימום חוזי</span><b>${e.guests.minC}</b></div><div><span>חבילה</span><b>${esc(VENUE.prices.days[Offer.catKey(pd(l.date))].name)}</b></div>
+    <div><span>סך ההצעה</span><b>${fmt(q?q.total:f.base)}</b></div><div><span>מקדמה</span><b>${fmt(q?q.dep:f.P.dep.amt)}</b></div>
+    <div><span>הצעה נשלחה</span><b>${q?ago(q.sentAt):'—'}</b></div></div>
+    <p class="hint" style="margin:12px 0 0;font-size:.8rem">הנתונים האלה נשמרים כמו שאושרו, כדי שאפשר יהיה לחזור למה שסוכם.</p></div></div>`;
+}
+function evGu(l,g){
+  const e=l.ev,p=l.prog,r=p&&p.rsvp; const pend=r?Math.max(0,r.inv-r.yes-r.no):0;
+  return `<p class="hint">כמה אורחים מגיעים, ומה מחייבים. החיוב הוא תמיד הגבוה מבין הכמות בפועל, הסופית או המינימום החוזי.</p>
+  <div class="facts"><div class="fact"><small>משוער</small><b>${g.est}</b><span>מההצעה</span></div><div class="fact"><small>התחייבות</small><b>${g.commit}</b><span>מה שהזוג התחייב</span></div><div class="fact"><small>סופי מאושר</small><b>${g.final||'—'}</b><span>${g.final?'אושר':'ממתינים לזוג'}</span></div><div class="fact"><small>לחיוב</small><b>${g.bill}</b><span>מינימום חוזי ${g.minC}</span></div></div>
+  <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>הכמויות</h2></div><div class="kv"><div><span>כמות בפועל (אחרי האירוע)</span><b>${g.actual==null?'—':g.actual}</b></div><div><span>מנות ילדים</span><b>${e.guests.kids}</b></div><div><span>רזרבות</span><b>${e.guests.reserves}</b></div><div><span>שולחנות</span><b>${VENUE.seating?VENUE.seating.tables+' × '+VENUE.seating.seats+' מקומות':'—'}</b></div></div>
+    <div class="acts"><button class="btn" data-evedit="gu">עדכון כמויות</button><button class="btn s" data-reqfinal="${l.id}">בקשת כמות סופית</button></div></div>
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>אישורי הגעה מהאפליקציה</h2></div>${r&&r.inv?`<div class="mini"><div><b>${r.yes}</b><small>מגיעים</small></div><div><b>${r.no}</b><small>לא מגיעים</small></div><div><b>${pend}</b><small>לא ענו</small></div></div><p class="hint" style="margin:12px 0 0">ההושבה נעשית באפליקציה של הזוג. כשיסיימו, מופיע כאן.</p>`:'<div class="empty">עוד לא נשלחו הזמנות באפליקציה.</div>'}</div></div>`;
+}
+function evMn(l){
+  const m=l.ev.menu;
+  return `<p class="hint">מה אוכלים ושותים, ומה אושר. כל אישור נשמר עם שם ותאריך.</p>
+  <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>אישורים</h2></div>
+    <div class="row"><span class="tag ${m.tasting?'o':'w'}">${m.tasting?'התקיימה':'עוד לא'}</span><div class="tx"><b>טעימות</b><small>${m.tasting?fds(m.tasting):'לא נקבעה טעימות'}</small></div><button class="btn s" style="padding:6px 14px" data-evedit="tast">${m.tasting?'עדכון':'סימון'}</button></div>
+    <div class="row"><span class="tag ${m.approved?'o':'w'}">${m.approved?'אושר':'ממתין'}</span><div class="tx"><b>התפריט</b><small>${m.approved?'אושר ע״י '+esc(m.approved.by)+' ב-'+fds(m.approved.at):'ממתינים לאישור הזוג'}</small></div><button class="btn s" style="padding:6px 14px" data-evedit="mapp">${m.approved?'עדכון':'אישור'}</button></div>
+    <div class="kv" style="margin-top:8px"><div><span>מנות ילדים</span><b>${m.kids}</b></div><div><span>חבילת בר</span><b>${esc(m.bar)}</b></div></div>
+    <div class="acts"><button class="btn" data-evedit="mn">עריכת פרטים</button></div></div>
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>מנות מיוחדות ואלרגיות</h2><button class="link" data-evspadd>+ הוספה</button></div>
+    ${m.special.map((s,i)=>`<div class="row" data-evsp="${i}" style="cursor:pointer"><div class="tx"><b>${esc(s.n)}</b></div><span class="tag">${s.c} מנות</span></div>`).join('')||'<div class="empty">אין מנות מיוחדות.</div>'}
+    <div class="note" style="margin-top:12px"><small>אלרגיות והערות</small>${esc(m.allergies)||'אין'}</div>
+    <div class="note"><small>הנחיות למטבח</small>${esc(m.kitchen)||'אין'}</div></div></div>`;
+}
+function evVn(l){
+  const e=l.ev, S=e.sched.slice().sort((a,b)=>sk(a.t)<sk(b.t)?-1:1);
+  return `<p class="hint">מי מגיע ומתי, ומה קורה בכל שעה בערב. זה מה שהצוות והספקים יראו ביום האירוע.</p>
+  <div class="card"><div class="sec-h" style="margin-top:0"><h2>ספקים</h2><button class="btn" style="padding:7px 16px" data-vadd>+ ספק</button></div>
+   ${e.vendors.length?`<div style="overflow-x:auto"><table class="tbl"><tr><th>תחום</th><th>שם</th><th>טלפון</th><th>הזמין</th><th>הגעה</th><th>דרישות</th></tr>${e.vendors.map((v,i)=>`<tr data-vedit="${i}" style="cursor:pointer"><td><span class="tag">${esc(v.c)}</span></td><td><b style="font-weight:500">${esc(v.n)}</b></td><td dir="ltr">${esc(v.phone)||'—'}</td><td>${esc(v.by)}</td><td>${esc(v.arrive)||'<span class="tag w">חסר</span>'}</td><td>${esc(v.need)||'—'}</td></tr>`).join('')}</table></div>`:'<div class="empty">עוד אין ספקים בתיק. אפשר להוסיף ידנית, או שיופיעו כשהזוג סוגר ספק באפליקציה.</div>'}</div>
+  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>לו״ז הערב</h2><button class="btn" style="padding:7px 16px" data-sadd>+ שורה</button></div>
+   ${S.map(s=>`<div class="row" data-sedit="${e.sched.indexOf(s)}" style="cursor:pointer"><b style="font:300 1.5rem var(--serif);min-width:64px">${esc(s.t)}</b><div class="tx"><b>${esc(s.n)}</b></div></div>`).join('')}</div>`;
+}
+function tkRow(k){ const ov=tOver(k); return `<div class="tk ${k.status==='done'?'done':''}" data-tkopen="${k.id}"><button class="cb" data-tkdone="${k.id}" aria-label="בוצע" style="${k.status==='done'?'background:var(--ok);border-color:var(--ok)':''}"><svg viewBox="0 0 24 24" style="${k.status==='done'?'stroke:#fff;opacity:1':''}"><path d="M5 12.5 10 17 19 7"/></svg></button><div class="tx" style="flex:1;min-width:0"><b class="tn" style="display:block;font:400 .98rem/1.3 var(--sans)">${esc(k.n)}</b><small style="color:var(--muted);font-size:.78rem">${k.status==='done'?esc(k.proof||'הושלם'):(k.wait!=='—'?'ממתינים ל'+esc(k.wait)+' · ':'באחריות '+esc(k.who)+' · ')+'עד '+fds(k.due)}</small></div><span class="tag ${k.status==='done'?'o':ov?'b':GRP_C[k.g]||''}">${k.status==='done'?'הושלם':ov?'באיחור':esc(k.g)}</span></div>` }
+function evTk(l){
+  const e=l.ev, all=e.tasks.slice().sort((a,b)=>a.due<b.due?-1:1);
+  const f=all.filter(k=>tkF==='all'||(tkF==='open'&&k.status!=='done')||(tkF==='wait'&&k.status!=='done'&&k.wait!=='—')||(tkF==='over'&&tOver(k))||(tkF==='done'&&k.status==='done'));
+  const cn=x=>all.filter(k=>x==='open'?k.status!=='done':x==='wait'?k.status!=='done'&&k.wait!=='—':x==='over'?tOver(k):k.status==='done').length;
+  return `<p class="hint">כל מה שצריך לקרות, מי אחראי, ממי מחכים לתשובה, ועד מתי. לחצו על העיגול כדי לסמן שבוצע.</p>
+  <div class="tools"><div class="fl" style="margin:0">${[['all','הכול ('+all.length+')'],['open','פתוחות ('+cn('open')+')'],['wait','ממתינות לתשובה ('+cn('wait')+')'],['over','באיחור ('+cn('over')+')'],['done','הושלמו ('+cn('done')+')']].map(([k,t])=>`<button class="${tkF===k?'on':''}" data-tkf="${k}">${t}</button>`).join('')}</div><button class="btn" style="margin-right:auto" data-tkadd>+ משימה</button></div>
+  <div class="card" style="padding:8px 20px">${f.map(tkRow).join('')||'<div class="empty">אין משימות בקבוצה הזו.</div>'}</div>`;
+}
+function evFn(l,f,g){
+  const e=l.ev, P=f.P, eff=Math.round((f.base)/Math.max(l.guests,e.guests.minC||1));
+  const prow=(lbl,x,key)=>`<div class="row"><button class="cb" ${l.pay?`data-pay="${l.id}|${key}"`:'disabled style="opacity:.4"'} style="${x.paid?'background:var(--ok);border-color:var(--ok)':''}" aria-label="שולם"><svg viewBox="0 0 24 24" style="${x.paid?'stroke:#fff;opacity:1':''}"><path d="M5 12.5 10 17 19 7"/></svg></button><div class="tx"><b>${lbl}: ${fmt(x.amt)}</b><small>${x.paid?'שולם ב-'+new Date(x.on||Date.now()).toLocaleDateString('he-IL',{day:'numeric',month:'short'}):(x.due?'עד '+fds(x.due):'לשמירת התאריך')}</small></div></div>`;
+  const settle=g.actual!=null?Math.round(eff*g.bill)+f.chg:null;
+  return `<p class="hint">כמה סוכם, כמה שולם וכמה נשאר. כל שינוי שהזוג אישר אחרי הסגירה נרשם כאן ומשפיע על היתרה.</p>
+  <div class="facts"><div class="fact"><small>מוסכם</small><b>${fmt(f.agreed)}</b><span>כולל שינויים</span></div><div class="fact"><small>שולם</small><b>${fmt(f.paid)}</b><span></span></div><div class="fact"><small>יתרה</small><b>${fmt(f.balance)}</b><span>${f.balance<=0?'הכול שולם':'עוד לשלם'}</span></div><div class="fact"><small>התשלום הבא</small><b style="font-size:1.3rem">${f.nxt?fmt(f.nxt.amt):'אין'}</b><span>${f.nxt?f.nxt.n:''}</span></div></div>
+  <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>תשלומים</h2></div>${prow('מקדמה',P.dep,'dep')}${prow('תשלום סופי',P.fin,'fin')}${l.pay?'':'<p class="hint" style="margin:8px 0 0">התשלומים יתעדכנו אחרי סגירת האירוע.</p>'}</div>
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>שינויים אחרי הסגירה</h2><button class="link" data-chadd>+ שינוי</button></div>${e.changes.map((c,i)=>`<div class="row" data-chedit="${i}" style="cursor:pointer"><div class="tx"><b>${esc(c.n)}</b><small>אושר ע״י ${esc(c.by)} · ${fds(c.at)}</small></div><span class="tag ${c.amt<0?'o':'w'}">${c.amt<0?'זיכוי ':'+'}${fmt(Math.abs(c.amt))}</span></div>`).join('')||'<div class="empty">אין שינויים. מה שסוכם בהצעה לא השתנה.</div>'}</div></div>
+  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>גמר חשבון</h2><small>אחרי האירוע</small></div>
+   ${settle==null?`<div class="empty">אחרי האירוע מזינים את הכמות בפועל, והחשבון מחושב כאן.</div><div class="acts"><button class="btn s" data-evedit="gu">הזנת כמות בפועל</button></div>`:`<div class="kv"><div><span>כמות בפועל</span><b>${g.actual}</b></div><div><span>כמות לחיוב</span><b>${g.bill}</b></div><div><span>מחיר למוזמן (אפקטיבי)</span><b>${fmt(eff)}</b></div><div><span>סכום סופי לחיוב</span><b>${fmt(settle)}</b></div><div><span>שולם</span><b>${fmt(f.paid)}</b></div><div><span>${settle-f.paid>0?'לתשלום':'זיכוי'}</span><b>${fmt(Math.abs(settle-f.paid))}</b></div></div><div class="acts"><button class="btn ${e.settled?'s':'g'}" data-evsettle>${e.settled?'ביטול סימון הסדרה':'סימון: החשבון הוסדר'}</button></div>`}</div>`;
+}
+function evPr(l,g,f){
+  const e=l.ev, m=e.menu, S=e.sched.slice().sort((a,b)=>sk(a.t)<sk(b.t)?-1:1);
+  const msg=`דף הפקה: חתונת ${l.names}\n${fdl(l.date)} · ${e.hall}\nשעות: ${e.contract.start}–${e.contract.end} (הקמה ${e.contract.setup})\nאורחים: ${g.final||g.commit} · ילדים ${e.guests.kids}\nלו״ז: ${S.map(s=>s.t+' '+s.n).join(', ')}\nמנהל אירוע: ${e.manager}`;
+  return `<p class="hint noprint">זה הדף שהצוות רואה ביום האירוע. הכול נמשך אוטומטית מהתיק. אפשר להדפיס או לשלוח בוואטסאפ.</p>
+  <div class="acts noprint" style="margin:0 0 16px"><button class="btn" data-evprint>הדפסה</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">שליחה לצוות בוואטסאפ</a></div>
+  <div class="prod"><div class="ph"><small>דף הפקה</small><h1>חתונת ${esc(l.names)}</h1><p>${fdl(l.date)} · ${esc(e.hall)} · מנהל אירוע: ${esc(e.manager)}</p></div>
+   <div class="pgrid"><div><h3>כמויות</h3><div class="kv"><div><span>אורחים</span><b>${g.final||g.commit}${g.final?'':' (לא סופי)'}</b></div><div><span>ילדים</span><b>${e.guests.kids}</b></div><div><span>רזרבות</span><b>${e.guests.reserves}</b></div>${m.special.map(s=>`<div><span>${esc(s.n)}</span><b>${s.c}</b></div>`).join('')}</div></div>
+   <div><h3>שעות</h3><div class="kv"><div><span>הקמה</span><b>${esc(e.contract.setup)}</b></div><div><span>אירוע</span><b>${esc(e.contract.start)}–${esc(e.contract.end)}</b></div><div><span>פירוק</span><b>${esc(e.contract.teardown)}</b></div></div></div></div>
+   <h3>לו״ז הערב</h3>${S.map(s=>`<div class="row"><b style="font:300 1.4rem var(--serif);min-width:64px">${esc(s.t)}</b><div class="tx"><b>${esc(s.n)}</b></div></div>`).join('')}
+   <h3>תפריט ובר</h3><div class="kv"><div><span>תפריט</span><b>${m.approved?'אושר ע״י '+esc(m.approved.by)+' ב-'+fds(m.approved.at):'עדיין לא אושר'}</b></div><div><span>בר</span><b>${esc(m.bar)}</b></div><div><span>מנות ילדים</span><b>${m.kids}</b></div></div>
+   ${m.allergies?`<div class="note"><small>אלרגיות</small>${esc(m.allergies)}</div>`:''}${m.kitchen?`<div class="note"><small>הנחיות למטבח</small>${esc(m.kitchen)}</div>`:''}
+   <h3>ספקים ואנשי קשר</h3>${e.vendors.length?`<table class="tbl"><tr><th>תחום</th><th>שם</th><th>טלפון</th><th>הגעה</th><th>דרישות</th></tr>${e.vendors.map(v=>`<tr><td>${esc(v.c)}</td><td>${esc(v.n)}</td><td dir="ltr">${esc(v.phone)||'—'}</td><td>${esc(v.arrive)||'—'}</td><td>${esc(v.need)||'—'}</td></tr>`).join('')}</table>`:'<div class="empty">אין ספקים בתיק.</div>'}
+   <h3>איש קשר בזוג</h3><div class="kv"><div><span>${esc(l.names)}</span><b dir="ltr">${esc(l.phone)}</b></div></div>
+   <h3>הנחיות לצוות</h3><div class="note" style="margin-top:6px">${esc(e.staffNote)||'אין הנחיות נוספות.'}</div>
+   <div class="acts noprint"><button class="btn s" data-evedit="staff">עריכת הנחיות לצוות</button></div></div>`;
+}
+
+/* ---------- פעולות בתיק ---------- */
+function evAction(t){
+  const l=lead(coupleId); const get=a=>t.closest('['+a+']');
+  if(!l||!l.ev){ return false }
+  const e=l.ev; let x;
+  if((x=get('data-evtab'))){ evTab=x.dataset.evtab; render(); return true }
+  if(get('data-evnext')){ if(!stageChecks(l).every(c=>c[1])){ toast('עוד לא הכול מוכן'); return true } e.stage=Math.min(5,e.stage+1); touch(l,'שלב התיק: '+EV_STAGES[e.stage]); save(); render(); toast('✓ התיק עבר ל: '+EV_STAGES[e.stage]); return true }
+  if(get('data-evsign')){ e.contract.signed=e.contract.signed?0:1; syncTasks(l); save(); render(); return true }
+  if(get('data-evsettle')){ e.settled=e.settled?0:1; save(); render(); return true }
+  if(get('data-evprint')){ window.print(); return true }
+  if((x=get('data-tkf'))){ tkF=x.dataset.tkf; render(); return true }
+  if((x=get('data-tkdone'))){ const k=e.tasks.find(z=>z.id===+x.dataset.tkdone); if(k.status==='done'){ k.status='open'; k.at=0 } else { k.status='done'; k.at=Date.now() } save(); render(); return true }
+  if((x=get('data-tkopen'))){ const k=e.tasks.find(z=>z.id===+x.dataset.tkopen); editTask(l,k); return true }
+  if(get('data-tkadd')){ editTask(l,null); return true }
+  if((x=get('data-evedit'))){ evEdit(l,x.dataset.evedit); return true }
+  if(get('data-evspadd')){ ask('מנה מיוחדת',[{l:'סוג',v:'',ph:'למשל: טבעוני'},{l:'כמות מנות',t:'number',v:1}],v=>{ e.menu.special.push({n:v[0]||'מנה',c:v[1]}); save(); render() }); return true }
+  if((x=get('data-evsp'))){ const i=+x.dataset.evsp, s=e.menu.special[i]; ask('עריכת מנה',[{l:'סוג',v:s.n},{l:'כמות מנות',t:'number',v:s.c}],v=>{ s.n=v[0]; s.c=v[1]; save(); render() },{del:()=>{ e.menu.special.splice(i,1); save(); render() }}); return true }
+  if(get('data-vadd')){ vForm(l,null); return true }
+  if((x=get('data-vedit'))){ vForm(l,+x.dataset.vedit); return true }
+  if(get('data-sadd')){ ask('שורה בלו״ז',[{l:'שעה',t:'time',v:'20:00'},{l:'מה קורה',v:''}],v=>{ if(v[1]){ e.sched.push({t:v[0],n:v[1]}); save(); render() } }); return true }
+  if((x=get('data-sedit'))){ const i=+x.dataset.sedit, s=e.sched[i]; ask('עריכת שורה',[{l:'שעה',t:'time',v:s.t},{l:'מה קורה',v:s.n}],v=>{ s.t=v[0]; s.n=v[1]; save(); render() },{del:()=>{ e.sched.splice(i,1); save(); render() }}); return true }
+  if(get('data-chadd')){ chForm(l,null); return true }
+  if((x=get('data-chedit'))){ chForm(l,+x.dataset.chedit); return true }
+  return false;
+}
+function vForm(l,i){ const e=l.ev, v=i==null?{c:'',n:'',phone:'',by:'הזוג',arrive:'',need:'',contact:MGR()}:e.vendors[i];
+  ask(i==null?'ספק חדש':'עריכת ספק',[{l:'תחום',v:v.c,ph:'צלם, DJ, פרחים...'},{l:'שם',v:v.n},{l:'טלפון',v:v.phone,t:'tel'},{l:'מי הזמין',t:'select',o:['הזוג','האולם'],v:v.by},{l:'שעת הגעה',t:'time',v:v.arrive},{l:'דרישות הקמה',v:v.need,ph:'חשמל, מקום פריקה...'}],a=>{ const o={c:a[0],n:a[1],phone:a[2],by:a[3],arrive:a[4],need:a[5],contact:v.contact}; if(i==null) e.vendors.push(o); else e.vendors[i]=o; save(); render() },i==null?{}:{del:()=>{ e.vendors.splice(i,1); save(); render() }}) }
+function chForm(l,i){ const e=l.ev, c=i==null?{n:'',amt:0,by:'הזוג',at:dk(T0)}:e.changes[i];
+  ask(i==null?'שינוי חדש':'עריכת שינוי',[{l:'מה השתנה',v:c.n,ph:'למשל: שדרוג בר'},{l:'סכום (מינוס לזיכוי)',t:'number',v:c.amt},{l:'מי אישר',v:c.by},{l:'תאריך אישור',t:'date',v:c.at}],a=>{ const o={n:a[0]||'שינוי',amt:a[1],by:a[2],at:a[3]}; if(i==null) e.changes.push(o); else e.changes[i]=o; save(); render() },i==null?{note:'שינוי שהזוג אישר אחרי הסגירה. הוא משפיע על היתרה.'}:{del:()=>{ e.changes.splice(i,1); save(); render() }}) }
+function editTask(l,k){ const e=l.ev, nw=!k; k=k||{id:e.nid++,n:'',g:'הפקה',who:'מנהל אירוע',wait:'—',due:dk(addD(pd(l.date),-3)),status:'open',proof:'',at:0};
+  ask(nw?'משימה חדשה':'משימה',[{l:'מה צריך לעשות',v:k.n},{l:'אחראי באולם',t:'select',o:['מנהל אירוע','מטבח','הפקה','הנהלה'],v:k.who},{l:'ממתין ל',t:'select',o:['—','הזוג','הצלם','DJ','ספק','האולם'],v:k.wait},{l:'עד מתי',t:'date',v:k.due},{l:'סטטוס',t:'select',o:['פתוח','הושלם'],v:k.status==='done'?'הושלם':'פתוח'},{l:'מה אושר (אישור)'+(k.proofHint?', למשל: '+k.proofHint:''),v:k.proof}],a=>{ if(!a[0]) return; Object.assign(k,{n:a[0],who:a[1],wait:a[2],due:a[3],status:a[4]==='הושלם'?'done':'open',proof:a[5]}); if(k.status==='done'&&!k.at) k.at=Date.now(); if(nw) e.tasks.push(k); save(); render() },nw?{}:{del:()=>{ e.tasks=e.tasks.filter(z=>z!==k); save(); render() }}) }
+function evEdit(l,w){ const e=l.ev;
+  if(w==='ct') ask('חוזה ושעות',[{l:'חלל',v:e.hall},{l:'התחלת אירוע',t:'time',v:e.contract.start},{l:'סיום אירוע',t:'time',v:e.contract.end},{l:'שעת הקמה',t:'time',v:e.contract.setup},{l:'שעת פירוק',t:'time',v:e.contract.teardown},{l:'תנאי תשלום',v:e.contract.terms},{l:'מנהל אירוע',v:e.manager}],a=>{ e.hall=a[0]; Object.assign(e.contract,{start:a[1],end:a[2],setup:a[3],teardown:a[4],terms:a[5]}); e.manager=a[6]; save(); render() });
+  else if(w==='gu') ask('כמויות',[{l:'התחייבות',t:'number',v:e.guests.commit},{l:'כמות סופית שאושרה (אפשר להשאיר ריק)',t:'number',nul:1,v:gN(l).final||''},{l:'כמות בפועל, אחרי האירוע (אפשר להשאיר ריק)',t:'number',nul:1,v:e.guests.actual==null?'':e.guests.actual},{l:'מנות ילדים',t:'number',v:e.guests.kids},{l:'רזרבות',t:'number',v:e.guests.reserves},{l:'מינימום חוזי',t:'number',v:e.guests.minC}],a=>{ e.guests.commit=a[0]; e.guests.final=a[1]; e.guests.actual=a[2]; e.guests.kids=a[3]; e.guests.reserves=a[4]; e.guests.minC=a[5]; if(l.prog&&e.guests.final) l.prog.final=e.guests.final; syncTasks(l); save(); render() });
+  else if(w==='tast') ask('טעימות',[{l:'תאריך הטעימות',t:'date',v:e.menu.tasting||dk(T0)}],a=>{ e.menu.tasting=a[0]||null; syncTasks(l); save(); render() },e.menu.tasting?{del:()=>{ e.menu.tasting=null; save(); render() }}:{});
+  else if(w==='mapp') ask('אישור תפריט',[{l:'מי אישר',v:e.menu.approved?e.menu.approved.by:l.names},{l:'תאריך האישור',t:'date',v:e.menu.approved?e.menu.approved.at:dk(T0)}],a=>{ e.menu.approved={by:a[0]||l.names,at:a[1]||dk(T0)}; syncTasks(l); save(); render(); toast('✓ התפריט אושר') },e.menu.approved?{del:()=>{ e.menu.approved=null; const k=e.tasks.find(z=>z.n==='אישור תפריט'); if(k){ k.status='open' } save(); render() }}:{});
+  else if(w==='mn') ask('פרטי תפריט ובר',[{l:'מנות ילדים',t:'number',v:e.menu.kids},{l:'חבילת בר',v:e.menu.bar},{l:'אלרגיות והערות',t:'textarea',v:e.menu.allergies},{l:'הנחיות למטבח',t:'textarea',v:e.menu.kitchen}],a=>{ e.menu.kids=a[0]; e.menu.bar=a[1]; e.menu.allergies=a[2]; e.menu.kitchen=a[3]; save(); render() });
+  else if(w==='staff') ask('הנחיות לצוות',[{l:'מה הצוות צריך לדעת',t:'textarea',v:e.staffNote}],a=>{ e.staffNote=a[0]; save(); render() });
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-askok]')&&ASK){ const vals=ASK.fields.map((f,i)=>{ const v=$('ak'+i).value; return f.t==='number'?(f.nul&&v===''?null:(+v||0)):v }); const cb=ASK.cb; ASK=null; closeSheet(); cb(vals); return }
+  if(t.closest('[data-askdel]')&&ASK&&ASK.del){ const d=ASK.del; ASK=null; closeSheet(); d(); return }
+  if(view==='couple'&&!t.closest('#sheet')&&evAction(t)){ e.stopPropagation() }
+},true);
+
 /* ---------- גשר: מהצעה (חלק א') לאפליקציה (חלק ב') ---------- */
 const qLink=l=>(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,'')+'/couple.html#o='+l.q.pack;
 function bridgeHtml(l){
@@ -553,6 +831,7 @@ function bridgeHtml(l){
   else if(q&&q.state==='sent') act=`<button class="btn g" data-qapprove="${l.id}">הזוג אישר את ההצעה</button><button class="btn s" data-qapprove="${l.id}">הדמיה: אישור מהאפליקציה</button><a class="btn s" target="_blank" rel="noopener" href="${waLink(l,'היי '+l.names+', ההצעה שלכם: '+qLink(l))}">שליחת ההצעה שוב</a><a class="btn s" href="flow.html?lead=${l.id}">הצעה חדשה</a>`;
   else if(q&&q.state==='approved') act=`<button class="btn" data-approve="${l.id}">אישורים להפעלת האפליקציה</button>`;
   else if(l.stage==='closed'&&!app) act=`<button class="btn" data-invite="${l.id}">הפעלת האפליקציה לזוג</button>`;
+  if(q&&(q.state==='approved'||q.state==='done')||l.stage==='closed') act+=`<button class="btn s" data-couple="${l.id}">פתיחת תיק אירוע</button>`;
   return `<div class="bridge2"><b>מההצעה לאפליקציה</b><div class="brs">${st.map((s,i)=>`<div class="${s[1]?'done':i===cur?'cur':''}"><i>${s[1]?'✓':i+1}</i><span>${s[0]}</span></div>`).join('')}</div>${act?`<div class="acts" style="margin-top:12px">${act}</div>`:''}${q?`<p class="lead2" style="margin:10px 0 0;font-size:.82rem">ההצעה: ${fmt(q.total)} · מקדמה ${fmt(q.dep)} · ${fds(l.date)}</p>`:''}</div>`;
 }
 function openApprove(id){
@@ -561,6 +840,7 @@ function openApprove(id){
    <label class="chk"><input type="checkbox" id="ap1" ${l.q&&l.q.state==='approved'?'checked':''}><span>הזוג אישר את ההצעה (${fmt(T)})</span></label>
    <label class="chk"><input type="checkbox" id="ap2" ${l.q&&l.q.depPaid?'checked':''}><span>התקבלה מקדמה: ${fmt(Dp)}</span></label>
    <label class="chk"><input type="checkbox" id="ap3" ${ok?'checked':'disabled'}><span>התאריך ${fds(l.date)} פנוי ${ok?'':'(תפוס לזוג אחר)'}</span></label>
+   <label class="chk"><input type="checkbox" id="ap4" ${l.ev&&l.ev.contract.signed?'checked':''}><span>החוזה נחתם</span></label>
    <div class="acts"><button class="btn" data-apgo="${id}">אישור והפעלת האפליקציה</button><button class="btn s" data-close>ביטול</button></div>`);
 }
 function mergePending(){
@@ -704,10 +984,10 @@ document.addEventListener('click',e=>{
   const py=t.closest('[data-pay]'); if(py){ const [id,k]=py.dataset.pay.split('|'); const x=lead(+id).pay[k]; x.paid=x.paid?0:1; x.on=x.paid?Date.now():0; save(); render(); toast(x.paid?'✓ סומן כשולם':'סומן כלא שולם'); return }
   const an=t.closest('[data-addnote]'); if(an){ const i=$('n_new'); if(i.value.trim()){ lead(+an.dataset.addnote).notes.unshift({t:i.value.trim(),ts:Date.now()}); save(); render() } return }
   if(!t.closest('#gsw')) $('gsr').classList.remove('on');
-  const qa=t.closest('[data-qapprove]'); if(qa){ const l=lead(+qa.dataset.qapprove); l.q.state='approved'; l.q.approvedAt=Date.now(); touch(l,'הזוג אישר את ההצעה'); save(); render(); openApprove(l.id); return }
+  const qa=t.closest('[data-qapprove]'); if(qa){ const l=lead(+qa.dataset.qapprove); l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); touch(l,'הזוג אישר את ההצעה. נפתח תיק אירוע'); save(); render(); openApprove(l.id); return }
   const ap=t.closest('[data-approve]'); if(ap){ openApprove(+ap.dataset.approve); return }
-  const ag=t.closest('[data-apgo]'); if(ag){ if(!($('ap1').checked&&$('ap2').checked&&$('ap3').checked)){ toast('כדי להפעיל את האפליקציה צריך לאשר את שלושת הסעיפים'); return }
-    const l=lead(+ag.dataset.apgo); if(l.q){ l.q.state='done'; l.q.depPaid=1 } setStage(l.id,'closed',true); if(l.pay){ l.pay.dep.paid=1; l.pay.dep.on=Date.now(); save(); render() } return }
+  const ag=t.closest('[data-apgo]'); if(ag){ if(!($('ap1').checked&&$('ap2').checked&&$('ap3').checked&&$('ap4').checked)){ toast('כדי להפעיל את האפליקציה צריך לאשר את כל הסעיפים'); return }
+    const l=lead(+ag.dataset.apgo); if(l.q){ l.q.state='done'; l.q.depPaid=1 } setStage(l.id,'closed',true); if(l.pay){ l.pay.dep.paid=1; l.pay.dep.on=Date.now() } if(l.ev){ l.ev.contract.signed=1; l.ev.stage=1; syncTasks(l) } save(); render(); return }
   const gi=t.closest('[data-gsid]'); if(gi){ gsOpen(+gi.dataset.gsid); return }
   const gn=t.closest('[data-gsnew]'); if(gn){ gsNew(gn.dataset.gsnew); return }
   const bkb=t.closest('[data-bk]'); if(bkb){ const v=bkb.dataset.bk; const [k,tm]=v?v.split('|'):[]; bookTour(null,k,tm); return }
