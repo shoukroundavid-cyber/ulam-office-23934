@@ -11,6 +11,7 @@
 <script src="venue.config.js"></script>
 <script src="offer.js"></script><script src="sync.js"></script>
 <style>
+.bsteps{display:grid;gap:14px;margin-top:16px}.bsteps>div{display:flex;gap:12px;align-items:flex-start}.bsteps i{flex:none;width:30px;height:30px;border-radius:50%;background:#F0EAE0;display:grid;place-items:center;font-style:normal;font:500 .85rem 'Heebo',sans-serif;color:#7C8189}.bsteps .on i{background:var(--accent);color:#fff}.bsteps b{display:block;font:500 .98rem 'Heebo',sans-serif}.bsteps small{color:#7C8189;font-size:.84rem}#bridge{display:none}#bridge.show{display:block}
 :root{
   color-scheme:light;
   --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
@@ -129,7 +130,17 @@ aside{position:sticky;top:96px}
           </div>
         </div>
       </div>
-      <p class="demo"><span id="linkTxt"></span><br><button class="btn s" id="openPhone" style="margin-top:12px;padding:9px 20px;font-size:.88rem">פתיחת מסך הזוג כאן</button> <button class="btn s" id="scan" style="margin-top:12px;padding:9px 20px;font-size:.88rem">הדמיה: הזוג סרקו</button> <button class="btn" id="closeDeal" style="margin-top:12px;padding:9px 20px;font-size:.88rem">סימון: הזוג סגרו עם האולם</button></p>
+      <p class="demo"><span id="linkTxt"></span><br><button class="btn s" id="openPhone" style="margin-top:12px;padding:9px 20px;font-size:.88rem">פתיחת מסך הזוג כאן</button> <button class="btn s" id="scan" hidden>x</button><button class="btn" id="closeDeal" hidden>x</button></p>
+      <div class="card" id="bridge" style="margin-top:22px">
+        <h2>✓ ההצעה נשמרה בלידים של האולם</h2>
+        <p class="sub" id="bridgeSub"></p>
+        <div class="bsteps">
+          <div class="on"><i>1</i><div><b>ההצעה נשלחה לזוג</b><small>הם רואים אותה בטלפון ויכולים לאשר אותה.</small></div></div>
+          <div><i>2</i><div><b>הזוג מאשר, והאולם מאשר שהתקבלה מקדמה</b><small>במסך "לידים", בכרטיס של הזוג: "אישורים להפעלת האפליקציה".</small></div></div>
+          <div><i>3</i><div><b>האפליקציה נפתחת להם אוטומטית</b><small>במצב הכנת האירוע, עם הסבר קצר על מה יש בה.</small></div></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="toOffice">מעבר לליד במשרד</button></div>
+      </div>
     </div>
   </main>
 
@@ -214,7 +225,7 @@ $('go').addEventListener('click',()=>{
   makeQR($('qr'),link);
   const short = link.length>70 ? link.slice(0,52)+'…' : link;
   $('linkTxt').textContent = $('base').value.trim() ? 'הקוד פותח: '+short : 'שימו לב: אין כתובת אתר, ולכן הקוד לא יפתח בטלפון עד שתוסיפו אחת.';
-  $('qrbox').classList.add('show'); $('qrbox').scrollIntoView({behavior:'smooth',block:'center'}); tl();
+  $('qrbox').classList.add('show'); $('qrbox').scrollIntoView({behavior:'smooth',block:'center'}); tl(); bridgeSave();
 });
 $('openPhone').addEventListener('click',()=>{
   const b=$('base').value.trim() || (location.href.replace(/[^\/]*$/,''));
@@ -224,6 +235,17 @@ $('scan').addEventListener('click',()=>{ state.scanned=true; tl(); });
 if(window.VENUE && VENUE.coupleUrl) $('closeDeal').style.display='none'; /* אתר נפרד לזוג: הסימון יעבוד כשיהיה שרת */
 $('closeDeal').addEventListener('click',()=>{ CoupleSync.set('closed'); tl(); });
 CoupleSync.on(()=>tl());
+/* גשר בין הצעה (חלק א') לאפליקציה (חלק ב'): ההצעה נשמרת כליד במשרד, וממתינה לאישורים */
+function bridgeSave(){
+  const C=Offer.calc(), S=Offer.state(); const lid=(window.parent&&window.parent!==window&&parent.__FLOW&&parent.__FLOW.leadId)||0;
+  let P=[]; try{ P=JSON.parse(localStorage.getItem('officePending')||'[]') }catch(e){}
+  const rec={lid,names:S.couple.names||$('nm').value.trim(),phone:S.couple.phone||$('tel').value,date:Offer.dateKey(C.d),guests:S.guests,total:C.total,dep:C.dep,fin:C.fin,finDate:Offer.dateKey(C.finDate),pack:Offer.pack(S),at:Date.now()};
+  P=P.filter(x=>!(x.lid&&x.lid===lid)&&!(x.phone&&x.phone===rec.phone)); P.push(rec);
+  try{ localStorage.setItem('officePending',JSON.stringify(P)) }catch(e){}
+  $('bridgeSub').textContent=rec.names+' · '+C.d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+Offer.fmt(C.total);
+  $('bridge').classList.add('show');
+}
+$('toOffice').addEventListener('click',()=>{ try{ (window.top||window).location.href='office.html#openlast' }catch(e){ location.href='office.html#openlast' } });
 tl(); valid();
 </script>
 </body>

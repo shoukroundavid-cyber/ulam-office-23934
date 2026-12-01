@@ -78,7 +78,9 @@ window.Offer = (function(){
   })();
   function save(){ store.set(JSON.stringify(S)); }
   let fresh=false; try{ fresh = window.parent!==window && !!parent.__FLOW && parent.__FLOW.consumeFresh(); }catch(e){}
-  if(fresh || /[?&]new=1/.test(location.search)){ S=clone(DEF); save(); }
+  if(fresh || /[?&]new=1/.test(location.search)){ S=clone(DEF); save();
+    /* הצעה שנפתחת מכרטיס ליד במשרד: ממלאים מראש שם, טלפון, תאריך ומוזמנים */
+    try{ const p=parent.__FLOW&&parent.__FLOW.preset; if(p){ if(p.names) S.couple.names=p.names; if(p.phone) S.couple.phone=p.phone; if(p.date) S.date=p.date; if(p.guests) S.guests=p.guests; save() } }catch(e){} }
   function set(fn){ fn(S); save(); }
   function reset(){ S=clone(DEF); save(); }
 

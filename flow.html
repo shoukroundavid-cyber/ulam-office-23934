@@ -16,7 +16,11 @@ iframe{border:0;width:100%;height:100%;display:block;background:#FAF7F2}
 /* זרימת צד א׳: כל השלבים במקום אחד. כל "המשך" בתוך שלב מעביר לשלב הבא כאן, בלי לחזור לדף הראשי. */
 var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-hours.html','05-specials.html','08-terms.html','09-couple-access.html'];
 var fr=document.getElementById('f'), freshLeft=true;
+/* פתיחה מכרטיס ליד במשרד: flow.html?lead=מספר. הפרטים של הליד ממלאים את ההצעה מראש. */
+var LEAD=0, PRESET=null;
+try{ var m=/[?&]lead=(\d+)/.exec(location.search); if(m){ LEAD=+m[1]; var D=JSON.parse(localStorage.getItem('officeData4')||'null'); var L=D&&D.leads.filter(function(x){return x.id===LEAD})[0]; if(L) PRESET={names:L.names,phone:L.phone,date:L.date,guests:L.guests} } }catch(e){}
 window.__FLOW={
+  leadId:LEAD, preset:PRESET,
   mem:{},
   consumeFresh:function(){ var v=freshLeft; freshLeft=false; return v },
   go:function(file){ var name=String(file).split('?')[0].split('#')[0]; if(STEPS.indexOf(name)<0){ location.href=file; return } show(name) }
