@@ -221,7 +221,7 @@ let link = '';
 $('go').addEventListener('click',()=>{
   Offer.set(s=>{ s.couple.names=$('nm').value.trim(); s.couple.phone=$('tel').value; });
   state.created=true; $('qh').textContent = $('nm').value.trim()+', ההצעה מחכה לכם';
-  link = Offer.phoneLink($('base').value.trim());
+  window.__cid=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.preset&&parent.__FLOW.preset.cid)||newCid(); link = Offer.phoneLink($('base').value.trim())+'&c='+window.__cid;
   makeQR($('qr'),link);
   const short = link.length>70 ? link.slice(0,52)+'…' : link;
   $('linkTxt').textContent = $('base').value.trim() ? 'הקוד פותח: '+short : 'שימו לב: אין כתובת אתר, ולכן הקוד לא יפתח בטלפון עד שתוסיפו אחת.';
@@ -235,11 +235,12 @@ $('scan').addEventListener('click',()=>{ state.scanned=true; tl(); });
 if(window.VENUE && VENUE.coupleUrl) $('closeDeal').style.display='none'; /* אתר נפרד לזוג: הסימון יעבוד כשיהיה שרת */
 $('closeDeal').addEventListener('click',()=>{ CoupleSync.set('closed'); tl(); });
 CoupleSync.on(()=>tl());
+function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
 /* גשר בין הצעה (חלק א') לאפליקציה (חלק ב'): ההצעה נשמרת כליד במשרד, וממתינה לאישורים */
 function bridgeSave(){
   const C=Offer.calc(), S=Offer.state(); const lid=(window.parent&&window.parent!==window&&parent.__FLOW&&parent.__FLOW.leadId)||0;
   let P=[]; try{ P=JSON.parse(localStorage.getItem('officePending')||'[]') }catch(e){}
-  const rec={lid,names:S.couple.names||$('nm').value.trim(),phone:S.couple.phone||$('tel').value,date:Offer.dateKey(C.d),guests:S.guests,total:C.total,dep:C.dep,fin:C.fin,finDate:Offer.dateKey(C.finDate),pack:Offer.pack(S),at:Date.now()};
+  const rec={lid,names:S.couple.names||$('nm').value.trim(),phone:S.couple.phone||$('tel').value,date:Offer.dateKey(C.d),guests:S.guests,total:C.total,dep:C.dep,fin:C.fin,finDate:Offer.dateKey(C.finDate),pack:Offer.pack(S),cid:window.__cid||'',at:Date.now()};
   P=P.filter(x=>!(x.lid&&x.lid===lid)&&!(x.phone&&x.phone===rec.phone)); P.push(rec);
   try{ localStorage.setItem('officePending',JSON.stringify(P)) }catch(e){}
   $('bridgeSub').textContent=rec.names+' · '+C.d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+Offer.fmt(C.total);

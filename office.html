@@ -347,7 +347,9 @@ const quiet=l=>Math.floor((Date.now()-l.prog.active)/DAY);
 function cState(l){ if(l.app!=='prep') return {k:'noapp',t:l.app==='invited'?'ממתינים שיצטרפו':'האפליקציה לא הופעלה',c:'w'};
   const p=l.prog; if(quiet(l)>=10||(p.done/p.tot<.4&&p.urgent.length&&diff(l.date)<200)) return {k:'help',t:'זקוקים לעזרה',c:'b'}; return {k:'ok',t:'במסלול',c:'o'} }
 function initProg(l){ l.prog={done:2,tot:15,urgent:['לסגור צלם'],vendors:[],budget:50,rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now()} }
-function activate(id){ const l=lead(id); l.app='prep'; l.appAt=Date.now(); initProg(l); try{ CoupleSync.set('closed') }catch(e){} save() }
+function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
+const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
+function activate(id){ const l=lead(id); l.app='prep'; l.appAt=Date.now(); initProg(l); l.pubAt=Date.now(); CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue'}); try{ CoupleSync.set('closed') }catch(e){} save() }
 const finalDue=l=>dk(addD(pd(l.date),-10));
 const waLink=(l,txt)=>'https://wa.me/'+waPhone(l.phone)+'?text='+encodeURIComponent(txt);
 const waPhone=p=>'972'+String(p).replace(/\D/g,'').replace(/^0/,'');
@@ -571,13 +573,13 @@ function appCards(l){
 function afterClose(id){
   const l=lead(id); if(!l) return;
   if(l.app==='joined'){ activate(id); sheet(`<h3>האפליקציה הופעלה</h3><p class="lead2">${esc(l.names)} כבר היו באפליקציה, והיא עברה אצלם אוטומטית למצב הכנת האירוע, עם הסבר קצר על מה יש בה.</p><div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i>✓</i>האפליקציה עברה למצב הכנת האירוע</div></div><div class="acts"><button class="btn" data-couple="${l.id}">פתיחת תיק זוג</button><button class="btn s" data-close>סגירה</button></div>`) }
-  else invite(id,true);
+  else { CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue'}); l.pubAt=Date.now(); save(); invite(id,true) }
 }
 function invite(id,afterClose){
   const l=lead(id), base=(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,'');
   Offer.set(s=>{ s.couple.names=l.names; s.couple.phone=l.phone; s.date=l.date||s.date; s.guests=l.guests||s.guests });
-  const link=Offer.phoneLink(base);
-  sheet(`<h3>${afterClose?'מזל טוב! נשאר להפעיל להם את האפליקציה':'הפעלת האפליקציה'}</h3>${afterClose?`<div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i class="todo">3</i>הפעלת האפליקציה: שלחו להם את הקוד</div></div>`:''}<p class="lead2">${esc(l.names)} סורקים את הקוד או פותחים את הקישור, והאפליקציה נפתחת אצלם ישר במצב הכנת האירוע.</p><div id="qrx" style="width:240px;height:240px;margin:0 auto;background:#fff;padding:14px;border-radius:20px;border:1px solid var(--line)"></div>
+  const link=(l.q&&l.q.pack?base+'/couple.html#o='+l.q.pack:Offer.phoneLink(base))+'&c='+ensureCid(l);
+  sheet(`<h3>${afterClose?'מזל טוב! נשאר להפעיל להם את האפליקציה':'הפעלת האפליקציה'}</h3>${afterClose?`<div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i class="todo">3</i>הפעלת האפליקציה: שלחו להם את הקוד</div></div>`:''}<p class="lead2">${esc(l.names)} סורקים את הקוד או פותחים את הקישור, אם הם כבר פתחו את האפליקציה, היא מתעדכנת אצלם לבד תוך שניות. אם לא, מספיקה לחיצה אחת על הקישור, בלי סריקה.</p><div id="qrx" style="width:240px;height:240px;margin:0 auto;background:#fff;padding:14px;border-radius:20px;border:1px solid var(--line)"></div>
    <div class="acts" style="justify-content:center"><button class="btn" data-copy="${esc(link)}">העתקת קישור</button><a class="btn s" target="_blank" rel="noopener" data-sent="${l.id}" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent('מזל טוב! הנה הקישור לאפליקציה שתעזור לכם להכין את החתונה: '+link)}">שליחה בוואטסאפ</a>${afterClose?`<button class="btn s" data-sent="${l.id}">שלחתי בדרך אחרת</button>`:''}</div>`);
   try{ const qr=qrcode(0,'L'); qr.addData(link); qr.make(); $('qrx').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); const s=$('qrx').querySelector('svg'); s.style.width='100%'; s.style.height='100%' }catch(e){}
 }
@@ -820,7 +822,7 @@ document.addEventListener('click',e=>{
 },true);
 
 /* ---------- גשר: מהצעה (חלק א') לאפליקציה (חלק ב') ---------- */
-const qLink=l=>(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,'')+'/couple.html#o='+l.q.pack;
+const qLink=l=>(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,'')+'/couple.html#o='+l.q.pack+'&c='+ensureCid(l);
 function bridgeHtml(l){
   if(l.stage==='lost') return '';
   const q=l.q, appr=q&&(q.state==='approved'||q.state==='done'), dep=(l.pay&&l.pay.dep.paid)||(q&&q.depPaid), app=l.app==='prep';
@@ -849,7 +851,7 @@ function mergePending(){
     if(!l&&dg(r.phone)) l=D.leads.find(x=>dg(x.phone)===dg(r.phone));
     if(!l){ l={id:D.nid++,names:r.names,phone:r.phone,src:'פנייה במשרד',stage:'quote',date:r.date,guests:r.guests,last:Date.now(),next:null,notes:[],app:'none',hold:false}; D.leads.push(l) }
     l.names=r.names||l.names; l.phone=r.phone||l.phone; l.date=r.date; l.guests=r.guests; if(l.stage==='new'||l.stage==='tour') l.stage='quote';
-    l.q={state:'sent',sentAt:r.at,total:r.total,dep:r.dep,fin:r.fin,finDate:r.finDate,pack:r.pack};
+    l.q={state:'sent',sentAt:r.at,total:r.total,dep:r.dep,fin:r.fin,finDate:r.finDate,pack:r.pack}; if(r.cid) l.cid=r.cid;
     l.next={txt:'מעקב על ההצעה',due:dk(addD(T0,2))}; touch(l,'נוצרה הצעה: '+fmt(r.total));
     const c=D.cal[l.date]; if(!c){ D.cal[l.date]={type:'hold',lead:l.id,exp:dk(addD(T0,7))}; l.hold=true; l.holdExp=dk(addD(T0,7)) }
     window.__lastMerged=l.id; });
@@ -1023,7 +1025,20 @@ document.addEventListener('dragleave',e=>{ const c=e.target.closest&&e.target.cl
 document.addEventListener('drop',e=>{ const c=e.target.closest&&e.target.closest('.col'); document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over')); if(c&&dragId){ e.preventDefault(); setStage(dragId,c.dataset.stage); dragId=null } });
 $('reset').onclick=()=>{ try{ localStorage.removeItem(KEY) }catch(e){} D=seed(); save(); view='dash'; render(); toast('נתוני הדמו אופסו') };
 load();
-if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
+CoupleSync.role('venue');
+let polling=false;
+async function venuePoll(){ if(polling||!D) return; polling=true;
+  try{ let chg=false;
+    for(const l of D.leads){ if(!l.cid||l.stage==='lost') continue;
+      let ms=[]; try{ ms=await CoupleSync.fetchMsgs(l.cid) }catch(e){ continue }
+      for(const b of ms){ if(b.from!=='couple') continue;
+        if(b.s==='proposal'&&b.joined&&l.app==='none'){ l.app='joined'; chg=true; toast('✓ '+l.names+' פתחו את האפליקציה') }
+        if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); touch(l,'הזוג אישר את ההצעה באפליקציה'); chg=true; toast('✓ '+l.names+' אישרו את ההצעה') }
+        if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); chg=true; toast('✓ '+l.names+' קיבלו את האפליקציה') } } }
+      if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>60000){ l.pubAt=Date.now(); CoupleSync.pub(l.cid,{s:'closed',from:'venue'}) } }
+    if(chg){ save(); render() }
+  }catch(e){} polling=false }
+setInterval(venuePoll,5000); venuePoll();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
 window.addEventListener('focus',()=>{ if(mergePending()){ render(); toast('✓ נוספה הצעה חדשה ללידים') } });
 if(closed().length){ const c0=pd(closed()[0].date); calM=new Date(c0.getFullYear(),c0.getMonth(),1) }
 if(VENUE.coupleUrl){ const a=document.createElement('a'); a.href=VENUE.coupleUrl.replace(/\/+$/,'')+'/couple.html'; a.textContent='האפליקציה של הזוג'; document.querySelector('.foot').prepend(a) }

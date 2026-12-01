@@ -18,7 +18,7 @@ var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-
 var fr=document.getElementById('f'), freshLeft=true;
 /* פתיחה מכרטיס ליד במשרד: flow.html?lead=מספר. הפרטים של הליד ממלאים את ההצעה מראש. */
 var LEAD=0, PRESET=null;
-try{ var m=/[?&]lead=(\d+)/.exec(location.search); if(m){ LEAD=+m[1]; var D=JSON.parse(localStorage.getItem('officeData4')||'null'); var L=D&&D.leads.filter(function(x){return x.id===LEAD})[0]; if(L) PRESET={names:L.names,phone:L.phone,date:L.date,guests:L.guests} } }catch(e){}
+try{ var m=/[?&]lead=(\d+)/.exec(location.search); if(m){ LEAD=+m[1]; var D=JSON.parse(localStorage.getItem('officeData4')||'null'); var L=D&&D.leads.filter(function(x){return x.id===LEAD})[0]; if(L) PRESET={names:L.names,phone:L.phone,date:L.date,guests:L.guests,cid:L.cid} } }catch(e){}
 window.__FLOW={
   leadId:LEAD, preset:PRESET,
   mem:{},
