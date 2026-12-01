@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>המשרד</title>
@@ -355,7 +355,11 @@ function cState(l){ if(l.app!=='prep') return {k:'noapp',t:l.app==='invited'?'מ
 function initProg(l){ l.prog={done:2,tot:15,urgent:['לסגור צלם'],vendors:[],budget:50,rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now()} }
 function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
 const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
-function activate(id){ const l=lead(id); l.app='prep'; l.appAt=Date.now(); initProg(l); l.pubAt=Date.now(); CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue'}); try{ CoupleSync.set('closed') }catch(e){} save() }
+function newCode(){ const A='abcdefghjkmnpqrstuvwxyz23456789', a=new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a,x=>A[x%A.length]).join('') }
+const fmtCode=c=>(c||'').slice(0,4)+'-'+(c||'').slice(4);
+function venuePack(l){ try{ if(l.q&&l.q.pack) return l.q.pack; Offer.set(s=>{ s.couple.names=l.names; s.couple.phone=l.phone; s.date=l.date||s.date; s.guests=l.guests||s.guests }); return Offer.pack(Offer.state()) }catch(e){ return '' } }
+function venuePub(l){ return CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue',pack:venuePack(l)}) }
+function activate(id){ const l=lead(id); l.app='prep'; l.appAt=Date.now(); initProg(l); l.pubAt=Date.now(); venuePub(l); try{ CoupleSync.set('closed') }catch(e){} save() }
 const finalDue=l=>dk(addD(pd(l.date),-10));
 const waLink=(l,txt)=>'https://wa.me/'+waPhone(l.phone)+'?text='+encodeURIComponent(txt);
 const waPhone=p=>'972'+String(p).replace(/\D/g,'').replace(/^0/,'');
@@ -596,16 +600,22 @@ function appCards(l){
 function afterClose(id){
   const l=lead(id); if(!l) return;
   if(l.app==='joined'){ activate(id); sheet(`<h3>האפליקציה הופעלה</h3><p class="lead2">${esc(l.names)} כבר היו באפליקציה, והיא עברה אצלם אוטומטית למצב הכנת האירוע, עם הסבר קצר על מה יש בה.</p><div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i>✓</i>האפליקציה עברה למצב הכנת האירוע</div></div><div class="acts"><button class="btn" data-couple="${l.id}">פתיחת תיק זוג</button><button class="btn s" data-close>סגירה</button></div>`) }
-  else { CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue'}); l.pubAt=Date.now(); save(); invite(id,true) }
+  else { invite(id,true) }
 }
 function invite(id,afterClose){
-  const l=lead(id), base=(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,'');
-  Offer.set(s=>{ s.couple.names=l.names; s.couple.phone=l.phone; s.date=l.date||s.date; s.guests=l.guests||s.guests });
-  const link=(l.q&&l.q.pack?base+'/couple.html#o='+l.q.pack:Offer.phoneLink(base))+'&c='+ensureCid(l);
-  sheet(`<h3>${afterClose?'מזל טוב! נשאר להפעיל להם את האפליקציה':'הפעלת האפליקציה'}</h3>${afterClose?`<div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i class="todo">3</i>הפעלת האפליקציה: שלחו להם את הקוד</div></div>`:''}<p class="lead2">${esc(l.names)} סורקים את הקוד או פותחים את הקישור, אם הם כבר פתחו את האפליקציה, היא מתעדכנת אצלם לבד תוך שניות. אם לא, מספיקה לחיצה אחת על הקישור, בלי סריקה.</p><div id="qrx" style="width:240px;height:240px;margin:0 auto;background:#fff;padding:14px;border-radius:20px;border:1px solid var(--line)"></div>
-   <div class="acts" style="justify-content:center"><button class="btn" data-copy="${esc(link)}">העתקת קישור</button><a class="btn s" target="_blank" rel="noopener" data-sent="${l.id}" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent('מזל טוב! הנה הקישור לאפליקציה שתעזור לכם להכין את החתונה: '+link)}">שליחה בוואטסאפ</a>${afterClose?`<button class="btn s" data-sent="${l.id}">שלחתי בדרך אחרת</button>`:''}</div>`);
-  try{ const qr=qrcode(0,'L'); qr.addData(link); qr.make(); $('qrx').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); const s=$('qrx').querySelector('svg'); s.style.width='100%'; s.style.height='100%' }catch(e){}
+  const l=lead(id), base=(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,''), appUrl=base+'/couple.html';
+  if(l.app==='prep'&&l.cid&&l.cid.length===8){ return codeSheet(l,appUrl) }
+  sheet(`<h3>${afterClose?'מזל טוב! נשאר להפעיל להם את האפליקציה':'הפעלת האפליקציה'}</h3>${afterClose?`<div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i class="todo">3</i>הפעלת האפליקציה</div></div>`:''}<p class="lead2">לחיצה אחת על "הפעלה" ו${esc(l.names)} מקבלים קוד קצר. הם מקלידים אותו באפליקציה, ומיד היא נפתחת במצב הכנת האירוע. בלי קישורים ובלי סריקה.</p>
+   <div class="acts" style="justify-content:center"><button class="btn" data-actnow="${l.id}">הפעלה</button></div>`);
 }
+function codeSheet(l,appUrl){
+  const code=l.cid, msg='מזל טוב! פתחו את האפליקציה: '+appUrl+' והקלידו את הקוד: '+fmtCode(code);
+  sheet(`<h3>האפליקציה הופעלה</h3><p class="lead2">בקשו מ${esc(l.names)} לפתוח את האפליקציה ולהקליד את הקוד. בתוך כמה שניות היא נפתחת אצלם לבד.</p>
+   <div style="text-align:center;font:500 2.4rem/1.2 var(--serif);letter-spacing:.12em;direction:ltr;padding:18px;border-radius:20px;background:#fff;border:1px solid var(--line);margin:6px 0 4px">${fmtCode(code)}</div>
+   <p class="lead2" style="text-align:center">${l.ackd?'✓ האפליקציה כבר נפתחה אצל הזוג':'ממתינים שהזוג יקלידו את הקוד'}</p>
+   <div class="acts" style="justify-content:center"><button class="btn" data-copy="${esc(fmtCode(code))}">העתקת הקוד</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
+}
+function actNow(id){ const l=lead(id); if(!l) return; if(!l.cid||l.cid.length!==8){ l.cid=newCode() } activate(id); save(); render(); invite(id) }
 
 /* ================= תיק אירוע (גרסה 2) ================= */
 const EV_STAGES=['ממתין לסגירה','בהכנות','מוכן להפקה','האירוע התקיים','גמר חשבון','תיק סגור'];
@@ -1139,8 +1149,9 @@ document.addEventListener('click',e=>{
   const rq=t.closest('[data-reqfinal]'); if(rq){ const l=lead(+rq.dataset.reqfinal), d=diff(finalDue(l)); const msg='היי '+l.names+', '+(d<0?'עבר המועד':'בעוד '+d+' ימים')+' צריך למסור לאולם את מספר המוזמנים הסופי. אפשר לעדכן באפליקציה או לענות כאן.';
     sheet(`<h3>בקשת מספר סופי</h3><p class="lead2">${esc(l.names)}</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
   const sf=t.closest('[data-setfinal]'); if(sf){ const l=lead(+sf.dataset.setfinal); l.prog.final=l.prog.rsvp.yes||l.guests; if(l.ev){ l.ev.guests.final=l.prog.final; syncTasks(l) } touch(l,'התקבל מספר סופי: '+l.prog.final); save(); render(); toast('✓ התקבל מספר סופי: '+l.prog.final); return }
+  const actn=t.closest('[data-actnow]'); if(actn){ actNow(+actn.dataset.actnow); return }
   const iv=t.closest('[data-invite]'); if(iv){ invite(+iv.dataset.invite); return }
-  const cy=t.closest('[data-copy]'); if(cy){ try{ navigator.clipboard.writeText(cy.dataset.copy); toast('הקישור הועתק') }catch(x){ toast('לא ניתן להעתיק, סמנו ידנית') } return }
+  const cy=t.closest('[data-copy]'); if(cy){ try{ navigator.clipboard.writeText(cy.dataset.copy); toast('הועתק') }catch(x){ toast('לא ניתן להעתיק, סמנו ידנית') } return }
   const at=t.closest('[data-att]'); if(at){ ATT[+at.dataset.att].fn(); return }
   const op=t.closest('[data-open]'); if(op){ openLead(+op.dataset.open); return }
 });
@@ -1165,7 +1176,7 @@ async function venuePoll(){ if(polling||!D) return; polling=true;
         if(b.evt==='menu_ok'&&l.ev&&!l.ev.menu.approved){ l.ev.menu.approved={by:l.names,at:dk(T0),items:'אושר באפליקציה',snap:menuSnap(l.ev)}; syncTasks(l); hist(l,'הזוג אישר את התפריט באפליקציה'); chg=true; toast('✓ '+l.names+' אישרו את התפריט'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'menu_ok'}) }
         if(b.evt==='final'&&l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; if(l.prog) l.prog.final=b.n; syncTasks(l); hist(l,'הזוג מסר כמות סופית: '+b.n); chg=true; toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
         if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); chg=true; toast('✓ '+l.names+' קיבלו את האפליקציה') } } }
-      if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>60000){ l.pubAt=Date.now(); CoupleSync.pub(l.cid,{s:'closed',from:'venue'}) } }
+      if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>60000){ l.pubAt=Date.now(); venuePub(l) } }
     if(chg){ save(); render() }
   }catch(e){} polling=false }
 setInterval(venuePoll,5000); venuePoll();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
