@@ -151,6 +151,32 @@ h2{margin:0;font:400 1.3rem/1.2 var(--serif)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .pg{animation:fade .35s both}
+.gs{position:relative;max-width:480px;margin-bottom:22px}
+.gs svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;pointer-events:none}
+.gs input{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:12px 44px 12px 18px;font:300 .98rem var(--sans);outline:0;transition:.2s}
+.gs input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.gsr{position:absolute;top:calc(100% + 6px);right:0;left:0;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px rgba(60,50,30,.16);z-index:30;display:none;overflow:hidden}
+.gsr.on{display:block}
+.gsr .it{display:flex;gap:10px;align-items:center;padding:11px 16px;cursor:pointer}
+.gsr .it+.it{border-top:1px solid var(--line)}
+.gsr .it:hover,.gsr .it.sel{background:var(--accent-soft)}
+mark{background:#FFE9B8;border-radius:4px;padding:0 1px}
+.tgw{overflow-x:auto}
+.tg{display:grid;grid-template-columns:58px repeat(6,minmax(110px,1fr));gap:6px;min-width:720px}
+.th{text-align:center;padding:8px 4px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.th b{display:block;font:500 .9rem var(--sans)}
+.th span{color:var(--muted);font-size:.8rem}
+.th em{display:block;font:400 .66rem/1.2 var(--sans);font-style:normal;color:var(--warn);margin-top:3px}
+.th.td{border-color:var(--accent);background:var(--accent-soft)}
+.tt{display:flex;align-items:center;justify-content:center;color:var(--muted);font:500 .8rem var(--sans)}
+.tc{min-height:58px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:7px 9px;font-size:.8rem;cursor:pointer;transition:.15s;display:flex;flex-direction:column;justify-content:center}
+.tc.free:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tc.free::after{content:'+';color:#c0b8a8;font-size:1.1rem;text-align:center}
+.tc.booked{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
+.tc.booked b{font:500 .84rem var(--sans)}
+.tc.booked small,.tc.closed small{font-size:.68rem;opacity:.8}
+.tc.closed{background:repeating-linear-gradient(135deg,#efe9dd,#efe9dd 6px,#f6f1e7 6px,#f6f1e7 12px);color:var(--muted);cursor:default}
+.tc.past{opacity:.3;cursor:default;background:var(--cream)}
 .pb{height:8px;border-radius:99px;background:var(--sand);overflow:hidden;margin:8px 0 4px}
 .pb i{display:block;height:100%;border-radius:99px;background:var(--accent)}
 .pb.ok i{background:var(--ok)}.pb.w i{background:var(--warn)}
@@ -200,7 +226,7 @@ h2{margin:0;font:400 1.3rem/1.2 var(--serif)}
       <button id="reset">איפוס נתוני דמו</button>
     </div>
   </aside>
-  <main id="view"></main>
+  <main><div class="gs" id="gsw"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gs" placeholder="חיפוש זוג לפי שם או טלפון   ( / )" autocomplete="off" aria-label="חיפוש זוג"><div class="gsr" id="gsr"></div></div><div id="view"></div></main>
 </div>
 <div class="sheet" id="sheet"><div class="box" id="box"></div></div>
 <div id="toast"></div>
@@ -224,9 +250,10 @@ const IC={
  dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
  leads:'<path d="M4 5h16l-6 8v6l-4-2v-4Z"/>',
  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
- couples:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'
+ couples:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
+ tours:'<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>'
 };
-const KEY='officeData3';
+const KEY='officeData4';
 let D=null, view='dash', calM=new Date(T0.getFullYear(),T0.getMonth(),1), coupleId=null, q='', showLost=false;
 
 /* ---------- נתוני דמו (לדוגמה בלבד) ---------- */
@@ -255,7 +282,9 @@ function seed(){
   leads[7].app='invited'; leads[7].appAt=now-5*DAY;
   const cal={}; leads.forEach(l=>{ if(l.stage==='closed') cal[l.date]={type:'booked',lead:l.id}; if(l.hold) cal[l.date]={type:'hold',lead:l.id,exp:l.holdExp}; });
   cal[dateFor(150,5)]={type:'blocked',label:'אירוע פרטי'};
-  return {leads,cal,nid:id};
+  const tdate=off=>{ let d=addD(T0,off); while(d.getDay()>=5) d=addD(d,1); return dk(d) };
+  const tours=[{id:1,lead:3,date:tdate(2),time:'16:00',note:'רוצים לראות את האולם בערב',done:0},{id:2,lead:1,date:tdate(1),time:'11:30',note:'',done:0},{id:3,lead:2,date:tdate(3),time:'10:00',note:'מגיעים עם ההורים',done:0},{id:4,lead:4,date:dk(addD(T0,-8)),time:'13:00',note:'',done:1}];
+  return {leads,cal,nid:id,tours,tid:5};
 }
 function load(){ try{ D=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){ D=null } if(!D) D=seed();
   Object.keys(D.cal).forEach(k=>{ const c=D.cal[k]; if(c.type==='hold'&&c.exp&&diff(c.exp)<0){ delete D.cal[k]; const l=lead(c.lead); if(l) l.hold=false } }); }
@@ -297,7 +326,7 @@ function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(
 /* ---------- ניווט ---------- */
 function nav(){
   const bg={leads:D.leads.filter(l=>l.stage==='new').length,couples:closed().filter(l=>cState(l).k!=='ok').length};
-  $('nav').innerHTML=[['dash','בקר'],['leads','לידים'],['cal','יומן'],['couples','זוגות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd">${bg[k]}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=[['dash','בקר'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','זוגות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd">${bg[k]}</span>`:''}</button>`).join('');
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
 
@@ -332,6 +361,10 @@ function dashView(){
    <div>
     <div class="card"><div class="sec-h" style="margin-top:0"><h2>מה לעשות היום</h2><small>${todo.length} משימות</small></div>
      ${todo.length?todo.map(l=>`<div class="row"><button class="cb" data-done="${l.id}" aria-label="בוצע"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></button><div class="tx" data-open="${l.id}" style="cursor:pointer"><b>${esc(l.next.txt)}</b><small>${esc(l.names)} · ${diff(l.next.due)<0?'באיחור':'להיום'}</small></div><a class="tag" style="text-decoration:none" href="https://wa.me/${waPhone(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a></div>`).join(''):'<div class="empty">אין משימות להיום. הכול מעודכן.</div>'}
+    </div>
+    <div class="card" style="margin-top:18px"><div class="sec-h" style="margin-top:0"><h2>סיורים קרובים</h2><button class="link" data-v="tours">כל הסיורים</button></div>
+     ${upcomingTours().slice(0,4).map(t=>{ const l=lead(t.lead); return `<div class="row" data-tour="${t.id}" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${tourWhen(t)}${t.note?' · '+esc(t.note):''}</small></div><span class="tag">${STG[l.stage]}</span></div>` }).join('')||'<div class="empty">אין סיורים קבועים.</div>'}
+     <div class="acts" style="margin-top:6px"><button class="btn s" data-bk="">+ קביעת סיור</button></div>
     </div>
     <div class="card" style="margin-top:18px"><div class="sec-h" style="margin-top:0"><h2>אירועים קרובים</h2><button class="link" data-v="couples">כל הזוגות</button></div>
      ${cl.length?cl.slice(0,3).map(l=>`<div class="row" data-couple="${l.id}" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${fdl(l.date)} · ${l.guests} מוזמנים</small></div><span class="tag n">${diff(l.date)} ימים</span></div>`).join(''):'<div class="empty">עוד אין זוגות שסגרו.</div>'}
@@ -382,7 +415,7 @@ function openLead(id){
    ${l.notes.slice(0,3).map(n=>`<div class="note"><small>${ago(n.ts)}</small>${esc(n.t)}</div>`).join('')}
    <div class="acts"><button class="btn" data-savelead="${l.id}">שמירה</button>
     <a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}">וואטסאפ</a>
-    ${l.stage!=='closed'&&l.stage!=='lost'?`<a class="btn s" href="flow.html">יצירת הצעה</a>`:''}
+    ${l.stage!=='closed'&&l.stage!=='lost'?`<button class="btn s" data-bklead="${l.id}">קביעת סיור</button><a class="btn s" href="flow.html">יצירת הצעה</a>`:''}
     ${l.stage==='closed'?`<button class="btn s" data-couple="${l.id}">פתיחת תיק זוג</button>`:''}
     ${l.date&&l.stage!=='closed'&&l.stage!=='lost'?(l.hold?`<button class="btn s" data-hold="${l.id}|7">הארכת שמירה ל-7 ימים</button>`:`<button class="btn s" data-hold="${l.id}|7">שמירת התאריך ל-7 ימים</button>`):''}
    </div>${conflict?`<p class="lead2" style="margin-top:10px;color:var(--bad)">${conflict}</p>`:''}</div>`);
@@ -494,10 +527,111 @@ function invite(id,afterClose){
   try{ const qr=qrcode(0,'L'); qr.addData(link); qr.make(); $('qrx').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); const s=$('qrx').querySelector('svg'); s.style.width='100%'; s.style.height='100%' }catch(e){}
 }
 
+/* ---------- סיורים ---------- */
+const TOUR_SLOTS=((VENUE.tours||{}).slots)||['10:00','11:30','13:00','14:30','16:00','17:30'];
+const TOUR_EVENT_LAST=((VENUE.tours||{}).lastOnEventDay)||'14:30';
+const FRI_LAST='13:00';
+let tourWeek=0, BK=null;
+const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+function slotInfo(k,tm,ignoreId){
+  const date=pd(k), dow=date.getDay();
+  if(dow===6) return {k:'closed',why:'שבת'};
+  if(date<T0||(diff(k)===0&&tm<=nowHM())) return {k:'past'};
+  if(dow===5&&tm>FRI_LAST) return {k:'closed',why:'ערב שבת'};
+  const c=D.cal[k]; if(c&&c.type==='blocked') return {k:'closed',why:c.label||'חסום'};
+  if(c&&c.type==='booked'&&tm>TOUR_EVENT_LAST) return {k:'closed',why:'אירוע באולם'};
+  const t=D.tours.find(x=>x.date===k&&x.time===tm&&!x.done&&x.id!==ignoreId); if(t) return {k:'booked',t};
+  return {k:'free'};
+}
+function nextFree(n){ const out=[]; for(let i=0;i<60&&out.length<n;i++){ const k=dk(addD(T0,i)); for(const tm of TOUR_SLOTS){ if(slotInfo(k,tm).k==='free'){ out.push({k,tm}); if(out.length>=n) break } } } return out }
+function upcomingTours(){ return D.tours.filter(t=>!t.done&&(t.date>dk(T0)||(t.date===dk(T0)&&t.time>nowHM()))).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1) }
+const tourWhen=t=>{const d=diff(t.date);return (d===0?'היום':d===1?'מחר':pd(t.date).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'short'}))+' · '+t.time};
+const tourMsg=(l,t)=>'היי '+l.names+', מאשרים סיור באולם '+VENUE.name+' '+tourWhen(t).replace(' · ',' בשעה ')+'. מחכים לכם!';
+function toursView(){
+  const ws=addD(T0,-T0.getDay()+tourWeek*7), days=[0,1,2,3,4,5].map(i=>addD(ws,i));
+  const nf=nextFree(3);
+  const head=days.map(d=>{ const k=dk(d), c=D.cal[k], l=c&&c.lead?lead(c.lead):null; return `<div class="th ${k===dk(T0)?'td':''}"><b>${d.toLocaleDateString('he-IL',{weekday:'short'})}</b><span>${d.getDate()}/${d.getMonth()+1}</span>${c&&c.type==='booked'?`<em>אירוע: ${esc(l?l.names:'')}</em>`:''}${c&&c.type==='blocked'?`<em>${esc(c.label||'חסום')}</em>`:''}</div>` }).join('');
+  const rows=TOUR_SLOTS.map(tm=>`<div class="tt">${tm}</div>`+days.map(d=>{ const k=dk(d), s=slotInfo(k,tm);
+    if(s.k==='booked'){ const l=lead(s.t.lead); return `<div class="tc booked" data-tour="${s.t.id}"><b>${esc(l?l.names:'')}</b><small>${esc(s.t.note||'סיור')}</small></div>` }
+    if(s.k==='free') return `<div class="tc free" data-bk="${k}|${tm}"></div>`;
+    return `<div class="tc ${s.k}">${s.k==='closed'?`<small>${esc(s.why||'')}</small>`:''}</div>` }).join('')).join('');
+  return `<div class="pg"><div class="top"><div><p class="eyebrow">מכירות</p><h1>סיורים</h1><p class="sub">מתי האולם פנוי לסיור ומי כבר קבוע. לחצו על משבצת פנויה כדי לקבוע.</p></div><button class="btn" data-bk="">+ קביעת סיור</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="sec-h" style="margin-top:0"><h2>הפנוי הקרוב</h2><small>סיור של כשעה</small></div><div class="chips" style="margin-top:0">${nf.map(x=>`<button class="tag" style="border:0;cursor:pointer;font-size:.82rem;padding:6px 14px" data-bk="${x.k}|${x.tm}">${tourWhen({date:x.k,time:x.tm})}</button>`).join('')||'<span class="empty">אין זמנים פנויים בשבועות הקרובים.</span>'}</div></div>
+  <div class="cal-h" style="margin-bottom:10px"><button class="nb" data-tw="1" aria-label="שבוע הבא">›</button><h2 style="font-size:1.15rem">${fds(dk(days[0]))} – ${fds(dk(days[5]))} ${tourWeek===0?'<small style="font:300 .85rem var(--sans);color:var(--muted)">· השבוע</small>':''}</h2><button class="nb" data-tw="-1" aria-label="שבוע קודם">‹</button></div>
+  <div class="tgw"><div class="tg"><div></div>${head}${rows}</div></div>
+  <div class="legend" style="margin-top:12px"><span><i style="background:#fff"></i>פנוי</span><span><i style="background:var(--accent-soft)"></i>סיור קבוע</span><span><i style="background:#efe9dd"></i>לא זמין (אירוע באולם, שבת, חסום)</span></div></div>`;
+}
+function bookTour(leadId,k,tm,tourId){
+  const T=tourId?D.tours.find(x=>x.id===tourId):null;
+  const cand=D.leads.filter(l=>['new','tour','quote'].includes(l.stage)).sort((a,b)=>a.names<b.names?-1:1);
+  BK={lead:T?T.lead:(leadId||(cand[0]&&cand[0].id)),date:k||(T?T.date:(nextFree(1)[0]||{k:dk(T0)}).k),time:tm||(T?T.time:''),tour:tourId||0};
+  sheet(`<h3>${T?'שינוי מועד סיור':'קביעת סיור'}</h3><p class="lead2">בחרו זוג, יום ושעה. אפשר לבחור רק זמנים פנויים.</p>
+   <label class="fld"><span>זוג</span><select id="bk_l">${cand.map(l=>`<option value="${l.id}" ${l.id===BK.lead?'selected':''}>${esc(l.names)} (${STG[l.stage]})</option>`).join('')}</select></label>
+   <div id="bk_av"></div>
+   <label class="fld"><span>יום הסיור</span><input id="bk_d" type="date" value="${BK.date}" min="${dk(T0)}"></label>
+   <div id="bk_slots"></div>
+   <label class="fld"><span>הערה (לא חובה)</span><input id="bk_n" value="${esc(T?T.note||'':'')}" placeholder="למשל: מגיעים עם ההורים"></label>
+   <div class="acts"><button class="btn" data-bksave>${T?'שמירה':'קביעת הסיור'}</button><button class="btn s" data-close>ביטול</button></div>`);
+  bkRender();
+}
+function bkRender(){
+  const l=lead(BK.lead); let av='';
+  if(l){ if(!l.date) av='<div class="note" style="margin-top:10px">לא צוין תאריך אירוע. כדאי לשאול אותם.</div>';
+    else { const c=D.cal[l.date], p=VENUE.prices.days[Offer.catKey(pd(l.date))]; let tg='<span class="tag o">פנוי</span>', tx='התאריך המבוקש פנוי';
+      if(c&&c.type==='booked'&&c.lead!==l.id){ tg='<span class="tag b">סגור</span>'; tx='התאריך כבר סגור לזוג אחר' }
+      else if(c&&c.type==='hold'&&c.lead!==l.id){ tg='<span class="tag w">שמור</span>'; tx='התאריך שמור לזוג אחר עד '+fds(c.exp) }
+      else if(c&&c.type==='hold'){ tg='<span class="tag w">שמור להם</span>'; tx='התאריך שמור להם עד '+fds(c.exp) }
+      else if(c&&c.type==='blocked'){ tg='<span class="tag b">חסום</span>'; tx='התאריך חסום' }
+      av=`<div class="note" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${tg}<span>${tx}: ${fdl(l.date)}<br><small style="display:inline;color:var(--muted)">${esc(p.name)} · ${fmt(p.pp)} למוזמן, מינימום ${p.min}</small></span>${!c?`<button class="btn s" style="padding:5px 12px;font-size:.78rem" data-bkhold="${l.id}">שמירה ל-7 ימים</button>`:''}</div>` } }
+  $('bk_av').innerHTML=av;
+  const k=BK.date, date=k?pd(k):null;
+  $('bk_slots').innerHTML = !k?'': date.getDay()===6?'<div class="empty">אין סיורים בשבת.</div>':`<div class="fld"><span>שעות ב-${fdl(k)}</span><div class="stg">${TOUR_SLOTS.map(tm=>{ const s=slotInfo(k,tm,BK.tour), ok=s.k==='free'; return `<button class="${BK.time===tm?'on':''}" ${ok?`data-bkslot="${tm}"`:'disabled style="opacity:.35;cursor:default"'}>${tm}${s.k==='booked'?' · תפוס':s.k==='closed'?' · '+esc(s.why):s.k==='past'?' · עבר':''}</button>` }).join('')}</div></div>`;
+}
+function bkSave(){
+  const l=lead(BK.lead); if(!l||!BK.date||!BK.time){ toast('בחרו זוג, יום ושעה'); return }
+  if(slotInfo(BK.date,BK.time,BK.tour).k!=='free'){ toast('הזמן הזה כבר לא פנוי'); return }
+  const note=$('bk_n').value.trim(); let t;
+  if(BK.tour){ t=D.tours.find(x=>x.id===BK.tour); t.lead=BK.lead; t.date=BK.date; t.time=BK.time; t.note=note } else { t={id:D.tid++,lead:BK.lead,date:BK.date,time:BK.time,note,done:0}; D.tours.push(t) }
+  if(l.stage==='new') l.stage='tour';
+  l.next={txt:'סיור באולם: '+tourWhen(t),due:t.date}; touch(l,'נקבע סיור: '+tourWhen(t)); save(); render();
+  sheet(`<h3>הסיור נקבע</h3><p class="lead2">${esc(l.names)} · ${tourWhen(t)}</p><div class="note" style="margin-top:0">${esc(tourMsg(l,t))}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,tourMsg(l,t))}">שליחת אישור בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
+}
+function openTour(id){
+  const t=D.tours.find(x=>x.id===id); if(!t) return; const l=lead(t.lead);
+  sheet(`<h3>סיור: ${esc(l.names)}</h3><p class="lead2">${tourWhen(t)}${t.note?' · '+esc(t.note):''} · ${STG[l.stage]}</p>
+   <div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,'תזכורת: '+tourMsg(l,t))}">תזכורת בוואטסאפ</a><a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a></div>
+   <div class="acts"><button class="btn g" data-tourdone="${t.id}">הסיור התקיים</button><button class="btn s" data-tourmove="${t.id}">שינוי מועד</button><button class="btn d" data-tourdel="${t.id}">ביטול סיור</button></div>
+   <div class="acts"><button class="btn s" data-open="${l.id}">פתיחת פרטי הליד</button></div>`);
+}
+
+/* ---------- חיפוש זוג מהיר ---------- */
+let gsSel=0, gsRes=[];
+const hl=(s,q)=>{ const t=String(q).trim().split(/\s+/)[0]||''; const i=t?String(s).toLowerCase().indexOf(t.toLowerCase()):-1; return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+t.length))+'</mark>'+esc(s.slice(i+t.length)) };
+function gsFind(v){ const toks=v.trim().toLowerCase().split(/\s+/).filter(Boolean); if(!toks.length) return [];
+  return D.leads.filter(l=>{ const h=(l.names+' '+l.phone+' '+l.src+' '+(l.date?fds(l.date)+' '+l.date:'')).toLowerCase(); return toks.every(t=>h.includes(t)) }).sort((a,b)=>(a.stage==='lost')-(b.stage==='lost')).slice(0,8) }
+function gsShow(){ const v=$('gs').value, box=$('gsr'); gsRes=gsFind(v); if(!v.trim()){ box.classList.remove('on'); return }
+  box.innerHTML=gsRes.length?gsRes.map((l,i)=>`<div class="it ${i===gsSel?'sel':''}" data-gsid="${l.id}"><div style="flex:1;min-width:0"><b style="font-weight:400">${hl(l.names,v)}</b><small style="display:block;color:var(--muted);font-size:.78rem">${l.date?fds(l.date)+' · ':''}${esc(l.phone)}</small></div><span class="tag ${l.stage==='closed'?'n':''}">${STG[l.stage]}</span></div>`).join(''):`<div class="it" data-gsnew="${esc(v.trim())}"><div style="flex:1"><b style="font-weight:400">לא נמצא "${esc(v.trim())}"</b><small style="display:block;color:var(--muted);font-size:.78rem">לחצו להוספה כליד חדש</small></div><span class="tag o">+ ליד</span></div>`;
+  box.classList.add('on') }
+function gsOpen(id){ const l=lead(id); if(!l) return; $('gs').value=''; $('gsr').classList.remove('on'); if(l.stage==='closed') go('couple',id); else openLead(id) }
+function gsNew(name){ $('gs').value=''; $('gsr').classList.remove('on'); newLead(); $('f_n').value=name }
+document.addEventListener('input',e=>{ if(e.target.id==='gs'){ gsSel=0; gsShow() } });
+document.addEventListener('focusin',e=>{ if(e.target.id==='gs') gsShow() });
+document.addEventListener('keydown',e=>{
+  const g=$('gs');
+  if(e.target===g){
+    if(e.key==='ArrowDown'){ e.preventDefault(); gsSel=Math.min(gsRes.length-1,gsSel+1); gsShow() }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); gsSel=Math.max(0,gsSel-1); gsShow() }
+    else if(e.key==='Enter'){ e.preventDefault(); if(gsRes[gsSel]) gsOpen(gsRes[gsSel].id); else if(g.value.trim()) gsNew(g.value.trim()) }
+    else if(e.key==='Escape'){ g.value=''; $('gsr').classList.remove('on'); g.blur() }
+  } else if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))){ e.preventDefault(); g.focus() }
+});
+
+document.addEventListener('change',e=>{ if(e.target.id==='bk_l'){ BK.lead=+e.target.value; bkRender() } else if(e.target.id==='bk_d'){ BK.date=e.target.value; BK.time=''; bkRender() } });
+
 /* ---------- ציור ---------- */
 function render(){
   nav(); $('vn').textContent=VENUE.name;
-  $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='couples'?couplesView():coupleView();
+  $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():coupleView();
 }
 document.addEventListener('click',e=>{
   const t=e.target;
@@ -520,6 +654,19 @@ document.addEventListener('click',e=>{
   const cp=t.closest('[data-couple]'); if(cp){ closeSheet(); go('couple',+cp.dataset.couple); return }
   const py=t.closest('[data-pay]'); if(py){ const [id,k]=py.dataset.pay.split('|'); const x=lead(+id).pay[k]; x.paid=x.paid?0:1; x.on=x.paid?Date.now():0; save(); render(); toast(x.paid?'✓ סומן כשולם':'סומן כלא שולם'); return }
   const an=t.closest('[data-addnote]'); if(an){ const i=$('n_new'); if(i.value.trim()){ lead(+an.dataset.addnote).notes.unshift({t:i.value.trim(),ts:Date.now()}); save(); render() } return }
+  if(!t.closest('#gsw')) $('gsr').classList.remove('on');
+  const gi=t.closest('[data-gsid]'); if(gi){ gsOpen(+gi.dataset.gsid); return }
+  const gn=t.closest('[data-gsnew]'); if(gn){ gsNew(gn.dataset.gsnew); return }
+  const bkb=t.closest('[data-bk]'); if(bkb){ const v=bkb.dataset.bk; const [k,tm]=v?v.split('|'):[]; bookTour(null,k,tm); return }
+  const bkl=t.closest('[data-bklead]'); if(bkl){ bookTour(+bkl.dataset.bklead); return }
+  const bks=t.closest('[data-bkslot]'); if(bks){ BK.time=bks.dataset.bkslot; bkRender(); return }
+  if(t.closest('[data-bksave]')){ bkSave(); return }
+  const bkh=t.closest('[data-bkhold]'); if(bkh){ if(setHold(+bkh.dataset.bkhold,7)){ bkRender(); render(); toast('התאריך נשמר ל-7 ימים') } return }
+  const tw=t.closest('[data-tw]'); if(tw){ tourWeek+=(+tw.dataset.tw); render(); return }
+  const tr=t.closest('[data-tour]'); if(tr){ openTour(+tr.dataset.tour); return }
+  const td=t.closest('[data-tourdone]'); if(td){ const x=D.tours.find(z=>z.id===+td.dataset.tourdone), l=lead(x.lead); x.done=1; l.next={txt:'לשלוח הצעה אחרי הסיור',due:dk(T0)}; touch(l,'הסיור התקיים'); save(); closeSheet(); render(); toast('✓ הסיור סומן כהתקיים'); return }
+  const tm2=t.closest('[data-tourmove]'); if(tm2){ const x=D.tours.find(z=>z.id===+tm2.dataset.tourmove); bookTour(x.lead,null,null,x.id); return }
+  const tdl=t.closest('[data-tourdel]'); if(tdl){ const x=D.tours.find(z=>z.id===+tdl.dataset.tourdel), l=lead(x.lead); D.tours=D.tours.filter(z=>z.id!==x.id); if(l.next&&l.next.txt.indexOf('סיור באולם')===0) l.next=null; save(); closeSheet(); render(); toast('הסיור בוטל'); return }
   const cfb=t.closest('[data-cf]'); if(cfb){ cf=cfb.dataset.cf; render(); return }
   const jn=t.closest('[data-join]'); if(jn){ activate(+jn.dataset.join); render(); toast('✓ הזוג הצטרפו. האפליקציה פעילה אצלם'); return }
   const sn=t.closest('[data-sent]'); if(sn){ const l=lead(+sn.dataset.sent); if(l.app!=='prep'){ l.app='invited'; l.appAt=Date.now(); save() } closeSheet(); render(); toast('סומן שההזמנה נשלחה'); return }
