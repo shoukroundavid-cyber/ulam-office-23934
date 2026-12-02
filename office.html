@@ -1243,6 +1243,8 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
 function venueTick(){ if(!D) return; venueListen(); syncBanner(); let chg=false;
   D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
+    if(l.phone&&CoupleSync.normPhone(l.phone).length>=9){ const st=l.app==='prep'?'closed':(l.q&&(l.q.state==='approved'||l.q.state==='done')?'approved':'proposal'), rsig=l.cid+'|'+st+'|'+l.names+'|'+CoupleSync.normPhone(l.phone);
+      if((rsig!==l.recSig||Date.now()-(l.recAt||0)>6*3600e3)&&!INFO_BUSY.has('r'+l.id)&&canTry('r'+l.id)){ INFO_BUSY.add('r'+l.id); CoupleSync.recTopic(l.phone).then(tp=>tp?CoupleSync.pub(tp,{from:'venue',rec:1,cid:l.cid,s:st,names:l.names,pack:venuePack(l)}):false).then(ok=>{ INFO_BUSY.delete('r'+l.id); if(ok){ okd('r'+l.id); l.recSig=rsig; l.recAt=Date.now(); save() } else failed('r'+l.id) }) } }
     if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if((sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3)&&!INFO_BUSY.has(l.id)&&canTry('i'+l.id)){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:inf}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ okd('i'+l.id); l.infoSig=sg; l.infoAt=Date.now(); save() } else failed('i'+l.id) }) } } } });
   if(chg) save() }
 setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }

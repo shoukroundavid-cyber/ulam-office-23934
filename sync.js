@@ -46,6 +46,11 @@
       try{ const b=new BroadcastChannel('couple'); b.onmessage=e=>cbs.forEach(f=>f(e.data)) }catch(e){}
       setInterval(()=>cbs.forEach(f=>f(S.get())),2000); },
     listen,
+    /* חיבור מחדש: ערוץ שנגזר מטביעת אצבע (SHA-256) של שם האולם + הטלפון. הטלפון עצמו לא נשלח.
+       בדמו: מי שיודע טלפון + שם יכול להתחבר. בשרת אמיתי מוסיפים קוד אימות ב-SMS. */
+    normPhone(p){ let d=String(p||'').replace(/\D/g,''); if(d.indexOf('972')===0) d='0'+d.slice(3); return d },
+    async recTopic(p){ const d=S.normPhone(p); if(d.length<9||!(window.crypto&&crypto.subtle)) return ''; const key=((window.VENUE&&(VENUE.slug||VENUE.name))||'venue')+'|'+d; const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)); return 'r'+Array.from(new Uint8Array(h)).slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('') },
+    namesMatch(a,b){ const tk=x=>String(x||'').replace(/משפחת\s+/g,'').split(/[\s,&+\-]+/).map(w=>w.replace(/^ו(?=[\u05D0-\u05EA]{2,})/,'')).filter(w=>w.length>=2); const B=tk(b); return tk(a).some(w=>B.indexOf(w)>=0) },
     /* שליחה */
     pub(c,obj){ obj.ts=Date.now(); const done=(ok,code)=>{ if(ok){ H.ok=Date.now(); H.n=0; H.code=0 } else { H.fail=Date.now(); H.n++; H.code=code||0 } return ok };
       try{ return fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(obj)}).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
