@@ -114,6 +114,22 @@ aside{position:sticky;top:96px}
 .btn{display:block;width:100%;margin-top:16px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
 .btn:hover{background:var(--accent-deep)}
 @media (max-width:980px){.page{grid-template-columns:1fr;padding:28px 20px 80px}aside{position:static}.top{padding:16px 20px;flex-wrap:wrap}.steps{display:none}.times{grid-template-columns:1fr}.mk span{font-size:.7rem}}
+
+/* ===== עיצוב v3: רמה מקצועית (נגישות, קריאות, תחושת פרימיום) =====
+   1. טקסט רגיל במשקל 400 במקום 300 (קריא יותר בטלפון)
+   2. טבעת פוקוס למקלדת, ותמיכה ב"הפחתת תנועה"
+   3. מספרים ברוחב קבוע, פס גלילה דק, משוב לחיצה עדין
+   4. נגיעת זהב שמפניה בכרטיסים הכהים */
+:root{--gold:#C9A46A;--gold-soft:rgba(201,164,106,.22);--ease:cubic-bezier(.2,.7,.2,1)}
+body{font-weight:400;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--accent-soft);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:rgba(35,38,43,.18) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-thumb{background:rgba(35,38,43,.18);border-radius:8px}*::-webkit-scrollbar-track{background:transparent}
+:where(button,a,input,select,textarea,summary,[tabindex],[role="button"]):focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+:where(button,[role="button"],a.btn,.pill):not([disabled]):active{filter:brightness(.95)}
+:where(button,a,[role="button"],[data-open],[data-gopen],[data-tbl]){cursor:pointer;-webkit-tap-highlight-color:transparent}
+button[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <script src="venue.config.js"></script>
 <script src="offer.js"></script>

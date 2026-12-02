@@ -32,6 +32,23 @@ iframe{position:fixed;top:54px;left:0;right:0;bottom:0;width:100%;height:calc(10
 .btn.s{background:transparent;color:var(--accent-deep);border:1px solid var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:700px){.bar .hide-m{display:none}}
+
+/* ===== עיצוב v3: רמה מקצועית (נגישות, קריאות, תחושת פרימיום) =====
+   1. טקסט רגיל במשקל 400 במקום 300 (קריא יותר בטלפון)
+   2. טבעת פוקוס למקלדת, ותמיכה ב"הפחתת תנועה"
+   3. מספרים ברוחב קבוע, פס גלילה דק, משוב לחיצה עדין
+   4. נגיעת זהב שמפניה בכרטיסים הכהים */
+:root{--gold:#C9A46A;--gold-soft:rgba(201,164,106,.22);--ease:cubic-bezier(.2,.7,.2,1)}
+body{font-weight:400;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--accent-soft);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:rgba(35,38,43,.18) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-thumb{background:rgba(35,38,43,.18);border-radius:8px}*::-webkit-scrollbar-track{background:transparent}
+:where(button,a,input,select,textarea,summary,[tabindex],[role="button"]):focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+:where(button,[role="button"],a.btn,.pill):not([disabled]):active{filter:brightness(.95)}
+:where(button,a,[role="button"],[data-open],[data-gopen],[data-tbl]){cursor:pointer;-webkit-tap-highlight-color:transparent}
+button[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (max-width:640px){#saveChip,.bar>b{display:none}.bar{gap:8px;padding:0 12px}}
 </style>
 </head>
 <body>
