@@ -1192,7 +1192,7 @@ $('reset').onclick=()=>{ try{ localStorage.removeItem(KEY) }catch(e){} D=seed();
 load();
 CoupleSync.role('venue');
 /* סנכרון עם האפליקציות של הזוגות: חיבור אחד פתוח בזמן אמת לכל הערוצים (לא בדיקה כל 5 שניות, שחוסמת את השרת החינמי) */
-let SUB=null, rT=null, rPend=false; const MTS0={};
+let SUB=null, rT=null, rPend=false; const MTS0={}, INFO_BUSY=new Set();
 function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-30)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid).slice(0,28) }
 function venueListen(){ const c=liveCids(), k=c.slice().sort().join(','); if(SUB&&SUB.key===k) return; if(SUB) SUB.close(); SUB=c.length?CoupleSync.listen(c,onCoupleMsg):null }
 function changed(){ save(); clearTimeout(rT); rT=setTimeout(()=>{ const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='q'&&a.id!=='gs'){ rPend=true; return } render() },150) }
@@ -1216,8 +1216,8 @@ function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.fin
 /* כל 5 שניות, בלי פנייה לרשת אלא אם צריך: עדכון רשימת הערוצים, ושליחת מידע חדש לזוגות */
 function venueTick(){ if(!D) return; venueListen(); let chg=false;
   D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
-    if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3){ l.pubAt=Date.now(); venuePub(l); chg=true }
-    if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if(sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3){ l.infoSig=sg; l.infoAt=Date.now(); CoupleSync.pub(l.cid,{from:'venue',info:inf}); chg=true } } } });
+    if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ l.pubAt=Date.now(); save() } }) }
+    if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if((sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3)&&!INFO_BUSY.has(l.id)){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:inf}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ l.infoSig=sg; l.infoAt=Date.now(); save() } }) } } } });
   if(chg) save() }
 setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
 window.addEventListener('focus',()=>{ if(mergePending()){ render(); toast('✓ נוספה הצעה חדשה ללידים') } });
