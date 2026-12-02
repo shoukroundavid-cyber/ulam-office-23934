@@ -1175,6 +1175,10 @@ async function venuePoll(){ if(polling||!D) return; polling=true;
         if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); chg=true; toast('✓ '+l.names+' אישרו את ההצעה') }
         if(b.evt==='menu_ok'&&l.ev&&!l.ev.menu.approved){ l.ev.menu.approved={by:l.names,at:dk(T0),items:'אושר באפליקציה',snap:menuSnap(l.ev)}; syncTasks(l); hist(l,'הזוג אישר את התפריט באפליקציה'); chg=true; toast('✓ '+l.names+' אישרו את התפריט'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'menu_ok'}) }
         if(b.evt==='final'&&l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; if(l.prog) l.prog.final=b.n; syncTasks(l); hist(l,'הזוג מסר כמות סופית: '+b.n); chg=true; toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
+        if(b.evt==='vendors'&&Array.isArray(b.list)){ if(!l.prog) initProg(l); if(!l.ev&&l.stage==='closed') ensureEv(l);
+          const sig=JSON.stringify(b.list.map(v=>[v.k,v.n,v.amt])); if(l.vsig!==sig){ const had=(l.vsig&&JSON.parse(l.vsig).length)||0; l.vsig=sig; l.prog.vendors=b.list.map(v=>({c:v.c,n:v.n}));
+            if(l.ev){ const old=l.ev.vendors.filter(v=>v.src==='app'), names=b.list.map(v=>v.n); l.ev.vendors=l.ev.vendors.filter(v=>v.src!=='app'&&!names.includes(v.n)).concat(b.list.map(v=>{ const o=old.find(x=>x.k===v.k&&x.n===v.n); return o||{c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0,src:'app',k:v.k} })) }
+            hist(l,'עדכון ספקים באפליקציה: '+(b.list.map(v=>v.n).join(', ')||'אין ספקים')); chg=true; if(b.list.length>=had&&b.list.length) toast('✓ '+l.names+' סגרו ספק: '+b.list[b.list.length-1].n) } }
         if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); chg=true; toast('✓ '+l.names+' קיבלו את האפליקציה') } } }
       if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>60000){ l.pubAt=Date.now(); venuePub(l) } }
     if(chg){ save(); render() }
