@@ -1177,13 +1177,14 @@ $('reset').onclick=()=>{ try{ localStorage.removeItem(KEY) }catch(e){} D=seed();
 load();
 CoupleSync.role('venue');
 /* סנכרון עם האפליקציות של הזוגות: חיבור אחד פתוח בזמן אמת לכל הערוצים (לא בדיקה כל 5 שניות, שחוסמת את השרת החינמי) */
-let SUB=null, rT=null, rPend=false;
+let SUB=null, rT=null, rPend=false; const MTS0={};
 function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-30)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid).slice(0,28) }
 function venueListen(){ const c=liveCids(), k=c.slice().sort().join(','); if(SUB&&SUB.key===k) return; if(SUB) SUB.close(); SUB=c.length?CoupleSync.listen(c,onCoupleMsg):null }
 function changed(){ save(); clearTimeout(rT); rT=setTimeout(()=>{ const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='q'&&a.id!=='gs'){ rPend=true; return } render() },150) }
 document.addEventListener('focusout',()=>{ if(rPend){ rPend=false; setTimeout(()=>{ const a=document.activeElement; if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); else rPend=true },250) } });
 function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return;
-  if(b.ts&&l.mts&&b.ts<=l.mts) return; l.mts=Math.max(l.mts||0,b.ts||0);
+  /* הודעות שכבר טופלו לפני טעינת הדף לא מטופלות שוב. הודעות חדשות מטופלות גם אם הגיעו בסדר הפוך */
+  if(!(l.id in MTS0)) MTS0[l.id]=l.mts||0; if(b.ts&&b.ts<=MTS0[l.id]) return; l.mts=Math.max(l.mts||0,b.ts||0);
   if(l.prog&&b.ts) l.prog.active=Math.max(l.prog.active||0,b.ts);
   if(b.s==='proposal'&&b.joined&&(l.app==='none'||l.app==='invited'||!l.app)&&l.stage!=='closed'){ l.app='joined'; toast('✓ '+l.names+' פתחו את ההצעה באפליקציה') }
   if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); toast('✓ '+l.names+' אישרו את ההצעה') }
