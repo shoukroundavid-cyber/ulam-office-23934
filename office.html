@@ -615,7 +615,7 @@ function codeSheet(l,appUrl){
    <p class="lead2" style="text-align:center">${l.ackd?'✓ האפליקציה כבר נפתחה אצל הזוג':'ממתינים שהזוג יקלידו את הקוד'}</p>
    <div class="acts" style="justify-content:center"><button class="btn" data-copy="${esc(fmtCode(code))}">העתקת הקוד</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
 }
-function actNow(id){ const l=lead(id); if(!l) return; if(!l.cid||l.cid.length!==8){ l.cid=newCode() } activate(id); save(); render(); invite(id) }
+async function actNow(id){ const l=lead(id); if(!l) return; if(!l.cid||l.cid.length!==8){ l.cid=newCode() } activate(id); save(); render(); toast('מפעילים…'); try{ await Promise.race([venuePub(l),new Promise(r=>setTimeout(r,4000))]) }catch(e){} invite(id) }
 
 /* ================= תיק אירוע (גרסה 2) ================= */
 const EV_STAGES=['ממתין לסגירה','בהכנות','מוכן להפקה','האירוע התקיים','גמר חשבון','תיק סגור'];
