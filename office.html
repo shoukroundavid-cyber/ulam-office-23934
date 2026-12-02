@@ -330,8 +330,8 @@ function seed(){
   leads[6].notes.push({t:'סוכם סיור נוסף לבדיקת התאורה.',ts:now-15*DAY},{t:'ההורים מגיעים מחוץ לעיר, צריך הסדרי לינה.',ts:now-9*DAY});
   mkQ(leads[3],'sent'); mkQ(leads[4],'approved');
   leads[3].opens={n:3,last:now-1*DAY}; leads[4].opens={n:5,last:now-.2*DAY}; leads[4].app='joined';
-  leads[5].app='prep'; leads[5].prog={done:6,tot:15,urgent:['לסגור צלם'],vendors:[{c:'DJ',n:'ניצן הדי.ג׳יי'}],budget:38,rsvp:{inv:140,yes:82,no:11},final:null,active:now-12*DAY};
-  leads[6].app='prep'; leads[6].prog={done:11,tot:15,urgent:[],vendors:[{c:'צלם',n:'אורן הצלם'},{c:'DJ',n:'DJ שחר'},{c:'פרחים',n:'סטודיו עלה'}],budget:71,rsvp:{inv:190,yes:150,no:14},final:null,active:now-2*DAY};
+  leads[5].app='prep'; leads[5].prog={done:6,tot:15,urgent:['לסגור צלם'],vendors:[{c:'DJ',n:'ניצן הדי.ג׳יי'}],budget:38,rsvp:{inv:140,yes:82,no:11},final:null,synced:1,active:now-12*DAY};
+  leads[6].app='prep'; leads[6].prog={done:11,tot:15,urgent:[],vendors:[{c:'צלם',n:'אורן הצלם'},{c:'DJ',n:'DJ שחר'},{c:'פרחים',n:'סטודיו עלה'}],budget:71,rsvp:{inv:190,yes:150,no:14},final:null,synced:1,active:now-2*DAY};
   leads[7].app='invited'; leads[7].appAt=now-5*DAY;
   [4,5,6,7].forEach(i=>ensureEv(leads[i]));
   leads[6].ev.menu.tasting={state:'done',date:dk(addD(T0,-12))}; Object.assign(leads[6].ev.guests,{kids:10,kidsIn:0,reserves:6}); leads[6].ev.menu.special=[{n:'צמחוני',c:10},{n:'ללא גלוטן',c:4}]; leads[6].ev.menu.bar='חבילת בר רגילה'; leads[6].ev.menu.alg={state:'none',text:''}; leads[6].ev.vendors=[{c:'צלם',n:'אורן הצלם',phone:'052-1112223',by:'הזוג',arrive:'17:00',need:'פינת צילום ליד החופה',contact:'מיכל'},{c:'DJ',n:'DJ שחר',phone:'054-3332211',by:'הזוג',arrive:'',need:'חיבור חשמל לבמה',contact:'מיכל'},{c:'פרחים',n:'סטודיו עלה',phone:'050-7778899',by:'האולם',arrive:'15:00',need:'כניסה דרך הדלת האחורית',contact:'מיכל'}];
@@ -351,8 +351,8 @@ const closed=()=>D.leads.filter(l=>l.stage==='closed').sort((a,b)=>a.date<b.date
 const active=()=>D.leads.filter(l=>['new','tour','quote'].includes(l.stage));
 const quiet=l=>Math.floor((Date.now()-l.prog.active)/DAY);
 function cState(l){ if(l.app!=='prep') return {k:'noapp',t:l.app==='invited'?'ממתינים שיצטרפו':'האפליקציה לא הופעלה',c:'w'};
-  const p=l.prog; if(quiet(l)>=10||(p.done/p.tot<.4&&p.urgent.length&&diff(l.date)<200)) return {k:'help',t:'זקוקים לעזרה',c:'b'}; return {k:'ok',t:'במסלול',c:'o'} }
-function initProg(l){ l.prog={done:2,tot:15,urgent:['לסגור צלם'],vendors:[],budget:50,rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now()} }
+  const p=l.prog; if(!p.synced) return {k:'wait',t:'ממתינים לנתונים מהאפליקציה',c:'w'}; if(quiet(l)>=10||(p.tot&&p.done/p.tot<.4&&p.urgent.length&&diff(l.date)<200)) return {k:'help',t:'זקוקים לעזרה',c:'b'}; return {k:'ok',t:'במסלול',c:'o'} }
+function initProg(l){ l.prog={done:0,tot:0,urgent:[],vendors:[],budget:0,rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now(),synced:0} }
 function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
 const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
 function newCode(){ const A='abcdefghjkmnpqrstuvwxyz23456789', a=new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a,x=>A[x%A.length]).join('') }
@@ -407,6 +407,7 @@ function todayItems(){
     if(P.nxt&&P.nxt.due){ const d=diff(P.nxt.due); if(d<=14&&l.stage==='closed') add(d<0?'b':'w',l.names,'תשלום '+P.nxt.n+' '+fmt(P.nxt.amt),me,P.nxt.due,'לכספים',()=>{ evTab='fn'; go('couple',l.id) }) }
     if(l.stage==='closed'&&l.app!=='prep') add(l.app==='invited'?'w':'b',l.names,l.app==='invited'?'עוד לא פתחו את האפליקציה':'האפליקציה עוד לא הופעלה',me,dk(T0),'לאירוע',()=>{ evTab='ov'; go('couple',l.id) });
     if(l.app==='prep'){ const st=cState(l); if(st.k==='help') add('b',l.names,'זקוקים לעזרה: '+(quiet(l)>=10?'לא נכנסו לאפליקציה '+quiet(l)+' ימים':l.prog.done+' מתוך '+l.prog.tot+' משימות'),me,dk(T0),'לאירוע',()=>{ evTab='ov'; go('couple',l.id) }) } });
+  D.leads.forEach(l=>(l.msgs||[]).filter(m=>!m.done).forEach(m=>add('b',l.names,'הודעה מהזוג: '+m.t.slice(0,60),me,dk(T0),'לקריאה',()=>{ evTab='ov'; go('couple',l.id) })));
   const seen={}; return it.filter(x=>{ const k=x.who+'|'+x.what; if(seen[k]) return false; seen[k]=1; return true }).sort((a,b)=>(a.sev===b.sev?(a.due<b.due?-1:1):a.sev==='b'?-1:1));
 }
 let ATT=[];
@@ -579,22 +580,30 @@ function coupleViewOld(){
      ${l.notes.map(n=>`<div class="note"><small>${ago(n.ts)}</small>${esc(n.t)}</div>`).join('')||'<div class="empty">אין הערות.</div>'}</div>
   </div></div>`;
 }
+/* הודעות מהזוג (נשלחות מהאפליקציה) */
+function msgCard(l){ const M=(l.msgs||[]).slice().reverse(); if(!M.length) return '';
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>הודעות מהזוג</h2><small>${M.filter(m=>!m.done).length} לא טופלו</small></div>
+   ${M.map(m=>`<div class="row"><span class="tag ${m.done?'o':'b'}">${m.done?'טופל':'חדש'}</span><div class="tx"><b style="white-space:pre-wrap">${esc(m.t)}</b><small>${ago(m.at)}</small></div>${m.done?'':`<a class="btn s" style="padding:7px 12px" target="_blank" rel="noopener" href="${waLink(l,'היי '+l.names+', לגבי ההודעה שלכם: ')}">מענה</a><button class="btn s" style="padding:7px 12px" data-msgdone="${l.id}|${m.id}">טופל</button>`}</div>`).join('')}</div>` }
+/* מה האפליקציה של הזוג רואה מהאולם: תשלומים, כמויות, לו״ז ובקשות */
+function infoOf(l){ try{ const f=fN(l), e=l.ev, g=gN(l);
+  const sch=e?e.sched.slice().sort((a,b)=>sk(a.t)<sk(b.t)?-1:1).map(s=>[s.t,String(s.n).slice(0,60)]).slice(0,14):[];
+  return {date:l.date,guests:g.commit||l.guests,agreed:f.agreed,paid:f.paid,bal:f.balance,nxt:f.nxt,lines:f.L.filter(x=>x.amt).map(x=>[String(x.n).slice(0,40),x.amt,x.paid,x.due||null]).slice(0,10),menuOk:!!(e&&e.menu.approved),final:(e&&e.guests.final)||null,finalDue:finalDue(l),askFinal:l.askFinal||0,sched:sch,mgr:MGR()} }catch(x){ return null } }
 /* כרטיסי מעקב אחרי הזוג באפליקציה */
 function appCards(l){
   if(l.app!=='prep') return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>האפליקציה של הזוג</h2></div>
     <div class="row"><span class="tag ${l.app==='invited'?'w':'b'}">${l.app==='invited'?'נשלחה הזמנה':'לא הופעלה'}</span><div class="tx"><small>${l.app==='invited'?'נשלחה '+ago(l.appAt)+'. כשהזוג יסרוק, האפליקציה תיפתח אצלו ישר במצב הכנת האירוע.':'הזוג סגר תאריך אבל עוד לא קיבל את האפליקציה.'}</small></div></div>
     <div class="acts"><button class="btn" data-invite="${l.id}">${l.app==='invited'?'שליחה מחדש':'הפעלת האפליקציה לזוג'}</button>${DEMO?`<button class="btn s" data-join="${l.id}">הדמיה: הזוג הצטרפו</button>`:''}</div></div>`;
-  const p=l.prog, st=cState(l), pc=Math.round(p.done/p.tot*100), pend=Math.max(0,p.rsvp.inv-p.rsvp.yes-p.rsvp.no), fdd=diff(finalDue(l));
+  const p=l.prog, st=cState(l), pc=p.tot?Math.round(p.done/p.tot*100):0, pend=Math.max(0,p.rsvp.inv-p.rsvp.yes-p.rsvp.no), fdd=diff(finalDue(l));
   return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>התקדמות בהכנות</h2><span class="tag ${st.c}">${st.t}</span></div>
-    <div class="row" style="padding:2px 0"><div class="tx"><b>${p.done} מתוך ${p.tot} משימות</b><small>נכנסו לאפליקציה לאחרונה ${ago(p.active)}</small></div><b class="big" style="font:300 1.8rem var(--serif)">${pc}%</b></div>
+    <div class="row" style="padding:2px 0"><div class="tx"><b>${p.synced?p.done+' מתוך '+p.tot+' משימות':'ממתינים שהזוג יפתחו את האפליקציה'}</b><small>${p.synced?'נכנסו לאפליקציה לאחרונה '+ago(p.active):'הנתונים יתעדכנו כאן לבד ברגע שיפתחו אותה'}</small></div><b class="big" style="font:300 1.8rem var(--serif)">${pc}%</b></div>
     <div class="pb ${st.k==='help'?'w':'ok'}"><i style="width:${pc}%"></i></div>
-    <div class="chips">${p.urgent.map(u=>`<span class="tag b">דחוף: ${esc(u)}</span>`).join('')||'<span class="tag o">אין משימות דחופות</span>'}</div>
+    <div class="chips">${p.urgent.map(u=>`<span class="tag b">דחוף: ${esc(u)}</span>`).join('')||(p.synced?'<span class="tag o">אין משימות דחופות</span>':'')}</div>
     <div class="row" style="margin-top:8px"><div class="tx"><small>תקציב שנוצל</small><b>${p.budget}%</b></div></div>
     <div class="acts"><button class="btn" data-remind="${l.id}">שליחת תזכורת</button><button class="btn s" data-sug="${l.id}">הצעת ספק</button></div></div>
    <div class="card"><div class="sec-h" style="margin-top:0"><h2>אישורי הגעה</h2><small>${p.final?'מספר סופי התקבל':'מספר סופי עד '+fds(finalDue(l))}</small></div>
     ${p.rsvp.inv?`<div class="mini"><div><b>${p.rsvp.yes}</b><small>מגיעים</small></div><div><b>${p.rsvp.no}</b><small>לא מגיעים</small></div><div><b>${pend}</b><small>לא ענו</small></div></div>`:'<div class="empty">עוד לא נשלחו הזמנות.</div>'}
     ${p.final?`<div class="row"><span class="tag o">התקבל</span><div class="tx"><b>מספר סופי: ${p.final} מוזמנים</b></div></div>`:`<div class="row"><span class="tag ${fdd<=7?'b':fdd<=21?'w':''}">${fdd<0?'המועד עבר':'בעוד '+fdd+' ימים'}</span><div class="tx"><small>המספר הסופי נמסר לאולם עד 10 ימים לפני האירוע.</small></div></div><div class="acts"><button class="btn s" data-reqfinal="${l.id}">בקשת מספר סופי</button>${DEMO?`<button class="btn s" data-setfinal="${l.id}">הדמיה: התקבל מספר סופי</button>`:''}</div>`}</div>
-   <div class="card"><div class="sec-h" style="margin-top:0"><h2>ספקים שנסגרו</h2><small>${p.vendors.length}</small></div>
+   ${msgCard(l)}<div class="card"><div class="sec-h" style="margin-top:0"><h2>ספקים שנסגרו</h2><small>${p.vendors.length}</small></div>
     ${p.vendors.length?p.vendors.map(v=>`<div class="row"><span class="tag">${esc(v.c)}</span><div class="tx"><b>${esc(v.n)}</b></div></div>`).join(''):'<div class="empty">עוד לא נסגרו ספקים דרך האפליקציה.</div>'}</div>`;
 }
 function afterClose(id){
@@ -608,14 +617,15 @@ function invite(id,afterClose){
   sheet(`<h3>${afterClose?'מזל טוב! נשאר להפעיל להם את האפליקציה':'הפעלת האפליקציה'}</h3>${afterClose?`<div class="steps"><div><i>✓</i>התאריך ${fds(l.date)} נשמר ביומן</div><div><i>✓</i>נוצר תיק זוג</div><div><i class="todo">3</i>הפעלת האפליקציה</div></div>`:''}<p class="lead2">לחיצה אחת על "הפעלה" ו${esc(l.names)} מקבלים קוד קצר. הם מקלידים אותו באפליקציה, ומיד היא נפתחת במצב הכנת האירוע. בלי קישורים ובלי סריקה.</p>
    <div class="acts" style="justify-content:center"><button class="btn" data-actnow="${l.id}">הפעלה</button></div>`);
 }
-function codeSheet(l,appUrl){
+let codeOpen=0;
+function codeSheet(l,appUrl){ codeOpen=l.id;
   const code=l.cid, msg='מזל טוב! פתחו את האפליקציה: '+appUrl+' והקלידו את הקוד: '+fmtCode(code);
   sheet(`<h3>האפליקציה הופעלה</h3><p class="lead2">בקשו מ${esc(l.names)} לפתוח את האפליקציה ולהקליד את הקוד. בתוך כמה שניות היא נפתחת אצלם לבד.</p>
    <div style="text-align:center;font:500 2.4rem/1.2 var(--serif);letter-spacing:.12em;direction:ltr;padding:18px;border-radius:20px;background:#fff;border:1px solid var(--line);margin:6px 0 4px">${fmtCode(code)}</div>
    <p class="lead2" style="text-align:center">${l.ackd?'✓ האפליקציה כבר נפתחה אצל הזוג':'ממתינים שהזוג יקלידו את הקוד'}</p>
    <div class="acts" style="justify-content:center"><button class="btn" data-copy="${esc(fmtCode(code))}">העתקת הקוד</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
 }
-async function actNow(id){ const l=lead(id); if(!l) return; if(!l.cid||l.cid.length!==8){ l.cid=newCode() } activate(id); save(); render(); toast('מפעילים…'); try{ await Promise.race([venuePub(l),new Promise(r=>setTimeout(r,4000))]) }catch(e){} invite(id) }
+async function actNow(id){ const l=lead(id); if(!l) return; if(l.app==='joined'&&l.cid){ activate(id); render(); sheet(`<h3>האפליקציה הופעלה</h3><p class="lead2">${esc(l.names)} כבר מחוברים לאפליקציה, והיא עוברת אצלם עכשיו לבד למצב הכנת האירוע. לא צריך קוד.</p><div class="acts"><button class="btn" data-close>סגירה</button></div>`); return } if(!l.cid||l.cid.length!==8){ l.cid=newCode() } activate(id); save(); render(); toast('מפעילים…'); try{ await Promise.race([venuePub(l),new Promise(r=>setTimeout(r,4000))]) }catch(e){} invite(id) }
 
 /* ================= תיק אירוע (גרסה 2) ================= */
 const EV_STAGES=['ממתין לסגירה','בהכנות','מוכן להפקה','האירוע התקיים','גמר חשבון','תיק סגור'];
@@ -1146,9 +1156,10 @@ document.addEventListener('click',e=>{
     sheet(`<h3>תזכורת ל${esc(l.names)}</h3><p class="lead2">זו ההודעה שתישלח. אפשר לשלוח בוואטסאפ ולערוך שם.</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
   const sg=t.closest('[data-sug]'); if(sg){ const l=lead(+sg.dataset.sug); const cats=((VENUE.vendors||{}).categories||[]).filter(c=>c.list&&c.list.length);
     sheet(`<h3>הצעת ספק ל${esc(l.names)}</h3><p class="lead2">בחרו ספק של האולם. הזוג יקבל הודעה, ויחליט בעצמו.</p>${cats.map(c=>c.list.map(v=>`<div class="row"><span class="tag">${esc(c.name||c.id)}</span><div class="tx"><b>${esc(v.name)}</b><small>₪ ${v.lo/1000}–${v.hi/1000}K</small></div><a class="btn s" style="padding:7px 14px" target="_blank" rel="noopener" data-close href="${waLink(l,'היי '+l.names+', ממליצים על '+v.name+' ('+(c.name||c.id)+') של '+VENUE.name+'. אפשר לראות פרטים ולסגור דרך האפליקציה.')}">שליחה</a></div>`).join('')).join('')||'<div class="empty">אין ספקים בהגדרות האולם.</div>'}<div class="acts"><button class="btn s" data-close>סגירה</button></div>`); return }
-  const rq=t.closest('[data-reqfinal]'); if(rq){ const l=lead(+rq.dataset.reqfinal), d=diff(finalDue(l)); const msg='היי '+l.names+', '+(d<0?'עבר המועד':'בעוד '+d+' ימים')+' צריך למסור לאולם את מספר המוזמנים הסופי. אפשר לעדכן באפליקציה או לענות כאן.';
-    sheet(`<h3>בקשת מספר סופי</h3><p class="lead2">${esc(l.names)}</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
+  const rq=t.closest('[data-reqfinal]'); if(rq){ const l=lead(+rq.dataset.reqfinal), d=diff(finalDue(l)); if(l.app==='prep'){ l.askFinal=Date.now(); hist(l,'נשלחה בקשה לכמות סופית לאפליקציה'); save(); toast('✓ הבקשה נשלחה לאפליקציה של הזוג') } const msg='היי '+l.names+', '+(d<0?'עבר המועד':'בעוד '+d+' ימים')+' צריך למסור לאולם את מספר המוזמנים הסופי. אפשר לעדכן באפליקציה או לענות כאן.';
+    sheet(`<h3>בקשת מספר סופי</h3><p class="lead2">${l.app==='prep'?'הבקשה כבר הופיעה באפליקציה של '+esc(l.names)+'. אם רוצים, אפשר לשלוח גם בוואטסאפ:':esc(l.names)}</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
   const sf=t.closest('[data-setfinal]'); if(sf){ const l=lead(+sf.dataset.setfinal); l.prog.final=l.prog.rsvp.yes||l.guests; if(l.ev){ l.ev.guests.final=l.prog.final; syncTasks(l) } touch(l,'התקבל מספר סופי: '+l.prog.final); save(); render(); toast('✓ התקבל מספר סופי: '+l.prog.final); return }
+  const md=t.closest('[data-msgdone]'); if(md){ const [i,m]=md.dataset.msgdone.split('|'), l=lead(+i), x=(l.msgs||[]).find(z=>String(z.id)===m); if(x){ x.done=1; save(); render(); toast('סומן כטופל') } return }
   const actn=t.closest('[data-actnow]'); if(actn){ actNow(+actn.dataset.actnow); return }
   const iv=t.closest('[data-invite]'); if(iv){ invite(+iv.dataset.invite); return }
   const cy=t.closest('[data-copy]'); if(cy){ try{ navigator.clipboard.writeText(cy.dataset.copy); toast('הועתק') }catch(x){ toast('לא ניתן להעתיק, סמנו ידנית') } return }
@@ -1165,25 +1176,34 @@ if(!DEMO){ $('reset').style.display='none'; $('allscr').style.display='none' }
 $('reset').onclick=()=>{ try{ localStorage.removeItem(KEY) }catch(e){} D=seed(); save(); view='dash'; render(); toast('נתוני הדמו אופסו') };
 load();
 CoupleSync.role('venue');
-let polling=false;
-async function venuePoll(){ if(polling||!D) return; polling=true;
-  try{ let chg=false;
-    for(const l of D.leads){ if(!l.cid||l.stage==='lost') continue;
-      let ms=[]; try{ ms=await CoupleSync.fetchMsgs(l.cid) }catch(e){ continue }
-      for(const b of ms){ if(b.from!=='couple') continue;
-        if(b.s==='proposal'&&b.joined&&l.app==='none'){ l.app='joined'; chg=true; toast('✓ '+l.names+' פתחו את האפליקציה') }
-        if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); chg=true; toast('✓ '+l.names+' אישרו את ההצעה') }
-        if(b.evt==='menu_ok'&&l.ev&&!l.ev.menu.approved){ l.ev.menu.approved={by:l.names,at:dk(T0),items:'אושר באפליקציה',snap:menuSnap(l.ev)}; syncTasks(l); hist(l,'הזוג אישר את התפריט באפליקציה'); chg=true; toast('✓ '+l.names+' אישרו את התפריט'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'menu_ok'}) }
-        if(b.evt==='final'&&l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; if(l.prog) l.prog.final=b.n; syncTasks(l); hist(l,'הזוג מסר כמות סופית: '+b.n); chg=true; toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
-        if(b.evt==='vendors'&&Array.isArray(b.list)){ if(!l.prog) initProg(l); if(!l.ev&&l.stage==='closed') ensureEv(l);
-          const sig=JSON.stringify(b.list.map(v=>[v.k,v.n,v.amt])); if(l.vsig!==sig){ const had=(l.vsig&&JSON.parse(l.vsig).length)||0; l.vsig=sig; l.prog.vendors=b.list.map(v=>({c:v.c,n:v.n}));
-            if(l.ev){ const old=l.ev.vendors.filter(v=>v.src==='app'), names=b.list.map(v=>v.n); l.ev.vendors=l.ev.vendors.filter(v=>v.src!=='app'&&!names.includes(v.n)).concat(b.list.map(v=>{ const o=old.find(x=>x.k===v.k&&x.n===v.n); return o||{c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0,src:'app',k:v.k} })) }
-            hist(l,'עדכון ספקים באפליקציה: '+(b.list.map(v=>v.n).join(', ')||'אין ספקים')); chg=true; if(b.list.length>=had&&b.list.length) toast('✓ '+l.names+' סגרו ספק: '+b.list[b.list.length-1].n) } }
-        if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); chg=true; toast('✓ '+l.names+' קיבלו את האפליקציה') } } }
-      if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>60000){ l.pubAt=Date.now(); venuePub(l) } }
-    if(chg){ save(); render() }
-  }catch(e){} polling=false }
-setInterval(venuePoll,5000); venuePoll();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
+/* סנכרון עם האפליקציות של הזוגות: חיבור אחד פתוח בזמן אמת לכל הערוצים (לא בדיקה כל 5 שניות, שחוסמת את השרת החינמי) */
+let SUB=null, rT=null, rPend=false;
+function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-30)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid).slice(0,28) }
+function venueListen(){ const c=liveCids(), k=c.slice().sort().join(','); if(SUB&&SUB.key===k) return; if(SUB) SUB.close(); SUB=c.length?CoupleSync.listen(c,onCoupleMsg):null }
+function changed(){ save(); clearTimeout(rT); rT=setTimeout(()=>{ const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='q'&&a.id!=='gs'){ rPend=true; return } render() },150) }
+document.addEventListener('focusout',()=>{ if(rPend){ rPend=false; setTimeout(()=>{ const a=document.activeElement; if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); else rPend=true },250) } });
+function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return;
+  if(b.ts&&l.mts&&b.ts<=l.mts) return; l.mts=Math.max(l.mts||0,b.ts||0);
+  if(l.prog&&b.ts) l.prog.active=Math.max(l.prog.active||0,b.ts);
+  if(b.s==='proposal'&&b.joined&&(l.app==='none'||l.app==='invited'||!l.app)&&l.stage!=='closed'){ l.app='joined'; toast('✓ '+l.names+' פתחו את ההצעה באפליקציה') }
+  if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); toast('✓ '+l.names+' אישרו את ההצעה') }
+  if(b.evt==='menu_ok'){ if(l.ev&&!l.ev.menu.approved){ l.ev.menu.approved={by:l.names,at:dk(T0),items:'אושר באפליקציה',snap:menuSnap(l.ev)}; syncTasks(l); hist(l,'הזוג אישר את התפריט באפליקציה'); toast('✓ '+l.names+' אישרו את התפריט') } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'menu_ok'}) }
+  if(b.evt==='final'&&b.n>0){ if(!l.ev&&l.stage==='closed') ensureEv(l); if(l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; syncTasks(l) } if(l.prog) l.prog.final=b.n; l.askFinal=0; hist(l,'הזוג מסר כמות סופית: '+b.n); toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
+  if(b.evt==='vendors'&&Array.isArray(b.list)){ if(!l.prog) initProg(l); if(!l.ev&&l.stage==='closed') ensureEv(l);
+    const sig=JSON.stringify(b.list.map(v=>[v.k,v.n,v.amt])); if(l.vsig!==sig){ const had=(l.vsig&&JSON.parse(l.vsig).length)||0; l.vsig=sig; l.prog.vendors=b.list.map(v=>({c:v.c,n:v.n}));
+      if(l.ev){ const old=l.ev.vendors.filter(v=>v.src==='app'), names=b.list.map(v=>v.n); l.ev.vendors=l.ev.vendors.filter(v=>v.src!=='app'&&!names.includes(v.n)).concat(b.list.map(v=>{ const o=old.find(x=>x.k===v.k&&x.n===v.n); return o||{c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0,src:'app',k:v.k} })) }
+      hist(l,'עדכון ספקים באפליקציה: '+(b.list.map(v=>v.n).join(', ')||'אין ספקים')); if(b.list.length>had) toast('✓ '+l.names+' סגרו ספק: '+b.list[b.list.length-1].n); else if(b.list.length<had) toast(l.names+' פתחו מחדש ספק באפליקציה') } }
+  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{done:+b.p.done||0,tot:+b.p.tot||0,urgent:(b.p.urgent||[]).slice(0,3).map(String),budget:+b.p.budget||0,rsvp:b.p.rsvp||l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||Date.now()) }
+  if(b.evt==='msg'&&b.t&&b.id){ l.msgs=l.msgs||[]; if(!l.msgs.find(m=>String(m.id)===String(b.id))){ l.msgs.push({id:b.id,t:String(b.t).slice(0,600),at:b.ts||Date.now(),done:0}); hist(l,'הודעה מהזוג: '+String(b.t).slice(0,80)); toast('✉ הודעה חדשה מ'+l.names) } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'msg_'+b.id}) }
+  if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); toast('✓ '+l.names+' קיבלו את האפליקציה') } if(codeOpen===l.id&&$('sheet').classList.contains('on')) setTimeout(()=>invite(l.id),50) }
+  changed() }
+/* כל 5 שניות, בלי פנייה לרשת אלא אם צריך: עדכון רשימת הערוצים, ושליחת מידע חדש לזוגות */
+function venueTick(){ if(!D) return; venueListen(); let chg=false;
+  D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
+    if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3){ l.pubAt=Date.now(); venuePub(l); chg=true }
+    if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if(sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3){ l.infoSig=sg; l.infoAt=Date.now(); CoupleSync.pub(l.cid,{from:'venue',info:inf}); chg=true } } } });
+  if(chg) save() }
+setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
 window.addEventListener('focus',()=>{ if(mergePending()){ render(); toast('✓ נוספה הצעה חדשה ללידים') } });
 if(closed().length){ const c0=pd(closed()[0].date); calM=new Date(c0.getFullYear(),c0.getMonth(),1) }
 if(VENUE.coupleUrl){ const a=document.createElement('a'); a.href=VENUE.coupleUrl.replace(/\/+$/,'')+'/couple.html'; a.textContent='האפליקציה של הזוג'; document.querySelector('.foot').prepend(a) }

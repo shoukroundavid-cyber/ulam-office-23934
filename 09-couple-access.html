@@ -220,8 +220,8 @@ function makeQR(el,text){
 let link = '';
 $('go').addEventListener('click',()=>{
   Offer.set(s=>{ s.couple.names=$('nm').value.trim(); s.couple.phone=$('tel').value; });
-  state.created=true; $('qh').textContent = $('nm').value.trim()+', ההצעה מחכה לכם';
   try{ const ds=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.dateStatus)?parent.__FLOW.dateStatus():null; const de=document.getElementById('dateErr'); if(de){ de.textContent=ds&&ds.block?ds.msg:(ds&&ds.warn?ds.warn:''); } if(ds&&ds.block){ return } }catch(e){}
+  state.created=true; $('qh').textContent = $('nm').value.trim()+', ההצעה מחכה לכם';
 window.__cid=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.preset&&parent.__FLOW.preset.cid)||newCid(); link = Offer.phoneLink($('base').value.trim())+'&c='+window.__cid;
   makeQR($('qr'),link);
   const short = link.length>70 ? link.slice(0,52)+'…' : link;
