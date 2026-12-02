@@ -259,6 +259,21 @@ mark{background:#FFE9B8;border-radius:4px;padding:0 1px}
   .dc small{display:none}
   .cal{padding:14px 12px}
 }
+
+/* ===== עיצוב v2: נקי ורך יותר (2.12.2026) =====
+   טקסט משני כהה יותר (ניגודיות 5.5:1 במקום 3.9:1), בלי ריווח אותיות בעברית,
+   כפתורים בלי הילה כחולה, כרטיסים בלי מסגרת ועם צל עדין אחד. */
+:root{--muted:#5F656E;--line:#ECE6DB}
+.eyebrow{letter-spacing:0;font-size:12.5px;font-weight:500}
+
+.fld span,.nextb small,.prod .ph small,.prod h3,.bridge2>b{letter-spacing:0}
+.fld span{font-size:12px}
+.btn{box-shadow:0 1px 2px rgba(20,38,61,.14),0 4px 12px -6px rgba(20,38,61,.28)}
+.btn.s,.btn.d,.btn.g{box-shadow:none}
+.card,.lead,.cal{border-color:transparent;box-shadow:0 1px 2px rgba(40,35,20,.05),0 10px 28px -16px rgba(40,35,20,.18)}
+.lead:hover{border-color:transparent;box-shadow:0 1px 2px rgba(40,35,20,.06),0 14px 30px -14px rgba(40,35,20,.26)}
+[data-stagepick]{font-size:.74rem;color:var(--muted)!important;text-decoration:none!important;opacity:.9}
+.board{grid-template-columns:repeat(5,minmax(176px,1fr))}
 </style>
 <script src="venue.config.js"></script>
 <script src="offer.js"></script>
