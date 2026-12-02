@@ -31,8 +31,10 @@
              key:cids.slice().sort().join(',') };
   }
 
+  const H={ok:0,fail:0,n:0,code:0};
   const S={
     rank:RANK,
+    health:H,
     role(r){ role=r },
     cid(){ return cid },
     get(){ try{ return localStorage.getItem(K)||mem }catch(e){ return mem } },
@@ -45,7 +47,8 @@
       setInterval(()=>cbs.forEach(f=>f(S.get())),2000); },
     listen,
     /* שליחה */
-    pub(c,obj){ obj.ts=Date.now(); try{ return fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(obj)}).then(r=>r.ok).catch(()=>false) }catch(e){ return Promise.resolve(false) } },
+    pub(c,obj){ obj.ts=Date.now(); const done=(ok,code)=>{ if(ok){ H.ok=Date.now(); H.n=0; H.code=0 } else { H.fail=Date.now(); H.n++; H.code=code||0 } return ok };
+      try{ return fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(obj)}).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
     /* בדיקה חד פעמית של ערוץ (למשל בהקלדת קוד הפעלה) */
     async fetchMsgs(c){ const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
       t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=JSON.parse(m.message) }catch(e){} out.push(b) } }catch(e){} }); return out },

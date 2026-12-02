@@ -260,6 +260,8 @@ mark{background:#FFE9B8;border-radius:4px;padding:0 1px}
   .cal{padding:14px 12px}
 }
 
+#syncwarn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:90;max-width:min(92vw,620px);background:#8a3f2f;color:#fff;font:500 .85rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);text-align:center}
+@media (max-width:760px){#syncwarn{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* ===== עיצוב v2: נקי ורך יותר (2.12.2026) =====
    טקסט משני כהה יותר (ניגודיות 5.5:1 במקום 3.9:1), בלי ריווח אותיות בעברית,
    כפתורים בלי הילה כחולה, כרטיסים בלי מסגרת ועם צל עדין אחד. */
@@ -1217,7 +1219,10 @@ function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.fin
   if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); toast('✓ '+l.names+' קיבלו את האפליקציה') } if(codeOpen===l.id&&$('sheet').classList.contains('on')) setTimeout(()=>invite(l.id),50) }
   changed() }
 /* כל 5 שניות, בלי פנייה לרשת אלא אם צריך: עדכון רשימת הערוצים, ושליחת מידע חדש לזוגות */
-function venueTick(){ if(!D) return; venueListen(); let chg=false;
+function syncBanner(){ let b=document.getElementById('syncwarn'); const H=CoupleSync.health||{}, bad=H.n>=2&&H.fail>H.ok;
+  if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
+  b.textContent='⚠ העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
+function venueTick(){ if(!D) return; venueListen(); syncBanner(); let chg=false;
   D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
     if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if((sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3)&&!INFO_BUSY.has(l.id)&&canTry('i'+l.id)){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:inf}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ okd('i'+l.id); l.infoSig=sg; l.infoAt=Date.now(); save() } else failed('i'+l.id) }) } } } });
