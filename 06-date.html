@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
+<style>:root{--shadow-sm:0 1px 2px rgba(40,35,20,.06);--shadow-md:0 1px 2px rgba(40,35,20,.05),0 10px 28px -16px rgba(40,35,20,.18);--shadow-lg:0 2px 6px rgba(40,35,20,.06),0 18px 40px -18px rgba(40,35,20,.28);--shadow-btn:0 1px 2px rgba(20,38,61,.14),0 4px 12px -6px rgba(20,38,61,.28)}
+
 :root{
   color-scheme:light;
   --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
@@ -24,15 +25,15 @@ body{margin:0;background:var(--cream);color:var(--ink);font:300 16px/1.65 var(--
 .steps span.done{color:var(--accent-deep)}
 .steps span.on{background:var(--ink);color:#fff}
 .steps i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
-.who{font-size:.85rem;color:var(--muted)}
+.who{font-size:0.875rem;color:var(--muted)}
 .page{max-width:1240px;margin:0 auto;padding:44px 40px 90px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;align-items:start}
-.eyebrow{font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+.eyebrow{font:500 12px/1 var(--sans);letter-spacing:0;color:var(--accent);margin:0 0 14px}
 h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
 .lead{color:var(--muted);max-width:58ch;margin:0 0 6px}
-.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+.lbl{display:block;font:500 10.5px/1 var(--sans);letter-spacing:0;color:var(--muted);margin-bottom:9px}
 
 /* לוח שנה */
-.cal{margin-top:34px;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px 30px 26px;box-shadow:0 24px 60px rgba(60,50,30,.06)}
+.cal{margin-top:34px;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px 30px 26px;box-shadow:var(--shadow-lg)}
 .cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .cal-h h2{font:400 1.9rem var(--serif);margin:0}
 .mh{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -47,16 +48,16 @@ h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
 .nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wk,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .wk{margin-bottom:10px}
-.wk span{text-align:center;font:500 .78rem var(--sans);color:var(--muted);letter-spacing:.08em}
+.wk span{text-align:center;font:500 .78rem var(--sans);color:var(--muted);letter-spacing:0}
 .day{position:relative;aspect-ratio:1/1.05;border-radius:18px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s;font:inherit;color:inherit;padding:0}
 .day b{font:400 1.2rem/1 var(--serif)}
 .day small{font:400 .68rem var(--sans);color:rgba(35,38,43,.62)}
 .day.mid{background:var(--c-mid)}.day.thu{background:var(--c-thu)}.day.wknd{background:var(--c-wknd)}.day.hol{background:var(--c-hol)}
-.day:hover:not(.off):not(.sel){transform:translateY(-3px);box-shadow:0 12px 26px rgba(60,50,30,.12);border-color:var(--accent)}
+.day:hover:not(.off):not(.sel){transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--accent)}
 .day.pad{visibility:hidden}
 .day.off{cursor:default;background:repeating-linear-gradient(135deg,#F3EFE8 0 6px,#EDE8DF 6px 12px);color:#B3AB9D}
 .day.off small{color:#B3AB9D}
-.day.sel{background:var(--ink);color:#fff;transform:translateY(-4px);box-shadow:0 18px 34px rgba(35,38,43,.28)}
+.day.sel{background:var(--ink);color:#fff;transform:translateY(-4px);box-shadow:var(--shadow-lg)}
 .day.sel small{color:#c7ccd2}
 .day.today::after{content:"";position:absolute;bottom:7px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
@@ -66,20 +67,20 @@ h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
 
 /* צד */
 aside{position:sticky;top:96px}
-.side{background:var(--paper);border:1px solid var(--line);border-radius:32px;padding:32px 30px 28px;box-shadow:0 30px 70px rgba(60,50,30,.08)}
+.side{background:var(--paper);border:1px solid var(--line);border-radius:32px;padding:32px 30px 28px;box-shadow:var(--shadow-lg)}
 .side .when{font:300 2.2rem/1.1 var(--serif);margin:0 0 4px}
 .side .wd{color:var(--muted);margin:0 0 20px}
 .catchip{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font:500 .9rem var(--sans);color:var(--ink);transition:.3s}
 .catchip i{width:12px;height:12px;border-radius:50%;background:rgba(35,38,43,.35)}
 .pp{margin-top:26px;padding:22px 24px;border-radius:24px;background:var(--ink);color:#fff}
-.pp small{display:block;font:500 10px/1 var(--sans);letter-spacing:.16em;color:#aab0b8;margin-bottom:10px}
+.pp small{display:block;font:500 10px/1 var(--sans);letter-spacing:0;color:#aab0b8;margin-bottom:10px}
 .pp b{display:block;font:300 2.6rem/1 var(--serif);letter-spacing:-.01em}
-.pp span{display:block;margin-top:10px;font-size:.85rem;color:#c7ccd2}
+.pp span{display:block;margin-top:10px;font-size:0.875rem;color:#c7ccd2}
 .list{margin-top:22px;display:grid;gap:0}
 .list div{display:flex;justify-content:space-between;gap:10px;padding:11px 0;font-size:.92rem}
 .list div+div{border-top:1px solid var(--line)}
 .list span{color:var(--muted)}
-.btn{display:block;width:100%;margin-top:22px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(94,136,163,.32);transition:.25s}
+.btn{display:block;width:100%;margin-top:22px;border:0;border-radius:999px;padding:17px;background:var(--accent);color:#fff;font:500 1rem var(--sans);cursor:pointer;box-shadow:var(--shadow-btn);transition:.25s}
 .btn:hover{background:var(--accent-deep)}
 .swap{animation:swap .45s ease}
 @keyframes swap{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
