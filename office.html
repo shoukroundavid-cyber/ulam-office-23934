@@ -400,6 +400,12 @@ aside{top:14px;margin:14px 14px 14px 0;height:calc(100vh - 28px);border-radius:2
 @media (max-width:1180px){.h-top{grid-template-columns:1fr}.h-kpis,.h-quick{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){aside{margin:0;top:auto;height:auto;border-radius:22px 22px 0 0;border-width:1px 0 0}.h-hero{grid-template-columns:1fr;padding:22px}.h-ring{width:200px;height:200px}.h-hero h2{font-size:1.4rem}.h-hero h2 em{font-size:1.6rem}}
 @media (max-width:520px){.h-kpis,.h-quick{grid-template-columns:1fr 1fr}.h-hs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.h-hs b{font-size:1.05rem}.h-hs small{font-size:.72rem}.h-acts{width:100%}.h-acts .btn{flex:1;justify-content:center}.h-ring{width:180px;height:180px}.h-kpi b{font-size:1.7rem}.h-q{padding:10px}}
+
+/* ===== הילה v4.1: קריאות במסכי העבודה ===== */
+body:not([data-view="dash"]) :is(.card,.cal,.col,.stat){background:var(--glass-strong)}
+body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
+@media (max-width:900px){:root{--blur:blur(14px) saturate(1.3)}}
+@media (prefers-reduced-transparency:reduce){:is(aside,.card,.cal,.col,.stat,.h-kpi,.h-cal,.h-q,.h-ni,.sheet .box,.gs input){background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 </style>
 <script src="venue.config.js"></script>
 <script src="offer.js"></script>
@@ -1294,7 +1300,7 @@ document.addEventListener('keydown',e=>{ const el=e.target; if((e.key==='Enter'|
 let lastView='', lastCp=null;
 function render(){
   const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
-  D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
+  document.body.dataset.view=view; D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
   $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():coupleView(); a11y();
   if(changed){ const v=$('view'); [...v.querySelectorAll('.pg:not(.halo) > *')].slice(0,14).forEach((el,i)=>{ el.classList.add('in'); el.style.setProperty('--i',i) }); v.classList.remove('anim'); void v.offsetWidth; v.classList.add('anim'); clearTimeout(render.at); render.at=setTimeout(()=>v.classList.remove('anim'),1600) }
 }
