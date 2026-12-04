@@ -295,6 +295,111 @@ button[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .btn{min-height:40px}
 #syncwarn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:6px}
+
+/* ===== עיצוב v4 "הילה": זכוכית חלבית על רקע חם (בהשראת HALO, בצבעים שלנו) ===== */
+:root{--glass:linear-gradient(155deg,rgba(255,255,255,.80),rgba(255,255,255,.46));--glass-strong:linear-gradient(155deg,rgba(255,255,255,.93),rgba(255,255,255,.80));--edge:rgba(255,255,255,.75);--blur:blur(24px) saturate(1.45)}
+body{background:#EEE6D8}
+body::before{content:"";position:fixed;inset:-12%;z-index:-2;pointer-events:none;background:
+ radial-gradient(38% 48% at 88% 6%,rgba(214,176,112,.62),transparent 70%),
+ radial-gradient(42% 52% at 6% 18%,rgba(94,136,163,.42),transparent 70%),
+ radial-gradient(48% 58% at 74% 96%,rgba(20,38,61,.30),transparent 70%),
+ radial-gradient(34% 44% at 28% 84%,rgba(240,234,224,.95),transparent 70%),
+ radial-gradient(30% 40% at 52% 42%,rgba(255,250,240,.9),transparent 70%),
+ linear-gradient(160deg,#F7F0E5,#E9DDC8);filter:blur(36px)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@media (min-width:901px){.app{grid-template-columns:262px 1fr}}
+aside{top:14px;margin:14px 14px 14px 0;height:calc(100vh - 28px);border-radius:26px;border:1px solid var(--edge);background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow-lg)}
+.nv.on{background:rgba(255,255,255,.82);color:var(--night);box-shadow:var(--shadow-sm)}
+.nv:hover{background:rgba(255,255,255,.55)}
+.newq{background:var(--night)}
+.card,.stat,.cal,.col,.gs input{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:var(--shadow-md)}
+.col .lead{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.9)}
+.sheet{background:rgba(20,38,61,.28);backdrop-filter:blur(6px)}
+.sheet .box{background:var(--glass-strong);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:var(--shadow-lg)}
+/* פתיחה קולנועית: המסך "נדלק" מעיגול במרכז */
+@keyframes hreveal{from{clip-path:circle(0% at 55% 42%);filter:blur(18px)}to{clip-path:circle(150% at 55% 42%);filter:blur(0)}}
+.app.reveal{animation:hreveal 1.1s cubic-bezier(.2,.7,.2,1) both}
+/* כניסה מדורגת של כל רכיב */
+@keyframes hrise{from{opacity:0;transform:perspective(1100px) rotateX(9deg) translateY(16px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.anim .in{animation:hrise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+/* לוח הבקרה */
+.halo .h-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.h-acts{display:flex;gap:10px;flex-wrap:wrap}
+.h-acts .btn{display:inline-flex;align-items:center;gap:8px}
+.h-acts svg,.h-ic svg,.h-icb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn.h-dark{background:var(--night);color:#fff}
+.btn.h-glassbtn{background:var(--glass);color:var(--ink);border:1px solid var(--edge);backdrop-filter:var(--blur);box-shadow:var(--shadow-sm)}
+.h-top{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(260px,1fr);gap:16px}
+.h-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px 28px;color:#fff;display:grid;grid-template-columns:minmax(0,1.35fr) 230px;gap:18px;align-items:center;background:radial-gradient(110% 130% at 100% 0%,#30557f 0%,#14263d 56%,#0b1626 100%);box-shadow:var(--shadow-lg),inset 0 0 0 1px rgba(201,164,106,.28)}
+.h-hero::before{content:"";position:absolute;width:420px;height:420px;left:-140px;top:-180px;background:radial-gradient(circle,rgba(214,176,112,.45),transparent 65%);pointer-events:none}
+.h-sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 45%,transparent 55%);background-size:250% 100%;animation:hsheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes hsheen{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+.h-hl{position:relative}
+.h-k{display:inline-block;font:500 .78rem var(--sans);color:#E3CFA8;background:rgba(201,164,106,.14);border:1px solid rgba(201,164,106,.3);border-radius:999px;padding:4px 12px}
+.h-hero h2{margin:12px 0 0;font:500 1.75rem/1.3 var(--sans);color:#fff;text-wrap:balance}
+.h-hero h2 em{font:400 2rem/1.2 var(--serif);font-style:normal;color:#E6C98F}
+.h-hs{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
+.h-hs b{display:block;font:300 1.45rem/1.1 var(--serif);color:#fff}
+.h-hs small{color:#a9bfd2;font-size:.8rem}
+.h-hb{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.h-pill{border:0;border-radius:999px;padding:9px 16px;font:500 .86rem var(--sans);background:#fff;color:var(--night);cursor:pointer}
+.h-pill.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.h-ring{position:relative;width:220px;height:220px;margin:auto}
+.h-ring svg{width:100%;height:100%}
+.h-ring .rg0{fill:none;stroke:rgba(255,255,255,.12);stroke-width:12}
+.h-ring .rg1{fill:none;stroke:url(#none);stroke:#E6C98F;stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(230,201,143,.45))}
+.h-rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.h-rc b{font:300 2.4rem/1 var(--serif)}.h-rc small{color:#a9bfd2;font-size:.78rem;margin-top:4px}
+.h-av{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;display:grid;place-items:center;font:500 .8rem var(--sans);color:#fff;background:linear-gradient(155deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(230,201,143,.55);backdrop-filter:blur(8px)}
+.h-av.sm{position:static;margin:0;flex:none;color:var(--accent-deep);background:var(--accent-soft);border:0}
+.h-cal{border-radius:26px;padding:18px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:12px}
+.h-ch{display:flex;align-items:center;gap:12px}
+.h-day{width:52px;height:52px;border-radius:16px;background:var(--night);color:#fff;display:grid;place-items:center;font:400 1.6rem var(--serif);box-shadow:var(--shadow-btn)}
+.h-ch b{display:block;font:500 1rem var(--sans)}.h-ch small{color:var(--muted);font-size:.8rem}
+.h-icb{margin-inline-start:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.6);display:grid;place-items:center;color:var(--accent-deep);cursor:pointer}
+.h-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.h-wk>div{border-radius:12px;padding:6px 0 7px}
+.h-wk small{display:block;color:var(--muted);font-size:.72rem}
+.h-wk b{display:block;font:500 .95rem var(--sans)}
+.h-wk .td{background:rgba(255,255,255,.85);box-shadow:var(--shadow-sm)}
+.h-wk i{display:block;width:6px;height:6px;margin:4px auto 0;border-radius:50%;background:transparent}
+.h-wk i.ev,.h-lg i.ev{background:var(--night)}.h-wk i.hd,.h-lg i.hd{background:var(--accent)}.h-wk i.tr,.h-lg i.tr{background:#C9A46A}
+.h-wk i.ev.tr{box-shadow:9px 0 0 #C9A46A}
+.h-nx{display:grid;gap:8px}
+.h-ni{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:14px;padding:9px 11px;cursor:pointer}
+.h-ni b{display:block;font:500 .88rem var(--sans)}.h-ni small{color:var(--muted);font-size:.76rem}
+.h-tm{flex:none;min-width:44px;text-align:center;font:500 .8rem var(--sans);color:var(--accent-deep);background:var(--accent-soft);border-radius:10px;padding:5px 6px}
+.h-lg{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.76rem}
+.h-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;vertical-align:1px}
+.h-lg i.ln{background:#5E88A3}.h-lg i.pd{background:#C9A46A}
+.h-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.h-kpi{border-radius:22px;padding:16px 18px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--edge);box-shadow:var(--shadow-md);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.h-kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.h-kt{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.h-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.75);color:var(--accent-deep);box-shadow:var(--shadow-sm);flex:none}
+.h-chip{font:500 .75rem var(--sans);border-radius:999px;padding:3px 9px;background:var(--accent-soft);color:var(--accent-deep)}
+.h-chip.up{background:var(--ok-soft);color:var(--ok)}.h-chip.warn{background:var(--warn-soft);color:var(--warn)}
+.h-kpi b{display:block;font:300 2.1rem/1 var(--serif)}
+.h-kpi>span{display:block;margin-top:6px;color:var(--muted);font-size:.86rem}
+.h-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.h-q{display:flex;align-items:center;gap:12px;text-align:start;border-radius:18px;padding:12px 14px;background:rgba(255,255,255,.55);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow-sm);font:inherit;color:inherit;text-decoration:none;cursor:pointer;transition:background .2s}
+.h-q:hover{background:rgba(255,255,255,.8)}
+.h-q b{display:block;font:500 .92rem var(--sans)}.h-q small{color:var(--muted);font-size:.78rem}
+.halo .cols{margin-top:18px}
+.h-chart .sec-h small b{color:var(--ink);font-weight:500}
+.h-seg{display:flex;background:rgba(240,234,224,.8);border-radius:999px;padding:3px}
+.h-seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font:500 .8rem var(--sans);color:var(--muted);cursor:pointer}
+.h-seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.h-cw{direction:ltr;position:relative;margin-top:6px;overflow:hidden;border-radius:12px}
+.h-cw svg{display:block;width:100%;height:190px}
+.hc-grid{stroke:rgba(35,38,43,.07);stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
+.hc-l{fill:none;stroke:#46687F;stroke-width:2.4;vector-effect:non-scaling-stroke}
+.hc-p{fill:none;stroke:#C9A46A;stroke-width:2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+.hc-m{transition:d .9s cubic-bezier(.2,.7,.2,1)}
+.h-lb{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;padding:6px 2px 0}
+@media (max-width:1180px){.h-top{grid-template-columns:1fr}.h-kpis,.h-quick{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){aside{margin:0;top:auto;height:auto;border-radius:22px 22px 0 0;border-width:1px 0 0}.h-hero{grid-template-columns:1fr;padding:22px}.h-ring{width:200px;height:200px}.h-hero h2{font-size:1.4rem}.h-hero h2 em{font-size:1.6rem}}
+@media (max-width:520px){.h-kpis,.h-quick{grid-template-columns:1fr 1fr}.h-hs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.h-hs b{font-size:1.05rem}.h-hs small{font-size:.72rem}.h-acts{width:100%}.h-acts .btn{flex:1;justify-content:center}.h-ring{width:180px;height:180px}.h-kpi b{font-size:1.7rem}.h-q{padding:10px}}
 </style>
 <script src="venue.config.js"></script>
 <script src="offer.js"></script>
@@ -302,7 +407,7 @@ button[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
-<div class="app">
+<div class="app" id="appRoot">
   <aside>
     <div class="brand"><b id="vn">המשרד</b><small>המסכים של צוות האולם</small></div>
     <nav class="nav" id="nav"></nav>
@@ -447,47 +552,95 @@ function todayItems(){
   const seen={}; return it.filter(x=>{ const k=x.who+'|'+x.what; if(seen[k]) return false; seen[k]=1; return true }).sort((a,b)=>(a.sev===b.sev?(a.due<b.due?-1:1):a.sev==='b'?-1:1));
 }
 let ATT=[];
-function dashView(){
-  const act=active(), ev=events();
-  ATT=todayItems();
-  const sent=D.leads.filter(l=>l.stage==='quote'&&(!l.q||l.q.state==='sent')).length, appr=D.leads.filter(l=>l.stage==='quote'&&l.q&&l.q.state==='approved').length;
-  const open=ev.filter(l=>l.ev&&l.ev.stage<5&&l.stage!=='lost'), inApp=open.filter(l=>l.app==='prep').length;
-  const maxc=Math.max(1,...['new','tour','quote','closed'].map(s=>D.leads.filter(l=>l.stage===s).length));
-  const conv=D.leads.length?Math.round(closed().length/(D.leads.filter(l=>l.stage!=='new').length||1)*100)||0:0;
-  const h=new Date().getHours(), gr=h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב';
-  return `<div class="pg"><div class="top"><div><h1>${gr}, ${esc(VENUE.contact.name)}</h1><p class="sub">${pd(dk(T0)).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})}</p></div><button class="btn" data-newlead>+ ליד חדש</button></div>
-  <div class="stats">
-    <div class="stat night" data-v="leads" role="button" tabindex="0"><b>${act.length}</b><span>לידים פעילים (פנייה, סיור או הצעה)</span></div>
-    <div class="stat" data-v="leads" role="button" tabindex="0"><b>${sent}</b><span>הצעות שנשלחו וממתינות לתשובה</span></div>
-    <div class="stat" data-v="leads" role="button" tabindex="0"><b>${appr}</b><span>אישרו הצעה, ממתינים למקדמה</span></div>
-    <div class="stat" data-v="couples" role="button" tabindex="0"><b>${open.length}</b><span>אירועים פתוחים · ${inApp} עם אפליקציה פעילה</span></div>
-  </div>
-  <div class="cols">
-   <div>
-    <div class="card"><div class="sec-h" style="margin-top:0"><h2>לטיפול היום</h2><small>${ATT.length} פריטים</small></div>
-     ${ATT.slice(0,12).map((a,i)=>`<div class="row" data-att="${i}" role="button" tabindex="0" style="cursor:pointer"><span class="tag ${a.sev}">${a.sev==='b'?'דחוף':'להיום'}</span><div class="tx"><b>${esc(a.who)}</b><small>${esc(a.what)}</small><small style="display:block">אחראי: ${esc(a.owner)} · ${diff(a.due)<0?'באיחור, ':'עד '}${fds(a.due)}</small></div><span class="tag" style="background:var(--accent-soft)">${a.label}</span></div>`).join('')||'<div class="empty">אין כרגע שום דבר לטיפול. הכול מעודכן.</div>'}${ATT.length>12?`<p class="hint" style="margin:10px 0 0">ועוד ${ATT.length-12} פריטים. אחרי שמטפלים בראשונים, הם יופיעו כאן.</p>`:''}
-    </div>
-    <div class="card" style="margin-top:18px"><div class="sec-h" style="margin-top:0"><h2>סיורים קרובים</h2><button class="link" data-v="tours">כל הסיורים</button></div>
-     ${upcomingTours().slice(0,4).map(t=>{ const l=lead(t.lead); return `<div class="row" data-tour="${t.id}" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${tourWhen(t)}${t.note?' · '+esc(t.note):''}</small></div><span class="tag">${stgName(l)}</span></div>` }).join('')||'<div class="empty">אין סיורים קבועים.</div>'}
-     <div class="acts" style="margin-top:6px"><button class="btn s" data-bk="">+ קביעת סיור</button></div>
-    </div>
-   </div>
-   <div>
-    <div class="card"><div class="sec-h" style="margin-top:0"><h2>אירועים קרובים</h2><button class="link" data-v="couples">כל האירועים</button></div>
-     ${ev.filter(l=>l.stage!=='lost').slice(0,4).map(l=>`<div class="row" data-couple="${l.id}" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${fdl(l.date)} · ${l.ev?EV_STAGES[l.ev.stage]:'ממתין לסגירה'}</small></div><span class="tag n">${Math.max(0,diff(l.date))} ימים</span></div>`).join('')||'<div class="empty">עוד אין אירועים.</div>'}
-    </div>
-    <div class="card" style="margin-top:18px"><div class="sec-h" style="margin-top:0"><h2>צינור המכירה</h2><small>סגירה: ${conv}% מהלידים שהתקדמו</small></div>
-     <div class="fun">${['new','tour','quote','closed'].map(s=>{ const n=D.leads.filter(l=>l.stage===s).length; return `<div><span>${STG[s]}</span><div class="bar"><i style="width:${Math.round(n/maxc*100)}%"></i></div><b>${n}</b></div>` }).join('')}</div>
-    </div>
-   </div>
-  </div></div>`;
-}
+/* ===== לוח בקרה "הילה" ===== */
+let RNG=6;
+const HM=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+/* הכנסות לפי חודש האירוע, מהאירועים שנסגרו: מוסכם מול מה שכבר התקבל (נתונים אמיתיים בלבד) */
+function revSeries(){ const base=new Date(T0.getFullYear(),T0.getMonth(),1), ag=Array(12).fill(0), pd2=Array(12).fill(0);
+  closed().forEach(l=>{ const d=pd(l.date); const i=(d.getFullYear()-base.getFullYear())*12+d.getMonth()-base.getMonth(); if(i<0||i>11) return; let f; try{ f=fN(l) }catch(x){ f={agreed:l.total||0,paid:0} } ag[i]+=f.agreed||0; pd2[i]+=f.paid||0 });
+  return {ag,pd:pd2,labels:Array.from({length:12},(_,i)=>HM[(base.getMonth()+i)%12])} }
+/* קו חלק (Catmull-Rom) עם 12 נקודות תמיד, כדי שהמעבר בין 3/6/12 חודשים יהיה תנועה רציפה */
+function smoothPath(vals,R,W,H,mx,close){ const pts=vals.map((v,i)=>[i/(R-1)*W, H-8-(mx?v/mx:0)*(H-30)]); let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let i=0;i<pts.length-1;i++){ const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2; const cl=y=>Math.max(10,Math.min(H-8,y)); const c1=[p1[0]+(p2[0]-p0[0])/6,cl(p1[1]+(p2[1]-p0[1])/6)], c2=[p2[0]-(p3[0]-p1[0])/6,cl(p2[1]-(p3[1]-p1[1])/6)]; d+=' C'+c1.map(x=>x.toFixed(1)).join(' ')+' '+c2.map(x=>x.toFixed(1)).join(' ')+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1) }
+  return close?d+' L'+pts[pts.length-1][0].toFixed(1)+' '+H+' L0 '+H+' Z':d }
+function chartGeo(){ const S=revSeries(), mx=Math.max(1,...S.ag.slice(0,RNG)); return {S,mx,area:smoothPath(S.ag,RNG,600,190,mx,true),line:smoothPath(S.ag,RNG,600,190,mx,false),paid:smoothPath(S.pd,RNG,600,190,mx,false)} }
+function updChart(){ const g=chartGeo(); const set=(id,d)=>{ const el=$(id); if(el) el.setAttribute('d',d) }; set('hcArea',g.area); set('hcLine',g.line); set('hcPaid',g.paid);
+  const lb=$('hcLb'); if(lb) lb.innerHTML=g.S.labels.slice(0,RNG).map(x=>'<span>'+x+'</span>').join('');
+  const tot=$('hcTot'); if(tot) tot.textContent=fmt(g.S.ag.slice(0,RNG).reduce((a,b)=>a+b,0));
+  document.querySelectorAll('[data-rng]').forEach(b=>b.classList.toggle('on',+b.dataset.rng===RNG)) }
 const stgName=l=>l.stage==='quote'&&l.q&&l.q.state==='approved'?'אושרה, ממתינה למקדמה':STG[l.stage];
-
 /* ---------- לידים: חמש עמודות, כולל "אושרה" ---------- */
 const COLS=['new','tour','quote','approved','closed'];
 const COLNAME={new:'פנייה חדשה',tour:'פגישה / סיור',quote:'הצעה נשלחה',approved:'אושרה, ממתינה למקדמה',closed:'נסגר'};
 const inCol=(l,c)=>c==='approved'?(l.stage==='quote'&&l.q&&l.q.state==='approved'):c==='quote'?(l.stage==='quote'&&!(l.q&&l.q.state==='approved')):l.stage===c;
+const ini=nm=>{ const w=String(nm).replace(/^משפחת\s+/,'').split(/\s+/).filter(x=>x!=='ו'); return (w[0]||'?')[0]+((w[1]||'').replace(/^ו/,'')[0]||'') };
+function dashView(){
+  const act=active(), ev=events();
+  ATT=todayItems();
+  const sent=D.leads.filter(l=>l.stage==='quote'&&(!l.q||l.q.state==='sent')).length, appr=D.leads.filter(l=>l.stage==='quote'&&l.q&&l.q.state==='approved').length;
+  const open=ev.filter(l=>l.ev&&l.ev.stage<5&&l.stage!=='lost'), inApp=open.filter(l=>l.app==='prep').length, nw=D.leads.filter(l=>l.stage==='new').length;
+  const maxc=Math.max(1,...['new','tour','quote','closed'].map(s=>D.leads.filter(l=>l.stage===s).length));
+  const conv=D.leads.length?Math.round(closed().length/(D.leads.filter(l=>l.stage!=='new').length||1)*100)||0:0;
+  const h=new Date().getHours(), gr=h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב';
+  const up=ev.filter(l=>l.stage==='closed'&&diff(l.date)>=0), in30=up.filter(l=>diff(l.date)<=30).length;
+  const tours=upcomingTours(), wkTours=tours.filter(x=>diff(x.date)<=7).length;
+  const due7=closed().reduce((s,l)=>{ try{ const f=fN(l); return s+(f.nxt&&f.nxt.due&&diff(f.nxt.due)<=7?f.nxt.amt:0) }catch(x){ return s } },0);
+  const monthRev=revSeries().ag[0];
+  /* טבעת: אחוז סגירה, ומסביב ראשי התיבות של הזוגות הבאים */
+  const C=2*Math.PI*78, avs=up.slice(0,6).map((l,i,a)=>{ const ang=-90+i*(360/Math.max(a.length,1)), r=100, x=110+r*Math.cos(ang*Math.PI/180), y=110+r*Math.sin(ang*Math.PI/180); return `<span class="h-av" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" title="${esc(l.names)} · ${fds(l.date)}">${esc(ini(l.names))}</span>` }).join('');
+  /* יומן קטן: שבוע מהיום */
+  const days=Array.from({length:7},(_,i)=>{ const d=new Date(T0); d.setDate(d.getDate()+i); const k=dk(d), c=D.cal[k], tr=D.tours.some(x=>!x.done&&x.date===k); return `<div class="${i===0?'td':''}"><small>${'אבגדהוש'[d.getDay()]}׳</small><b>${d.getDate()}</b><i class="${c&&c.type==='booked'?'ev':c&&c.type==='hold'?'hd':''}${tr?' tr':''}"></i></div>` }).join('');
+  const nextItems=[...tours.slice(0,3).map(x=>({at:x.date+' '+(x.time||''),tm:x.time||'',ttl:'סיור · '+esc(lead(x.lead).names),sub:fds(x.date),attr:'data-tour="'+x.id+'"'})),...up.slice(0,3).map(l=>({at:l.date+' 19',tm:'ערב',ttl:'אירוע · '+esc(l.names),sub:fds(l.date),attr:'data-couple="'+l.id+'"'}))].sort((a,b)=>a.at<b.at?-1:1).slice(0,3);
+  const g=chartGeo();
+  const I={lead:'<path d="M4 6h16M4 12h10M4 18h7"/>',quote:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 13h6M10 17h4"/>',ok:'<path d="M5 12.5 10 17 19 7"/>',ring:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',plus:'<path d="M12 5v14M5 12h14"/>',tour:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+  const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+  const kpi=(k,v,lbl,chip,cls,go,i)=>`<div class="h-kpi in" style="--i:${i}" data-v="${go}" role="button" tabindex="0"><div class="h-kt"><span class="h-ic">${ic(k)}</span>${chip?`<span class="h-chip ${cls||''}">${chip}</span>`:''}</div><b>${v}</b><span>${lbl}</span></div>`;
+  return `<div class="pg halo">
+  <div class="h-head in" style="--i:0"><div><h1>${gr}, ${esc(VENUE.contact.name)}</h1><p class="sub">${pd(dk(T0)).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})} · ${ATT.length?ATT.length+' דברים לטיפול היום':'הכול מעודכן להיום'}</p></div><div class="h-acts"><button class="btn h-glassbtn" data-bk="">${ic('tour')}קביעת סיור</button><button class="btn h-dark" data-newlead>${ic('plus')}ליד חדש</button></div></div>
+  <div class="h-top">
+    <div class="h-hero in" style="--i:1"><div class="h-sheen"></div>
+      <div class="h-hl"><span class="h-k">השבוע ב${esc(VENUE.name)}</span><h2>${up.length?`<em>${up.length} ${up.length===1?'אירוע':'אירועים'}</em> סגורים בשנה הקרובה,`:'עוד אין אירועים סגורים,'}<br>${wkTours?'ו-'+wkTours+(wkTours===1?' סיור':' סיורים')+' השבוע':'והשבוע פנוי לסיורים'}</h2>
+        <div class="h-hs"><div><b>${fmt(revSeries().ag.reduce((a,b)=>a+b,0))}</b><small>הכנסות צפויות בשנה</small></div><div><b>${up[0]?'בעוד '+Math.max(0,diff(up[0].date))+' ימים':'—'}</b><small>${up[0]?'האירוע הבא: '+esc(up[0].names):'האירוע הבא'}</small></div>${due7?`<div><b>${fmt(due7)}</b><small>לגבייה השבוע</small></div>`:`<div><b>${nw}</b><small>פניות חדשות</small></div>`}</div>
+        <div class="h-hb"><button class="h-pill" data-v="couples">לכל האירועים</button><button class="h-pill ghost" data-v="leads">ללידים</button></div></div>
+      <div class="h-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="78" class="rg0"/><circle cx="110" cy="110" r="78" class="rg1" stroke-dasharray="${(C*conv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/></svg><div class="h-rc"><b>${conv}%</b><small>שיעור סגירה</small></div>${avs}</div>
+    </div>
+    <div class="h-cal in" style="--i:2"><div class="h-ch"><span class="h-day">${T0.getDate()}</span><div><b>${T0.toLocaleDateString('he-IL',{weekday:'long'})}</b><small>${T0.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</small></div><button class="h-icb" data-v="cal" aria-label="ליומן">${ic('cal')}</button></div>
+      <div class="h-wk">${days}</div>
+      <div class="h-nx">${nextItems.map(x=>`<div class="h-ni" ${x.attr} role="button" tabindex="0"><span class="h-tm">${esc(x.tm)}</span><div><b>${x.ttl}</b><small>${x.sub}</small></div></div>`).join('')||'<div class="empty">אין סיורים או אירועים קרובים.</div>'}</div>
+      <div class="h-lg"><span><i class="ev"></i>אירוע</span><span><i class="hd"></i>שמור</span><span><i class="tr"></i>סיור</span></div></div>
+  </div>
+  <div class="h-kpis">${kpi('lead',act.length,'לידים פעילים',nw?'+'+nw+' חדשים':'','up','leads',3)}${kpi('quote',sent,'הצעות ממתינות לתשובה','','','leads',4)}${kpi('ok',appr,'אישרו הצעה, ממתינים למקדמה',appr?'לאשר מקדמה':'','warn','leads',5)}${kpi('ring',open.length,'אירועים פתוחים',inApp+' באפליקציה','','couples',6)}</div>
+  <div class="h-quick">
+    <button class="h-q in" style="--i:7" data-newlead><span class="h-ic">${ic('plus')}</span><span><b>ליד חדש</b><small>${nw} פניות ממתינות</small></span></button>
+    <button class="h-q in" style="--i:8" data-bk=""><span class="h-ic">${ic('tour')}</span><span><b>קביעת סיור</b><small>${wkTours} השבוע</small></span></button>
+    <a class="h-q in" style="--i:9" href="flow.html"><span class="h-ic">${ic('quote')}</span><span><b>הצעת מחיר חדשה</b><small>${sent} פתוחות</small></span></a>
+    <button class="h-q in" style="--i:10" data-v="cal"><span class="h-ic">${ic('cal')}</span><span><b>יומן תאריכים</b><small>${Object.values(D.cal).filter(c=>c.type==='hold').length} תאריכים שמורים</small></span></button>
+  </div>
+  <div class="cols">
+   <div>
+    <div class="card in" style="--i:11"><div class="sec-h" style="margin-top:0"><h2>לטיפול היום</h2><small>${ATT.length} פריטים</small></div>
+     ${ATT.slice(0,10).map((a,i)=>`<div class="row" data-att="${i}" role="button" tabindex="0" style="cursor:pointer"><span class="tag ${a.sev}">${a.sev==='b'?'דחוף':'להיום'}</span><div class="tx"><b>${esc(a.who)}</b><small>${esc(a.what)}</small><small style="display:block">אחראי: ${esc(a.owner)} · ${diff(a.due)<0?'באיחור, ':'עד '}${fds(a.due)}</small></div><span class="tag" style="background:var(--accent-soft)">${a.label}</span></div>`).join('')||'<div class="empty">אין כרגע שום דבר לטיפול. הכול מעודכן.</div>'}${ATT.length>10?`<p class="hint" style="margin:10px 0 0">ועוד ${ATT.length-10} פריטים.</p>`:''}
+    </div>
+    <div class="card in" style="margin-top:16px;--i:13"><div class="sec-h" style="margin-top:0"><h2>סיורים קרובים</h2><button class="link" data-v="tours">כל הסיורים</button></div>
+     ${tours.slice(0,4).map(x=>{ const l=lead(x.lead); return `<div class="row" data-tour="${x.id}" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${tourWhen(x)}${x.note?' · '+esc(x.note):''}</small></div><span class="tag">${stgName(l)}</span></div>` }).join('')||'<div class="empty">אין סיורים קבועים.</div>'}
+    </div>
+   </div>
+   <div>
+    <div class="card h-chart in" style="--i:12"><div class="sec-h" style="margin-top:0"><div><h2>הכנסות מאירועים</h2><small>לפי חודש האירוע · <b id="hcTot">${fmt(g.S.ag.slice(0,RNG).reduce((a,b)=>a+b,0))}</b></small></div><div class="h-seg">${[3,6,12].map(r=>`<button class="${r===RNG?'on':''}" data-rng="${r}">${r} ח׳</button>`).join('')}</div></div>
+     <div class="h-cw"><svg viewBox="0 0 600 190" preserveAspectRatio="none" aria-label="גרף הכנסות"><defs><linearGradient id="hcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E88A3" stop-opacity=".38"/><stop offset="1" stop-color="#5E88A3" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0 47H600M0 94H600M0 141H600" class="hc-grid"/><path id="hcArea" d="${g.area}" fill="url(#hcG)" class="hc-m"/><path id="hcLine" d="${g.line}" class="hc-l hc-m"/><path id="hcPaid" d="${g.paid}" class="hc-p hc-m"/></svg>
+      <div class="h-lb" id="hcLb">${g.S.labels.slice(0,RNG).map(x=>'<span>'+x+'</span>').join('')}</div></div>
+     <div class="h-lg"><span><i class="ln"></i>מוסכם</span><span><i class="pd"></i>כבר התקבל</span></div>
+    </div>
+    <div class="card in" style="margin-top:16px;--i:14"><div class="sec-h" style="margin-top:0"><h2>אירועים קרובים</h2><button class="link" data-v="couples">כל האירועים</button></div>
+     ${ev.filter(l=>l.stage!=='lost').slice(0,4).map(l=>`<div class="row" data-couple="${l.id}" role="button" tabindex="0" style="cursor:pointer"><span class="h-av sm">${esc(ini(l.names))}</span><div class="tx"><b>${esc(l.names)}</b><small>${fdl(l.date)} · ${l.ev?EV_STAGES[l.ev.stage]:'ממתין לסגירה'}</small></div><span class="tag n">${Math.max(0,diff(l.date))} ימים</span></div>`).join('')||'<div class="empty">עוד אין אירועים.</div>'}
+    </div>
+    <div class="card in" style="margin-top:16px;--i:15"><div class="sec-h" style="margin-top:0"><h2>צינור המכירה</h2><small>סגירה: ${conv}% מהלידים שהתקדמו</small></div>
+     <div class="fun">${['new','tour','quote','closed'].map(s=>{ const c=D.leads.filter(l=>l.stage===s).length; return `<div><span>${STG[s]}</span><div class="bar"><i style="width:${Math.round(c/maxc*100)}%"></i></div><b>${c}</b></div>` }).join('')}</div>
+    </div>
+   </div>
+  </div></div>`;
+}
 function moveToCol(id,col){ const l=lead(id); if(!l) return;
   if(col==='approved'){ if(!l.q){ toast('אין הצעה לליד הזה. קודם יוצרים הצעה'); openLead(id); return } l.stage='quote'; l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הצעה אושרה. נפתח תיק אירוע'); save(); render(); toast('✓ ההצעה אושרה. נפתח תיק אירוע'); return }
   if(col==='quote'&&l.q&&l.q.state==='approved'){ l.q.state='sent'; l.next={txt:'מעקב על ההצעה',due:dk(addD(T0,2))} }
@@ -1138,12 +1291,16 @@ document.addEventListener('change',e=>{ if(e.target.id==='calm'){ const [yy,mm]=
 function a11y(){ document.querySelectorAll('#view [data-open],#view [data-couple],#view [data-tour],#view [data-att],#view [data-tkopen],#view [data-vedit],#view [data-sedit],#view [data-evsp],#view [data-chedit],#view [data-payedit],#view .stat[data-v],#view [data-bk]').forEach(el=>{ if(!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!el.hasAttribute('role')){ el.setAttribute('role','button'); el.setAttribute('tabindex','0') } });
   document.querySelectorAll('#view .tc.free').forEach(el=>{ if(!el.getAttribute('aria-label')){ const [k,tm]=(el.dataset.bk||'').split('|'); el.setAttribute('aria-label','קביעת סיור: '+(k?fdl(k):'')+' בשעה '+tm) } }) }
 document.addEventListener('keydown',e=>{ const el=e.target; if((e.key==='Enter'||e.key===' ')&&el.getAttribute&&el.getAttribute('role')==='button'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){ e.preventDefault(); el.click() } });
+let lastView='', lastCp=null;
 function render(){
+  const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
   D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
   $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():coupleView(); a11y();
+  if(changed){ const v=$('view'); [...v.querySelectorAll('.pg:not(.halo) > *')].slice(0,14).forEach((el,i)=>{ el.classList.add('in'); el.style.setProperty('--i',i) }); v.classList.remove('anim'); void v.offsetWidth; v.classList.add('anim'); clearTimeout(render.at); render.at=setTimeout(()=>v.classList.remove('anim'),1600) }
 }
 document.addEventListener('click',e=>{
   const t=e.target;
+  const rg=t.closest('[data-rng]'); if(rg){ RNG=+rg.dataset.rng; updChart(); return }
   const v=t.closest('[data-v]'); if(v){ go(v.dataset.v); return }
   if(t.closest('[data-close]')){ closeSheet(); return }
   if(t.closest('#sheet')===$('sheet')&&t===$('sheet')){ closeSheet(); return }
@@ -1252,6 +1409,7 @@ setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toas
 window.addEventListener('focus',()=>{ if(mergePending()){ render(); toast('✓ נוספה הצעה חדשה ללידים') } });
 if(closed().length){ const c0=pd(closed()[0].date); calM=new Date(c0.getFullYear(),c0.getMonth(),1) }
 if(VENUE.coupleUrl){ const a=document.createElement('a'); a.href=VENUE.coupleUrl.replace(/\/+$/,'')+'/couple.html'; a.textContent='האפליקציה של הזוג'; document.querySelector('.foot').prepend(a) }
+try{ if(!sessionStorage.getItem('haloReveal')){ $('appRoot').classList.add('reveal'); sessionStorage.setItem('haloReveal','1'); setTimeout(()=>$('appRoot').classList.remove('reveal'),1400) } }catch(x){}
 render();
 if(location.hash==='#openlast'&&window.__lastMerged){ view='leads'; render(); openLead(window.__lastMerged); try{ history.replaceState(null,'',location.pathname) }catch(e){} }
 </script>
