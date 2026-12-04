@@ -406,6 +406,33 @@ body:not([data-view="dash"]) :is(.card,.cal,.col,.stat){background:var(--glass-s
 body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 @media (max-width:900px){:root{--blur:blur(14px) saturate(1.3)}}
 @media (prefers-reduced-transparency:reduce){:is(aside,.card,.cal,.col,.stat,.h-kpi,.h-cal,.h-q,.h-ni,.sheet .box,.gs input){background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* ===== תנועה v5 (עקרונות אמיל קובלסקי) ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--glass-hi:inset 0 1px 0 rgba(255,255,255,.8)}
+/* משוב לחיצה: הממשק "שמע" */
+:where(button,.btn,a.btn,.pill,.h-q,.h-kpi,.tl2,.h-pill,.sbtn,.payb,.gb,.g2,.coach .cr,.gact3 button):not([disabled]):active{transform:scale(.97);transition:transform 160ms var(--ease-out)}
+:where([role="button"].row,.lead,.h-ni,.tk,.gr):active{transform:scale(.985);transition:transform 160ms var(--ease-out)}
+/* ריחוף רק במכשירים עם עכבר */
+@media (hover:none){.h-kpi:hover,.h-q:hover{transform:none}}
+/* טוסט בסגנון Sonner: זכוכית כהה, 400ms ease */
+#toast{background:rgba(20,38,61,.86);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow-lg);transition:opacity 400ms ease,transform 400ms ease;transform:translate(-50%,14px) scale(.98)}
+#toast.on{transform:translate(-50%,0) scale(1)}
+/* כניסה מדורגת: מהירה יותר */
+.anim .in{animation-duration:.42s!important;animation-timing-function:var(--ease-out)!important;animation-delay:calc(min(var(--i,0),10) * 42ms)!important}
+@keyframes hrise{from{opacity:0;transform:perspective(1100px) rotateX(6deg) translateY(12px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+/* הפחתת תנועה: רק דהייה, בלי תזוזה */
+@media (prefers-reduced-motion:reduce){.anim .in{animation:hfade .2s ease both!important}@keyframes hfade{from{opacity:0}}}
+.tind{position:absolute;top:0;left:0;z-index:0;pointer-events:none;border-radius:14px;transition:transform .38s var(--ease-out),width .38s var(--ease-out),height .38s var(--ease-out),opacity .2s ease}@media (hover:hover) and (pointer:fine){:is(.h-hero,.night)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.10),transparent 45%);opacity:0;transition:opacity .3s ease}:is(.h-hero,.night):hover::after{opacity:1}}
+.nav{position:relative}.nav .tind{background:rgba(255,255,255,.85);box-shadow:var(--shadow-sm),var(--glass-hi)}
+.nv{position:relative;z-index:1}.nv.on{background:transparent;box-shadow:none}
+:is(aside,.card,.h-kpi,.h-cal,.h-q,.cal,.col){box-shadow:var(--shadow-md),var(--glass-hi)}
+.sheet.on .box{animation:hpop .26s var(--ease-out) both}
+.sheet.closing .box{animation:hpopout .16s ease-in both}.sheet.closing{animation:hfadeout .18s ease both}
+@keyframes hpop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+@keyframes hpopout{to{opacity:0;transform:scale(.97)}}
+@keyframes hfadeout{to{opacity:0}}
+.gsr.on{animation:hdrop .18s var(--ease-out) both;transform-origin:top center}
+@keyframes hdrop{from{opacity:0;transform:scale(.97) translateY(-4px)}}
 </style>
 <script src="venue.config.js"></script>
 <script src="offer.js"></script>
@@ -511,8 +538,8 @@ const finalDue=l=>dk(addD(pd(l.date),-10));
 const waLink=(l,txt)=>'https://wa.me/'+waPhone(l.phone)+'?text='+encodeURIComponent(txt);
 const waPhone=p=>'972'+String(p).replace(/\D/g,'').replace(/^0/,'');
 function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2400) }
-function sheet(html){ $('box').innerHTML=html; $('sheet').classList.add('on') }
-function closeSheet(){ $('sheet').classList.remove('on') }
+function sheet(html){ clearTimeout(window._sct); $('sheet').classList.remove('closing'); $('box').innerHTML=html; $('sheet').classList.add('on') }
+function closeSheet(){ const s=$('sheet'); if(!s.classList.contains('on')) return; s.classList.add('closing'); clearTimeout(window._sct); window._sct=setTimeout(()=>s.classList.remove('on','closing'),170) }
 
 /* ---------- פעולות ---------- */
 function touch(l,txt){ l.last=Date.now(); if(txt) l.notes.unshift({t:txt,ts:Date.now()}) }
@@ -600,15 +627,15 @@ function dashView(){
   const g=chartGeo();
   const I={lead:'<path d="M4 6h16M4 12h10M4 18h7"/>',quote:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 13h6M10 17h4"/>',ok:'<path d="M5 12.5 10 17 19 7"/>',ring:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',plus:'<path d="M12 5v14M5 12h14"/>',tour:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
   const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-  const kpi=(k,v,lbl,chip,cls,go,i)=>`<div class="h-kpi in" style="--i:${i}" data-v="${go}" role="button" tabindex="0"><div class="h-kt"><span class="h-ic">${ic(k)}</span>${chip?`<span class="h-chip ${cls||''}">${chip}</span>`:''}</div><b>${v}</b><span>${lbl}</span></div>`;
+  const kpi=(k,v,lbl,chip,cls,go,i)=>`<div class="h-kpi in" style="--i:${i}" data-v="${go}" role="button" tabindex="0"><div class="h-kt"><span class="h-ic">${ic(k)}</span>${chip?`<span class="h-chip ${cls||''}">${chip}</span>`:''}</div><b data-count>${v}</b><span>${lbl}</span></div>`;
   return `<div class="pg halo">
   <div class="h-head in" style="--i:0"><div><h1>${gr}, ${esc(VENUE.contact.name)}</h1><p class="sub">${pd(dk(T0)).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})} · ${ATT.length?ATT.length+' דברים לטיפול היום':'הכול מעודכן להיום'}</p></div><div class="h-acts"><button class="btn h-glassbtn" data-bk="">${ic('tour')}קביעת סיור</button><button class="btn h-dark" data-newlead>${ic('plus')}ליד חדש</button></div></div>
   <div class="h-top">
     <div class="h-hero in" style="--i:1"><div class="h-sheen"></div>
       <div class="h-hl"><span class="h-k">השבוע ב${esc(VENUE.name)}</span><h2>${up.length?`<em>${up.length} ${up.length===1?'אירוע':'אירועים'}</em> סגורים בשנה הקרובה,`:'עוד אין אירועים סגורים,'}<br>${wkTours?'ו-'+wkTours+(wkTours===1?' סיור':' סיורים')+' השבוע':'והשבוע פנוי לסיורים'}</h2>
-        <div class="h-hs"><div><b>${fmt(revSeries().ag.reduce((a,b)=>a+b,0))}</b><small>הכנסות צפויות בשנה</small></div><div><b>${up[0]?'בעוד '+Math.max(0,diff(up[0].date))+' ימים':'—'}</b><small>${up[0]?'האירוע הבא: '+esc(up[0].names):'האירוע הבא'}</small></div>${due7?`<div><b>${fmt(due7)}</b><small>לגבייה השבוע</small></div>`:`<div><b>${nw}</b><small>פניות חדשות</small></div>`}</div>
+        <div class="h-hs"><div><b data-count>${fmt(revSeries().ag.reduce((a,b)=>a+b,0))}</b><small>הכנסות צפויות בשנה</small></div><div><b>${up[0]?'בעוד '+Math.max(0,diff(up[0].date))+' ימים':'—'}</b><small>${up[0]?'האירוע הבא: '+esc(up[0].names):'האירוע הבא'}</small></div>${due7?`<div><b>${fmt(due7)}</b><small>לגבייה השבוע</small></div>`:`<div><b>${nw}</b><small>פניות חדשות</small></div>`}</div>
         <div class="h-hb"><button class="h-pill" data-v="couples">לכל האירועים</button><button class="h-pill ghost" data-v="leads">ללידים</button></div></div>
-      <div class="h-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="78" class="rg0"/><circle cx="110" cy="110" r="78" class="rg1" stroke-dasharray="${(C*conv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/></svg><div class="h-rc"><b>${conv}%</b><small>שיעור סגירה</small></div>${avs}</div>
+      <div class="h-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="78" class="rg0"/><circle cx="110" cy="110" r="78" class="rg1" stroke-dasharray="${(C*conv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/></svg><div class="h-rc"><b data-count>${conv}%</b><small>שיעור סגירה</small></div>${avs}</div>
     </div>
     <div class="h-cal in" style="--i:2"><div class="h-ch"><span class="h-day">${T0.getDate()}</span><div><b>${T0.toLocaleDateString('he-IL',{weekday:'long'})}</b><small>${T0.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</small></div><button class="h-icb" data-v="cal" aria-label="ליומן">${ic('cal')}</button></div>
       <div class="h-wk">${days}</div>
@@ -1302,7 +1329,8 @@ function render(){
   const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
   document.body.dataset.view=view; D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
   $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():coupleView(); a11y();
-  if(changed){ const v=$('view'); [...v.querySelectorAll('.pg:not(.halo) > *')].slice(0,14).forEach((el,i)=>{ el.classList.add('in'); el.style.setProperty('--i',i) }); v.classList.remove('anim'); void v.offsetWidth; v.classList.add('anim'); clearTimeout(render.at); render.at=setTimeout(()=>v.classList.remove('anim'),1600) }
+  moveInd($('nav'),'.nv.on','nav');
+  if(changed){ const v=$('view'); [...v.querySelectorAll('.pg:not(.halo) > *')].slice(0,14).forEach((el,i)=>{ el.classList.add('in'); el.style.setProperty('--i',i) }); v.classList.remove('anim'); void v.offsetWidth; v.classList.add('anim'); clearTimeout(render.at); render.at=setTimeout(()=>v.classList.remove('anim'),1600); countUp(v) }
 }
 document.addEventListener('click',e=>{
   const t=e.target;
@@ -1418,6 +1446,16 @@ if(VENUE.coupleUrl){ const a=document.createElement('a'); a.href=VENUE.coupleUrl
 try{ if(!sessionStorage.getItem('haloReveal')){ $('appRoot').classList.add('reveal'); sessionStorage.setItem('haloReveal','1'); setTimeout(()=>$('appRoot').classList.remove('reveal'),1400) } }catch(x){}
 render();
 if(location.hash==='#openlast'&&window.__lastMerged){ view='leads'; render(); openLead(window.__lastMerged); try{ history.replaceState(null,'',location.pathname) }catch(e){} }
+
+function moveInd(box,sel,key){ if(!box) return; const on=box.querySelector(sel); let ind=box.querySelector(':scope > .tind'); if(!ind){ ind=document.createElement('i'); ind.className='tind'; ind.setAttribute('aria-hidden','true'); box.prepend(ind) }
+  if(!on||on.classList.contains('ai')){ ind.style.opacity='0'; return } ind.style.opacity='1';
+  const r=on.getBoundingClientRect(), p=box.getBoundingClientRect(), g={x:r.left-p.left+box.scrollLeft,y:r.top-p.top+box.scrollTop,w:r.width,h:r.height}, L=window['_ind'+key];
+  const set=v=>{ ind.style.transform='translate('+v.x+'px,'+v.y+'px)'; ind.style.width=v.w+'px'; ind.style.height=v.h+'px' };
+  if(L&&!ind._live){ ind.style.transition='none'; set(L); void ind.offsetWidth; ind.style.transition='' } ind._live=1; set(g); window['_ind'+key]=g }
+function countUp(root){ root.querySelectorAll('[data-count]').forEach(el=>{ const txt=el.textContent, m=txt.match(/[\d,]+(\.\d+)?/); if(!m) return; const to=parseFloat(m[0].replace(/,/g,'')); if(!isFinite(to)||to===0) return; const pre=txt.slice(0,m.index), post=txt.slice(m.index+m[0].length), t0=performance.now(), dur=900;
+  (function s(now){ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3), v=Math.round(to*e); el.textContent=pre+v.toLocaleString('he-IL')+post; if(k<1) requestAnimationFrame(s) })(t0) }) }
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches) document.addEventListener('pointermove',e=>{ const c=e.target.closest&&e.target.closest('.h-hero,.night'); if(!c) return; const r=c.getBoundingClientRect(); c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%'); c.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%') },{passive:true});
+addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 </body>
 </html>

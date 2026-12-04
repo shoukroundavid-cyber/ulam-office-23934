@@ -57,6 +57,23 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
 .bar{background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
 #frame,iframe{background:transparent}
 @media (prefers-reduced-transparency:reduce){:root{--paper:#fff}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* ===== תנועה v5 (עקרונות אמיל קובלסקי) ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--glass-hi:inset 0 1px 0 rgba(255,255,255,.8)}
+/* משוב לחיצה: הממשק "שמע" */
+:where(button,.btn,a.btn,.pill,.h-q,.h-kpi,.tl2,.h-pill,.sbtn,.payb,.gb,.g2,.coach .cr,.gact3 button):not([disabled]):active{transform:scale(.97);transition:transform 160ms var(--ease-out)}
+:where([role="button"].row,.lead,.h-ni,.tk,.gr):active{transform:scale(.985);transition:transform 160ms var(--ease-out)}
+/* ריחוף רק במכשירים עם עכבר */
+@media (hover:none){.h-kpi:hover,.h-q:hover{transform:none}}
+/* טוסט בסגנון Sonner: זכוכית כהה, 400ms ease */
+#toast{background:rgba(20,38,61,.86);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow-lg);transition:opacity 400ms ease,transform 400ms ease;transform:translate(-50%,14px) scale(.98)}
+#toast.on{transform:translate(-50%,0) scale(1)}
+/* כניסה מדורגת: מהירה יותר */
+.anim .in{animation-duration:.42s!important;animation-timing-function:var(--ease-out)!important;animation-delay:calc(min(var(--i,0),10) * 42ms)!important}
+@keyframes hrise{from{opacity:0;transform:perspective(1100px) rotateX(6deg) translateY(12px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+/* הפחתת תנועה: רק דהייה, בלי תזוזה */
+@media (prefers-reduced-motion:reduce){.anim .in{animation:hfade .2s ease both!important}@keyframes hfade{from{opacity:0}}}
+:where(.day:not(.off),.opt,.kc,.sw,.it,.mi,.cp,.pk,.chip):active{transform:scale(.97);transition:transform 160ms var(--ease-out)}
 </style>
 </head>
 <body>
