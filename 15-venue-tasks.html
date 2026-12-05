@@ -78,9 +78,12 @@ body{font-weight:400;font-variant-numeric:lining-nums tabular-nums;-webkit-font-
 :where(button,a,[role="button"],[data-open],[data-gopen],[data-tbl]){cursor:pointer;-webkit-tap-highlight-color:transparent}
 button[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== Benham לכל המסכים ===== */
+body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/hall-chandeliers.jpg") center/cover;filter:blur(26px);opacity:.22;pointer-events:none}
 </style>
-<script src="venue.config.js?v=202612051747"></script>
-<script src="offer.js?v=202612051747"></script>
+<script src="venue.config.js?v=202612051801"></script>
+<script src="offer.js?v=202612051801"></script>
 </head>
 <body>
 <header class="top"><div class="vn" id="vn"></div><div class="who">מסך ניהול · <b>מעקב משימות</b></div></header>

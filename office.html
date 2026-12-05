@@ -438,10 +438,18 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 :is(.link,.back,.cb,[data-stagepick])::after{content:"";position:absolute;inset:-12px -8px;border-radius:12px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px 8px 12px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:var(--shadow-sm),var(--glass-hi);text-decoration:none}
 @media (pointer:coarse){.cb{width:30px;height:30px}}
+
+/* ===== Benham לכל המסכים: צילום האולם בכרטיס הראשי ובתיק האירוע ===== */
+:root{--ph0:url("img/exterior-night.jpg");--ph1:url("img/hall-chandeliers.jpg");--ph2:url("img/chuppah-flowers.jpg");--ph3:url("img/garden-lights.jpg")}
+.h-hero{background:linear-gradient(270deg,rgba(11,22,38,.95) 0%,rgba(20,38,61,.84) 50%,rgba(20,38,61,.55) 100%),var(--ph0) center 62%/cover}
+.pg>.hero{position:relative;overflow:hidden;min-height:170px;background:linear-gradient(270deg,rgba(11,22,38,.93),rgba(20,38,61,.72) 55%,rgba(11,22,38,.66)),var(--ph2) center 40%/cover;box-shadow:var(--shadow-lg)}
+.pg>.hero h1{font-weight:300;text-shadow:0 2px 22px rgba(0,0,0,.35)}
+.pg>.hero small{color:#E6DCC8}
+@media print{.pg>.hero{background:none}}
 </style>
-<script src="venue.config.js?v=202612051747"></script>
-<script src="offer.js?v=202612051747"></script>
-<script src="sync.js?v=202612051747"></script>
+<script src="venue.config.js?v=202612051801"></script>
+<script src="offer.js?v=202612051801"></script>
+<script src="sync.js?v=202612051801"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -1462,5 +1470,6 @@ function countUp(root){ root.querySelectorAll('[data-count]').forEach(el=>{ cons
 if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches) document.addEventListener('pointermove',e=>{ const c=e.target.closest&&e.target.closest('.h-hero,.night'); if(!c) return; const r=c.getBoundingClientRect(); c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%'); c.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%') },{passive:true});
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
+<script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
 </body>
 </html>
