@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>מצגת לאולמות</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* מצגת מכירה לאולמות, בהשראת Benham Park: צילום במסך מלא, מעברים מתמוססים, זכוכית, כחול-לילה, ורוד עדין וזהב */
+:root{--night:#0b1626;--navy:#14263d;--navy2:#27466a;--cream:#FAF7F2;--blush:#FBEEEB;--ink:#1d2430;--muted:#5F656E;--gold:#C9A46A;--gold2:#E6C98F;--accent:#5E88A3;
+--serif:'Frank Ruhl Libre',Georgia,serif;--sans:'Heebo',system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1);
+--glass:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.06));--glass-l:linear-gradient(155deg,rgba(255,255,255,.88),rgba(255,255,255,.66))}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);color:#fff;font:400 16px/1.6 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+.deck{position:fixed;inset:0}
+.sl{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;transform:scale(1.025);filter:blur(10px);transition:opacity .8s ease,transform .9s var(--ease),filter .8s ease,visibility 0s .9s;overflow:hidden}
+.sl.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .8s ease,transform .9s var(--ease),filter .8s ease,visibility 0s}
+.bg{position:absolute;inset:-3%;background-size:cover;background-position:center;z-index:0}
+.sl.on .bg{animation:kb 12s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.bg.soft{filter:blur(22px) saturate(1.1);opacity:.55;inset:-8%}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,22,38,.55),rgba(11,22,38,.25) 40%,rgba(11,22,38,.82))}
+.shade.full{background:rgba(11,22,38,.72)}
+.light .shade{background:linear-gradient(160deg,rgba(251,238,235,.94),rgba(250,247,242,.9))}
+.light{color:var(--ink)}
+.in{position:relative;z-index:2;width:min(1180px,100%);padding:calc(70px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));max-height:100%;overflow-y:auto;scrollbar-width:none}
+.in::-webkit-scrollbar{display:none}
+.c{text-align:center;display:grid;justify-items:center}
+.kick{display:inline-block;font:500 .85rem var(--sans);color:var(--gold2);border:1px solid rgba(201,164,106,.45);background:rgba(201,164,106,.12);border-radius:999px;padding:5px 14px}
+.light .kick{color:#8a6a35;background:rgba(201,164,106,.14)}
+h1,h2{font-family:var(--serif);font-weight:300;margin:16px 0 0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(2.6rem,6.2vw,5.2rem)}
+h2{font-size:clamp(2rem,4.4vw,3.4rem)}
+h1 em,h2 em{font-style:normal;color:var(--gold2)}
+.light h2 em{color:#9a7740}
+.rule{width:70px;height:1px;background:var(--gold);margin:22px auto 0;opacity:.9}
+.lead{max-width:640px;margin:18px auto 0;font:300 clamp(1.05rem,1.8vw,1.3rem)/1.6 var(--sans);color:#E8E1D4}
+.light .lead{color:var(--muted)}
+.ghost{margin-top:30px;border:1px solid rgba(255,255,255,.85);background:transparent;color:#fff;font:400 1rem var(--sans);padding:14px 40px;border-radius:2px;cursor:pointer;transition:background .25s ease,color .25s ease}
+.ghost:hover{background:#fff;color:var(--night)}
+.light .ghost{border-color:var(--navy);color:var(--navy)}.light .ghost:hover{background:var(--navy);color:#fff}
+.grid{display:grid;gap:16px;margin-top:34px;width:100%}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card{text-align:start;border-radius:22px;padding:22px;background:var(--glass);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 20px 50px -24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.light .card{background:var(--glass-l);border-color:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 18px 44px -24px rgba(20,38,61,.35),inset 0 1px 0 #fff}
+.card .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);margin-bottom:14px}
+.light .card .ic{background:#fff;border-color:rgba(20,38,61,.08)}
+.card .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card b{display:block;font:500 1.1rem/1.35 var(--sans)}
+.card p{margin:8px 0 0;font-size:.95rem;color:rgba(255,255,255,.78)}
+.light .card p{color:var(--muted)}
+.card ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.93rem;color:rgba(255,255,255,.85)}
+.light .card ul{color:var(--muted)}
+.card li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-inline-end:8px;vertical-align:2px}
+/* מכשירים */
+.show{display:grid;grid-template-columns:1fr 1.35fr;gap:40px;align-items:center;width:100%}
+.show .t{text-align:start}
+.show .t .lead{margin-inline:0}
+.laptop{position:relative;filter:drop-shadow(0 40px 60px rgba(0,0,0,.45))}
+.laptop .scr{border-radius:16px 16px 6px 6px;padding:12px;background:#0d1117;border:1px solid #2a2f37}
+.laptop img{display:block;width:100%;border-radius:6px}
+.laptop .base{height:14px;margin:0 -4%;background:linear-gradient(180deg,#c9ccd1,#8d9198);border-radius:0 0 16px 16px}
+.phones{display:flex;gap:26px;justify-content:center;align-items:flex-end;margin-top:34px;width:100%}
+.phone{width:min(240px,28vw);border-radius:38px;padding:9px;background:#0d1117;border:1px solid #2a2f37;box-shadow:0 40px 60px -20px rgba(0,0,0,.55);flex:none}
+.phone img{display:block;width:100%;border-radius:30px}
+.phone:nth-child(2){transform:translateY(-26px)}
+.cap{margin-top:14px;text-align:center;font:400 .95rem var(--sans);color:#E8E1D4}
+/* ציר זמן */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px;width:100%;position:relative}
+.steps::before{content:"";position:absolute;top:28px;inset-inline:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
+.stp{position:relative;text-align:center}
+.stp i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:50%;font:400 1.4rem var(--serif);font-style:normal;color:var(--night);background:linear-gradient(155deg,#F3E3C2,#C9A46A);box-shadow:0 10px 30px -10px rgba(201,164,106,.7)}
+.stp b{display:block;font:500 1.05rem var(--sans)}
+.stp p{margin:6px auto 0;max-width:220px;font-size:.92rem;color:rgba(255,255,255,.75)}
+/* מספרים */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px;width:100%}
+.num{text-align:center;padding:26px 18px}
+.num b{display:block;font:300 clamp(2.4rem,4.4vw,3.6rem)/1 var(--serif);color:var(--navy)}
+.num span{display:block;margin-top:10px;color:var(--muted);font-size:.95rem}
+.note{margin-top:16px;font-size:.82rem;color:var(--muted)}
+/* מחירון */
+.price{text-align:start;position:relative}
+.price .pt{font:500 .95rem var(--sans);color:var(--muted)}
+.price .pv{font:300 2.6rem/1.1 var(--serif);margin:8px 0 4px;color:var(--navy)}
+.price .pv small{font:400 .95rem var(--sans);color:var(--muted)}
+.price.hot{border:1px solid var(--gold);box-shadow:0 24px 60px -24px rgba(201,164,106,.55),inset 0 1px 0 #fff}
+.price .rib{position:absolute;top:-12px;inset-inline-start:18px;font:500 .78rem var(--sans);background:var(--navy);color:#fff;border-radius:999px;padding:4px 12px}
+/* ניווט */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font:400 1rem var(--serif);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.3)}
+.brand svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.4}
+body.lt .brand,body.lt .cnt,body.lt .nb{color:var(--navy);text-shadow:none}
+.cnt{font:400 .85rem var(--sans);color:rgba(255,255,255,.8)}
+.nb{border:1px solid currentColor;background:transparent;color:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;opacity:.85}
+.nb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctl{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:16px;pointer-events:none}
+.ctl>*{pointer-events:auto}
+.dots{display:flex;gap:8px}
+.dots button{width:24px;height:3px;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;transition:background .3s ease,width .3s var(--ease)}
+.dots button.on{background:#fff;width:40px}
+body.lt .dots button{background:rgba(20,38,61,.2)}body.lt .dots button.on{background:var(--navy)}
+.bar{position:fixed;top:0;left:0;height:2px;background:var(--gold);z-index:11;transition:width .6s var(--ease)}
+@media (max-width:900px){.g4{grid-template-columns:1fr 1fr}.g3,.nums,.steps{grid-template-columns:1fr}.show{grid-template-columns:1fr}.steps::before{display:none}.phones{overflow-x:auto;justify-content:flex-start;padding:30px 4px 6px;scroll-snap-type:x mandatory}.phone{width:200px;scroll-snap-align:center}.phone:nth-child(2){transform:none}}
+@media (max-width:520px){.g4{grid-template-columns:1fr}.in{padding-top:calc(76px + env(safe-area-inset-top,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .grid{gap:10px;margin-top:22px}.card{padding:14px 16px;border-radius:18px}
+ .g4 .card,.g3 .card:not(.price){display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:start}
+ .g4 .card .ic,.g3 .card:not(.price) .ic{width:40px;height:40px;margin:0;grid-row:span 3}
+ .card p{margin-top:4px;font-size:.9rem}.card ul{margin-top:6px;gap:4px}
+ .nums{gap:10px;margin-top:22px}.num{padding:16px}.stp i{width:46px;height:46px;margin-bottom:8px}.steps{gap:18px;margin-top:24px}
+ .ctl{padding-top:30px;background:linear-gradient(180deg,transparent,rgba(11,22,38,.85) 55%);bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ body.lt .ctl{background:linear-gradient(180deg,transparent,rgba(250,247,242,.95) 55%)}}
+@media (prefers-reduced-motion:reduce){.sl,.sl.on{transition:opacity .3s ease;transform:none;filter:none}.sl.on .bg{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="top">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg><span>מערכת לאולמות אירועים</span></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="cnt" id="cnt"></span><button class="nb" id="fs" aria-label="מסך מלא"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+</div>
+
+<main class="deck" id="deck">
+  <!-- 1. פתיחה -->
+  <section class="sl" data-bg="img/exterior-night.jpg" data-alt="img/hall-chandeliers.jpg">
+    <div class="bg"></div><div class="shade"></div>
+    <div class="in c">
+      <span class="kick">מערכת לאולמות אירועים</span>
+      <h1>האולם שלכם.<br><em>יוקרתי</em> גם בדיגיטל.</h1>
+      <div class="rule"></div>
+      <p class="lead">הצעת מחיר חיה בפגישה, אפליקציה לכל זוג במיתוג שלכם, ותיק אירוע שמתעדכן לבד.</p>
+      <button class="ghost" data-next>בואו נראה</button>
+    </div>
+  </section>
+  <!-- 2. היום -->
+  <section class="sl" data-bg="img/candles-table.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade full"></div>
+    <div class="in c">
+      <span class="kick">איך זה נראה היום</span>
+      <h2>חתונה אחת. <em>מאות</em> שיחות והודעות.</h2>
+      <div class="grid g4">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg></div><b>הצעות מחיר על נייר</b><p>מחשבים ביד, מדפיסים, ואז מתקנים שוב בטלפון.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19Z"/></svg></div><b>וואטסאפ בלי סוף</b><p>"מה סגרנו?", "כמה כבר שילמנו?", "מתי הכמות הסופית?"</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><b>מידע מפוזר</b><p>תפריט, ספקים, תשלומים ולו"ז בכמה מקומות, אצל כמה אנשים.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></div><b>הכול ברגע האחרון</b><p>כמות סופית, ארוחות מיוחדות והושבה מגיעים יומיים לפני.</p></div>
+      </div>
+    </div>
+  </section>
+  <!-- 3. מה מקבלים -->
+  <section class="sl light" data-bg="img/hall-chandeliers.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade"></div>
+    <div class="in c">
+      <span class="kick">מה האולם מקבל</span>
+      <h2>שלוש מערכות. <em>חוויה אחת.</em></h2>
+      <div class="grid g3">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><b>לצוות האולם</b><ul><li>לוח בקרה "מה לטפל היום"</li><li>לידים, סיורים ויומן תאריכים</li><li>תיק אירוע: חוזה, תשלומים, תפריט, לו"ז</li></ul></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><b>לזוג, במיתוג שלכם</b><ul><li>מלווה חכם: מה לסגור ועד מתי</li><li>תקציב, ספקים ומשימות</li><li>אישורי הגעה והושבה על שרטוט האולם</li></ul></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/></svg></div><b>בפגישה עם הזוג</b><ul><li>הצעת מחיר חיה על המסך</li><li>תאריך, תפריט ותוספות בלחיצה</li><li>הזוג מקבל את ההצעה לטלפון מיד</li></ul></div>
+      </div>
+    </div>
+  </section>
+  <!-- 4. מערכת האולם -->
+  <section class="sl" data-bg="img/grand-hall.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade full"></div>
+    <div class="in">
+      <div class="show">
+        <div class="t"><span class="kick">לצוות האולם</span><h2>הכול <em>במבט אחד</em>.</h2><p class="lead">מי צריך טיפול היום, אילו תאריכים שמורים, כמה כסף בדרך, ומה כל זוג כבר סגר. בלי טלפונים ובלי ניירת.</p></div>
+        <div class="laptop"><div class="scr"><img src="img/pitch-office.jpg" alt="לוח הבקרה של האולם"></div><div class="base"></div></div>
+      </div>
+    </div>
+  </section>
+  <!-- 5. אפליקציית הזוג -->
+  <section class="sl" data-bg="img/chuppah-flowers.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade full"></div>
+    <div class="in c">
+      <span class="kick">לזוג</span>
+      <h2>אפליקציה שהזוג <em>לא ירצה לסגור</em>.</h2>
+      <div class="phones">
+        <div><div class="phone"><img src="img/pitch-proposal.jpg" alt="ההצעה בטלפון"></div><div class="cap">ההצעה בטלפון</div></div>
+        <div><div class="phone"><img src="img/pitch-couple.jpg" alt="המלווה לחתונה"></div><div class="cap">המלווה לחתונה</div></div>
+        <div><div class="phone"><img src="img/pitch-seating.jpg" alt="הושבה על שרטוט האולם"></div><div class="cap">הושבה על שרטוט האולם</div></div>
+      </div>
+    </div>
+  </section>
+  <!-- 6. איך זה עובד -->
+  <section class="sl" data-bg="img/garden-lights.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade full"></div>
+    <div class="in c">
+      <span class="kick">איך זה עובד</span>
+      <h2>מהפגישה הראשונה <em>ועד החתונה</em>.</h2>
+      <div class="steps">
+        <div class="stp"><i>1</i><b>פגישה</b><p>בונים את ההצעה על המסך, יחד עם הזוג.</p></div>
+        <div class="stp"><i>2</i><b>ההצעה בטלפון</b><p>הזוג סורק קוד, וההצעה אצלו עם כל הפרטים.</p></div>
+        <div class="stp"><i>3</i><b>סגירה</b><p>מקדמה וחוזה, והתאריך נשמר ביומן.</p></div>
+        <div class="stp"><i>4</i><b>האפליקציה נפתחת</b><p>מכאן הכול מסונכרן: תפריט, כמות, הושבה ותשלומים.</p></div>
+      </div>
+    </div>
+  </section>
+  <!-- 7. מה זה שווה -->
+  <section class="sl light" data-bg="img/champagne-bar.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade"></div>
+    <div class="in c">
+      <span class="kick">מה זה שווה לכם</span>
+      <h2>פחות כאב ראש. <em>יותר הכנסה.</em></h2>
+      <div class="nums">
+        <div class="card num"><b>~30</b><span>שעות עבודה בחודש שהצוות חוסך על שיחות, הודעות וחיפושים</span></div>
+        <div class="card num"><b>₪1,350</b><span>הכנסה חודשית לאולם מעמלות אישורי ההגעה (15 חתונות בחודש)</span></div>
+        <div class="card num"><b>0</b><span>ניירת: הצעות, חוזה, תשלומים וכמויות במקום אחד</span></div>
+      </div>
+      <p class="note">ההערכות לאולם עם כ-15 חתונות בחודש. המספרים המדויקים ייבדקו בפיילוט.</p>
+    </div>
+  </section>
+  <!-- 8. מחירון -->
+  <section class="sl light" data-bg="img/gold-candelabra.jpg" data-soft>
+    <div class="bg soft"></div><div class="shade"></div>
+    <div class="in c">
+      <span class="kick">מחירון</span>
+      <h2>מתחילים <em>בחינם</em>.</h2>
+      <div class="grid g3">
+        <div class="card price hot"><span class="rib">הכי משתלם</span><div class="pt">שותף</div><div class="pv">₪0 <small>לחודש</small></div><ul><li>המערכת המלאה לאולם ולזוג</li><li>אישורי ההגעה שלנו כברירת מחדל</li><li>האולם מרוויח עמלה על כל חתונה</li></ul></div>
+        <div class="card price"><div class="pt">מקצועי</div><div class="pv">₪790 <small>לחודש</small></div><ul><li>המערכת המלאה, בלי התחייבות</li><li>אולם אחד, עד 5 משתמשים</li><li>הקמה: ₪1,500 (חינם בשנתי)</li></ul></div>
+        <div class="card price"><div class="pt">פרימיום</div><div class="pv">₪1,390 <small>לחודש</small></div><ul><li>כמה אולמות ומשמרות</li><li>הרשאות לכל עובד ודוחות</li><li>ספקי האולם באפליקציה</li></ul></div>
+      </div>
+    </div>
+  </section>
+  <!-- 9. סיום -->
+  <section class="sl" data-bg="img/chuppah-flowers.jpg" data-alt="img/exterior-night.jpg">
+    <div class="bg"></div><div class="shade"></div>
+    <div class="in c">
+      <span class="kick">הצעד הבא</span>
+      <h1>בואו נתחיל<br>ב<em>פיילוט</em> של 3 חודשים.</h1>
+      <div class="rule"></div>
+      <p class="lead">בחינם, עם ליווי צמוד. אנחנו מקימים את האולם שלכם במערכת: תפריט, מחירים, שרטוט האולם והספקים.</p>
+      <button class="ghost" data-first>חזרה להתחלה</button>
+    </div>
+  </section>
+</main>
+
+<div class="ctl"><button class="nb" id="prev" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><div class="dots" id="dots"></div><button class="nb" id="next" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
+
+<script src="venue.config.js?v=202612051747"></script>
+<script>
+/* ניווט במצגת: חצים, לחיצה, החלקה, נקודות. במצגת בעברית "הבא" הוא חץ שמאלה */
+(function(){
+  const S=[...document.querySelectorAll('.sl')], dots=document.getElementById('dots'); let i=0, alt={};
+  S.forEach((s,k)=>{ const bg=s.querySelector('.bg'); if(bg) bg.style.backgroundImage='url("'+s.dataset.bg+'")'; const b=document.createElement('button'); b.setAttribute('aria-label','שקף '+(k+1)); b.onclick=()=>go(k); dots.appendChild(b) });
+  function go(k){ k=Math.max(0,Math.min(S.length-1,k)); S[i].classList.remove('on'); i=k; const s=S[i]; s.classList.add('on');
+    /* בשקפים עם שתי תמונות, מתחלפים ביניהן בהתמוססות */
+    clearInterval(alt.t); if(s.dataset.alt){ const bg=s.querySelector('.bg'); let a=0; alt.t=setInterval(()=>{ a^=1; bg.style.transition='opacity .9s ease'; bg.style.opacity='0'; setTimeout(()=>{ bg.style.backgroundImage='url("'+(a?s.dataset.alt:s.dataset.bg)+'")'; bg.style.opacity='1' },900) },7000) }
+    [...dots.children].forEach((d,n)=>d.classList.toggle('on',n===i));
+    document.getElementById('cnt').textContent=(i+1)+' / '+S.length; document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';
+    document.body.classList.toggle('lt',s.classList.contains('light'));
+    try{ history.replaceState(null,'','#'+(i+1)) }catch(e){} }
+  document.getElementById('next').onclick=()=>go(i+1); document.getElementById('prev').onclick=()=>go(i-1);
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-next]')) go(i+1); if(e.target.closest('[data-first]')) go(0) });
+  document.addEventListener('keydown',e=>{ if(['ArrowLeft','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); go(i+1) } else if(['ArrowRight','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); go(i-1) } else if(e.key==='Home') go(0); else if(e.key==='End') go(S.length-1) });
+  let x0=null; document.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX },{passive:true}); document.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) go(dx>0?i+1:i-1); x0=null },{passive:true});
+  document.getElementById('fs').onclick=()=>{ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen() }catch(e){} };
+  const h=parseInt((location.hash||'').slice(1)); go(h>0?h-1:0);
+})();
+</script>
+</body>
+</html>

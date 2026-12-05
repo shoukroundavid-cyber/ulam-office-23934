@@ -1,0 +1,9 @@
+# תמונות הדגמה מ-Unsplash (רישיון Unsplash: שימוש חופשי, גם מסחרי). כל אולם יחליף בתמונות שלו.
+exterior-night.jpg  https://unsplash.com/photos/1595772329752-399243ce9bca
+hall-chandeliers.jpg  https://unsplash.com/photos/1763553113391-a659bee36e06
+chuppah-flowers.jpg  https://unsplash.com/photos/1791810182741-0647d2338534
+garden-lights.jpg  https://unsplash.com/photos/1574482211311-45a2169db57c
+champagne-bar.jpg  https://unsplash.com/photos/1780593194924-35f0343e738b
+candles-table.jpg  https://unsplash.com/photos/1647296020397-8ef9f36afe99
+grand-hall.jpg  https://unsplash.com/photos/1780542900375-0cf459e38fbb
+gold-candelabra.jpg  https://unsplash.com/photos/1718463383973-5db9edea7d34

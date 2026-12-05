@@ -74,6 +74,31 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
 /* הפחתת תנועה: רק דהייה, בלי תזוזה */
 @media (prefers-reduced-motion:reduce){.anim .in{animation:hfade .2s ease both!important}@keyframes hfade{from{opacity:0}}}
 :where(.day:not(.off),.opt,.kc,.sw,.it,.mi,.cp,.pk,.chip):active{transform:scale(.97);transition:transform 160ms var(--ease-out)}
+
+/* ===== מסך פתיחה בסגנון Benham Park: תמונות במסך מלא שמתמוססות זו בזו ===== */
+.cover{position:fixed;inset:0;z-index:40;overflow:hidden;background:#0b1626;color:#fff;display:grid;place-items:center;text-align:center}
+.cover.gone{animation:cvOut .9s var(--ease-out,cubic-bezier(.23,1,.32,1)) forwards;pointer-events:none}
+@keyframes cvOut{to{opacity:0;transform:scale(1.04);filter:blur(10px)}}
+.cv-img{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s ease;transform:scale(1);will-change:transform,opacity}
+.cv-img.on{opacity:1;animation:kenburns 9s ease-out forwards}
+@keyframes kenburns{from{transform:scale(1.0)}to{transform:scale(1.09)}}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,22,38,.55) 0%,rgba(11,22,38,.15) 38%,rgba(11,22,38,.25) 62%,rgba(11,22,38,.85) 100%);pointer-events:none}
+.cv-in{position:relative;z-index:2;display:grid;justify-items:center;gap:14px;padding:24px;animation:cvIn 1.4s .2s cubic-bezier(.23,1,.32,1) both}
+@keyframes cvIn{from{opacity:0;transform:translateY(16px);filter:blur(8px)}}
+.cv-mark{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px)}
+.cv-mark svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.4}
+.cv-venue{margin:6px 0 0;font:300 clamp(2.6rem,6vw,4.6rem)/1.05 var(--serif);letter-spacing:0;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.cv-line{width:64px;height:1px;background:rgba(230,201,143,.8)}
+.cv-sub{margin:0;font:300 clamp(1.05rem,2vw,1.35rem) var(--serif);color:#F1E6D2}
+.cv-go{margin-top:18px;border:1px solid rgba(255,255,255,.85);background:transparent;color:#fff;font:400 1rem var(--sans);padding:14px 38px;border-radius:2px;cursor:pointer;transition:background .25s ease,color .25s ease}
+.cv-go:hover{background:#fff;color:#0b1626}
+.cv-dots{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:8px}
+.cv-dots i{width:22px;height:2px;background:rgba(255,255,255,.35);transition:background .4s ease}
+.cv-dots i.on{background:#fff}
+.cv-meta{position:absolute;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 16px}
+.cv-meta span{font:400 .86rem var(--sans);color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:7px 14px}
+@media (prefers-reduced-motion:reduce){.cv-img.on{animation:none}.cv-in{animation:none}}
+#bCover{display:inline-flex}
 </style>
 </head>
 <body>
@@ -84,10 +109,23 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
   <span class="chip" id="dateChip">התאריך: בדיקה…</span>
   <span class="sp"></span>
   <button id="bBack" disabled>‹ שלב קודם</button>
+  <button id="bCover" class="hide-m">מסך פתיחה</button>
   <button id="bReview">סקירה לפני שיתוף</button>
   <a id="bOut" class="hide-m" href="office.html">יציאה למשרד</a>
 </div>
 <iframe id="f" title="הצעת מחיר"></iframe>
+
+<div class="cover" id="cover" role="dialog" aria-label="פתיחה">
+  <div class="cv-in">
+    <div class="cv-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></div>
+    <h1 class="cv-venue" id="cvVenue">האולם</h1>
+    <div class="cv-line"></div>
+    <p class="cv-sub" id="cvSub">ההצעה שלכם מתחילה כאן</p>
+    <button class="cv-go" id="cvGo">בואו נתחיל</button>
+  </div>
+  <div class="cv-meta" id="cvMeta"></div>
+  <div class="cv-dots" id="cvDots"></div>
+</div>
 
 <div class="ov" id="ovResume"><div class="box">
   <h2>יש טיוטה שמורה</h2><p id="resumeTxt"></p>
@@ -100,6 +138,7 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
   <div class="acts"><button class="btn" id="bToLast">להמשיך ליצירת הקישור</button><button class="btn s" id="bRevClose">סגירה</button></div>
 </div></div>
 
+<script src="venue.config.js?v=202612051747"></script>
 <script>
 /* זרימת צד א׳: כל השלבים במקום אחד. "המשך" בתוך שלב מעביר לשלב הבא כאן. הטיוטה נשמרת אוטומטית. */
 var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-hours.html','05-specials.html','08-terms.html','09-couple-access.html'];
@@ -164,6 +203,23 @@ if(!LEAD&&draft&&!draft.done&&draft.step>0&&!/[?&]new/.test(location.search)){
   $('bResume').onclick=function(){ freshLeft=false; $('ovResume').classList.remove('on'); show(draft.step) };
   $('bFresh').onclick=function(){ $('ovResume').classList.remove('on'); show(0) };
 } else { show(0) }
+
+/* ===== מסך פתיחה: תמונות האולם (venue.config.js: photos) שמתחלפות בהתמוססות ===== */
+(function(){
+  var V=window.VENUE||{}, P=(V.photos&&V.photos.length?V.photos:['img/exterior-night.jpg','img/hall-chandeliers.jpg','img/chuppah-flowers.jpg','img/garden-lights.jpg']);
+  var cv=$('cover'), dots=$('cvDots'), imgs=[], i=0, timer=null;
+  $('cvVenue').textContent=V.name||'האולם';
+  var nm=(PRESET&&PRESET.names)?PRESET.names:''; $('cvSub').textContent=nm?('הצעה אישית ל'+nm):'ההצעה שלכם מתחילה כאן';
+  var meta=[], txt=function(x){ return (typeof x==='string'||typeof x==='number')?String(x):'' }; if(txt(V.capacity)) meta.push('עד '+txt(V.capacity)+' אורחים'); if(txt(V.city)) meta.push(txt(V.city)); if(txt(V.tagline)) meta.push(txt(V.tagline)); $('cvMeta').innerHTML=meta.map(function(x){ return '<span>'+String(x).replace(/</g,'&lt;')+'</span>' }).join('');
+  P.forEach(function(src,k){ var d=document.createElement('div'); d.className='cv-img'; d.style.backgroundImage='url("'+src+'")'; cv.insertBefore(d,cv.firstChild); imgs.push(d); var dot=document.createElement('i'); dots.appendChild(dot) });
+  function step(){ imgs.forEach(function(d,k){ d.classList.toggle('on',k===i) }); [].forEach.call(dots.children,function(d,k){ d.classList.toggle('on',k===i) }); i=(i+1)%imgs.length }
+  function open(){ cv.classList.remove('gone'); cv.style.display='grid'; i=0; step(); clearInterval(timer); timer=setInterval(step,5200) }
+  function close(){ cv.classList.add('gone'); clearInterval(timer); setTimeout(function(){ cv.style.display='none' },900) }
+  $('cvGo').onclick=close; $('bCover').onclick=open;
+  document.addEventListener('keydown',function(e){ if(cv.style.display!=='none'&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); close() } });
+  /* מציגים את הפתיחה בהצעה חדשה בלבד, לא בחזרה לטיוטה באמצע */
+  var hash=location.hash.replace('#',''); if(hash&&+hash>0){ cv.style.display='none' } else open();
+})();
 </script>
 </body>
 </html>
