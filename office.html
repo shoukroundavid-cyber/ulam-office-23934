@@ -433,10 +433,15 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 @keyframes hfadeout{to{opacity:0}}
 .gsr.on{animation:hdrop .18s var(--ease-out) both;transform-origin:top center}
 @keyframes hdrop{from{opacity:0;transform:scale(.97) translateY(-4px)}}
+/* אזורי לחיצה של 44 פיקסלים לפחות, בלי לשנות את המראה (נגישות לאצבע) */
+:is(.link,.back,.cb,[data-stagepick]){position:relative}
+:is(.link,.back,.cb,[data-stagepick])::after{content:"";position:absolute;inset:-12px -8px;border-radius:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px 8px 12px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:var(--shadow-sm),var(--glass-hi);text-decoration:none}
+@media (pointer:coarse){.cb{width:30px;height:30px}}
 </style>
-<script src="venue.config.js?v=202612041610"></script>
-<script src="offer.js?v=202612041610"></script>
-<script src="sync.js?v=202612041610"></script>
+<script src="venue.config.js?v=202612051731"></script>
+<script src="offer.js?v=202612051731"></script>
+<script src="sync.js?v=202612051731"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -635,14 +640,14 @@ function dashView(){
       <div class="h-hl"><span class="h-k">השבוע ב${esc(VENUE.name)}</span><h2>${up.length?`<em>${up.length} ${up.length===1?'אירוע':'אירועים'}</em> סגורים בשנה הקרובה,`:'עוד אין אירועים סגורים,'}<br>${wkTours?'ו-'+wkTours+(wkTours===1?' סיור':' סיורים')+' השבוע':'והשבוע פנוי לסיורים'}</h2>
         <div class="h-hs"><div><b data-count>${fmt(revSeries().ag.reduce((a,b)=>a+b,0))}</b><small>הכנסות צפויות בשנה</small></div><div><b>${up[0]?'בעוד '+Math.max(0,diff(up[0].date))+' ימים':'—'}</b><small>${up[0]?'האירוע הבא: '+esc(up[0].names):'האירוע הבא'}</small></div>${due7?`<div><b>${fmt(due7)}</b><small>לגבייה השבוע</small></div>`:`<div><b>${nw}</b><small>פניות חדשות</small></div>`}</div>
         <div class="h-hb"><button class="h-pill" data-v="couples">לכל האירועים</button><button class="h-pill ghost" data-v="leads">ללידים</button></div></div>
-      <div class="h-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="78" class="rg0"/><circle cx="110" cy="110" r="78" class="rg1" stroke-dasharray="${(C*conv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/></svg><div class="h-rc"><b data-count>${conv}%</b><small>שיעור סגירה</small></div>${avs}</div>
+      <div class="h-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="78" class="rg0"/>${conv?'':'<!--'}<circle cx="110" cy="110" r="78" class="rg1" stroke-dasharray="${(C*conv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/>${conv?'':'-->'}</svg><div class="h-rc"><b data-count>${conv}%</b><small>שיעור סגירה</small></div>${avs}</div>
     </div>
     <div class="h-cal in" style="--i:2"><div class="h-ch"><span class="h-day">${T0.getDate()}</span><div><b>${T0.toLocaleDateString('he-IL',{weekday:'long'})}</b><small>${T0.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</small></div><button class="h-icb" data-v="cal" aria-label="ליומן">${ic('cal')}</button></div>
       <div class="h-wk">${days}</div>
       <div class="h-nx">${nextItems.map(x=>`<div class="h-ni" ${x.attr} role="button" tabindex="0"><span class="h-tm">${esc(x.tm)}</span><div><b>${x.ttl}</b><small>${x.sub}</small></div></div>`).join('')||'<div class="empty">אין סיורים או אירועים קרובים.</div>'}</div>
       <div class="h-lg"><span><i class="ev"></i>אירוע</span><span><i class="hd"></i>שמור</span><span><i class="tr"></i>סיור</span></div></div>
   </div>
-  <div class="h-kpis">${kpi('lead',act.length,'לידים פעילים',nw?'+'+nw+' חדשים':'','up','leads',3)}${kpi('quote',sent,'הצעות ממתינות לתשובה','','','leads',4)}${kpi('ok',appr,'אישרו הצעה, ממתינים למקדמה',appr?'לאשר מקדמה':'','warn','leads',5)}${kpi('ring',open.length,'אירועים פתוחים',inApp+' באפליקציה','','couples',6)}</div>
+  <div class="h-kpis">${kpi('lead',act.length,'לידים פעילים',nw?'+'+nw+' חדשים':'','up','leads',3)}${kpi('quote',sent,'הצעות ממתינות לתשובה','','','leads',4)}${kpi('ok',appr,'אישרו הצעה, ממתינים למקדמה',appr?'לאשר מקדמה':'','warn','leads',5)}${kpi('ring',open.length,'אירועים פתוחים',inApp?inApp+' באפליקציה':'','','couples',6)}</div>
   <div class="h-quick">
     <button class="h-q in" style="--i:7" data-newlead><span class="h-ic">${ic('plus')}</span><span><b>ליד חדש</b><small>${nw} פניות ממתינות</small></span></button>
     <button class="h-q in" style="--i:8" data-bk=""><span class="h-ic">${ic('tour')}</span><span><b>קביעת סיור</b><small>${wkTours} השבוע</small></span></button>
