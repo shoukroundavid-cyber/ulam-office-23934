@@ -460,10 +460,41 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .h-mob{display:none}
 @media (max-width:900px){.h-mob{display:inline-flex;text-decoration:none}.h-acts{flex-wrap:wrap}}
 @media (max-width:620px){.h-ml{max-height:none}.h-msg{grid-template-columns:auto minmax(0,1fr)}.h-ma{grid-column:1/-1}.h-ma .btn{flex:1}}
+
+/* ===== יומן: מידע גדול באמצע המשבצת ===== */
+.dc{justify-content:center;align-items:center;text-align:center;aspect-ratio:auto;min-height:104px;gap:3px}
+.dc .dn{position:absolute;top:6px;inset-inline-start:9px;font:500 1rem var(--sans)}
+.dc .di{font:600 1.02rem/1.25 var(--sans);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%}
+.dc .ds{display:block;font:500 .86rem var(--sans);white-space:normal;opacity:.92}
+.dc .ds.free{font-weight:400;color:var(--muted);font-size:.95rem}
+.cal-list{display:none}
+.cl-row{display:flex;gap:14px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer}
+.cl-row .cl-d{font:400 1.7rem var(--serif);min-width:42px;text-align:center}
+.cl-row b{display:block;font-size:1.05rem}
+.cl-row small{display:block;color:var(--muted);font-size:.9rem}
+@media (max-width:700px){.dc{min-height:56px;padding:3px}.dc .dn{position:static;font-size:1rem}.dc .di,.dc .ds{display:none}.dc.booked,.dc.hold{font-weight:700}.cal-list{display:block;margin-top:12px}}
+/* ===== לידים: כותרות מודגשות, ונוח גם עם הרבה לידים ===== */
+.lboard .col{max-height:calc(100vh - 250px);overflow-y:auto;padding-top:0}
+.lboard .col h3{position:sticky;top:0;z-index:2;margin:0 -12px 10px;padding:14px 16px 12px;font:700 1.12rem var(--sans);color:#fff;background:var(--night);border-radius:20px 20px 12px 12px}
+.lboard .col h3 span{background:#fff;color:var(--night);font:700 .95rem var(--sans);padding:2px 12px}
+.lboard .lead b{font:600 1.08rem/1.3 var(--sans)}
+.lchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.lchips button{flex:none;display:inline-flex;gap:8px;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 18px;font:600 1rem var(--sans);color:var(--ink);cursor:pointer}
+.lchips button.on{background:var(--night);border-color:var(--night);color:#fff}
+.lchips em{font-style:normal;font-size:.82rem;background:rgba(127,127,127,.18);border-radius:999px;padding:1px 9px}
+.lrows{display:grid;gap:8px}
+.lr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) auto auto;gap:14px;align-items:center;background:var(--glass-strong,var(--paper));border:1px solid var(--line);border-radius:18px;padding:12px 16px}
+.lr-main{cursor:pointer;min-width:0}
+.lr-main b{display:block;font:700 1.12rem var(--sans)}
+.lr-main small{display:block;color:var(--muted);font-size:.88rem}
+.lr .lr-stage{border:0;cursor:pointer;min-height:44px;font:600 .9rem var(--sans);padding:8px 16px;background:var(--night);color:#fff;opacity:1}
+.lr-acts{display:flex;gap:8px}
+.lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
+@media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612172039"></script>
-<script src="offer.js?v=202612172039"></script>
-<script src="sync.js?v=202612172039"></script>
+<script src="venue.config.js?v=202612172049"></script>
+<script src="offer.js?v=202612172049"></script>
+<script src="sync.js?v=202612172049"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -531,8 +562,8 @@ function seed(){
   leads[6].notes.push({t:'סוכם סיור נוסף לבדיקת התאורה.',ts:now-15*DAY},{t:'ההורים מגיעים מחוץ לעיר, צריך הסדרי לינה.',ts:now-9*DAY});
   mkQ(leads[3],'sent'); mkQ(leads[4],'approved');
   leads[3].opens={n:3,last:now-1*DAY}; leads[4].opens={n:5,last:now-.2*DAY}; leads[4].app='joined';
-  leads[5].app='prep'; leads[5].prog={done:6,tot:15,urgent:['לסגור צלם'],vendors:[{c:'DJ',n:'ניצן הדי.ג׳יי'}],budget:38,rsvp:{inv:140,yes:82,no:11},final:null,synced:1,active:now-12*DAY};
-  leads[6].app='prep'; leads[6].prog={done:11,tot:15,urgent:[],vendors:[{c:'צלם',n:'אורן הצלם'},{c:'DJ',n:'DJ שחר'},{c:'פרחים',n:'סטודיו עלה'}],budget:71,rsvp:{inv:190,yes:150,no:14},final:null,synced:1,active:now-2*DAY};
+  leads[5].app='prep'; leads[5].prog={done:6,tot:15,urgent:['לסגור צלם'],vendors:[{c:'DJ',n:'ניצן הדי.ג׳יי'}],rsvp:{inv:140,yes:82,no:11},final:null,synced:1,active:now-12*DAY};
+  leads[6].app='prep'; leads[6].prog={done:11,tot:15,urgent:[],vendors:[{c:'צלם',n:'אורן הצלם'},{c:'DJ',n:'DJ שחר'},{c:'פרחים',n:'סטודיו עלה'}],rsvp:{inv:190,yes:150,no:14},final:null,synced:1,active:now-2*DAY};
   leads[7].app='invited'; leads[7].appAt=now-5*DAY;
   [4,5,6,7].forEach(i=>ensureEv(leads[i]));
   leads[5].msgs=[{id:'d1',t:'היי, אפשר להוסיף עוד שתי מנות טבעוניות?',at:now-.1*DAY,done:0}];
@@ -555,7 +586,7 @@ const active=()=>D.leads.filter(l=>['new','tour','quote'].includes(l.stage));
 const quiet=l=>Math.floor((Date.now()-l.prog.active)/DAY);
 function cState(l){ if(l.app!=='prep') return {k:'noapp',t:l.app==='invited'?'ממתינים שיצטרפו':'האפליקציה לא הופעלה',c:'w'};
   const p=l.prog; if(!p.synced) return {k:'wait',t:'ממתינים לנתונים מהאפליקציה',c:'w'}; if(quiet(l)>=10||p.late>0||(p.tot&&p.done/p.tot<.4&&p.urgent.length&&diff(l.date)<200)) return {k:'help',t:'זקוקים לעזרה',c:'b'}; return {k:'ok',t:'במסלול',c:'o'} }
-function initProg(l){ l.prog={done:0,tot:0,urgent:[],vendors:[],budget:0,rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now(),synced:0} }
+function initProg(l){ l.prog={done:0,tot:0,urgent:[],vendors:[],rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now(),synced:0} }
 function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
 const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
 function newCode(){ const A='abcdefghjkmnpqrstuvwxyz23456789', a=new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a,x=>A[x%A.length]).join('') }
@@ -711,14 +742,28 @@ function leadCard(l){
   const dd=Math.floor((Date.now()-l.last)/DAY);
   return `<div class="lead" draggable="true" data-id="${l.id}" data-open="${l.id}" role="button" tabindex="0"><b>${esc(l.names)}</b><small>${l.date?fds(l.date)+' · ':''}${l.guests} מוזמנים</small><div class="mt"><span class="tag">${esc(l.src)}</span>${l.hold?'<span class="tag w">תאריך שמור</span>':''}${l.q&&l.stage!=='closed'?`<span class="tag ${l.q.state==='approved'?'o':'n'}">${l.q.state==='approved'?'אושרה':'הצעה '+fmt(l.q.total)}</span>`:''}${l.stage!=='closed'&&dd>=5?`<span class="tag b">אין קשר ${dd} ימים</span>`:''}${l.next&&l.stage!=='closed'?`<span class="tag ${diff(l.next.due)<0?'b':'o'}">${esc(l.next.txt)}</span>`:''}</div><button class="link" style="margin-top:8px" data-stagepick="${l.id}">שינוי שלב</button></div>`;
 }
+let leadMode=(()=>{ try{ return localStorage.getItem('leadMode')||'board' }catch(e){ return 'board' } })(), leadStage='all';
+const leadDue=l=>l.next&&l.stage!=='closed'?diff(l.next.due):null;
+const needsCare=l=>!['closed','lost'].includes(l.stage)&&((leadDue(l)!==null&&leadDue(l)<=0)||Date.now()-l.last>=5*DAY);
+function leadRow(l){ const d=leadDue(l);
+  return `<div class="lr"><div class="lr-main" data-open="${l.id}" role="button" tabindex="0"><b>${esc(l.names)}</b><small>${[l.phone,l.date?fds(l.date):'',l.guests+' מוזמנים',l.src].filter(Boolean).map(esc).join(' · ')}</small></div>
+    <div class="lr-next">${l.next&&l.stage!=='closed'?`<span class="tag ${d<0?'b':d===0?'w':'o'}">${esc(l.next.txt)} · ${fds(l.next.due)}</span>`:''}</div>
+    <button class="tag n lr-stage" data-stagepick="${l.id}">${stgName(l)} ▾</button>
+    <div class="lr-acts">${l.phone?`<a class="btn s" href="tel:${esc(l.phone)}">חיוג</a><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}">וואטסאפ</a>`:''}</div></div>`; }
+function leadList(f){
+  const all=D.leads.filter(f), tabs=[['all','כל הפעילים'],['care','דורשים טיפול'],...COLS.map(c=>[c,COLNAME[c]]),['lost','לא נסגרו']];
+  const pick=k=>all.filter(l=>k==='all'?!['closed','lost'].includes(l.stage):k==='care'?needsCare(l):k==='lost'?l.stage==='lost':inCol(l,k));
+  const list=pick(leadStage).sort((a,b)=>(needsCare(b)-needsCare(a))||((leadDue(a)??999)-(leadDue(b)??999))||(b.last-a.last));
+  return `<div class="lchips">${tabs.map(([k,n])=>`<button class="${leadStage===k?'on':''}" data-lstage="${k}">${n}<em>${pick(k).length}</em></button>`).join('')}</div>
+    <div class="lrows">${list.map(leadRow).join('')||'<div class="empty">אין לידים כאן.</div>'}</div>`; }
 function leadsView(){
   const f=l=>!q||(l.names+l.phone+l.src).includes(q);
   const cols=COLS.map(s=>{ const a=D.leads.filter(l=>inCol(l,s)&&f(l)); return `<div class="col" data-stage="${s}"><h3>${COLNAME[s]}<span>${a.length}</span></h3>${a.map(leadCard).join('')||'<div class="empty" style="padding:6px 4px">גררו לכאן</div>'}</div>` }).join('');
   const lost=D.leads.filter(l=>l.stage==='lost'&&f(l));
-  return `<div class="pg"><div class="top"><div><h1>לידים</h1><p class="sub">גררו כרטיס בין העמודות, או לחצו "שינוי שלב" בכרטיס (נוח בנייד).</p></div><button class="btn" data-newlead>+ ליד חדש</button></div>
+  return `<div class="pg"><div class="top"><div><h1>לידים</h1><p class="sub">${leadMode==='list'?'מי שדורש טיפול מופיע ראשון.':'גררו כרטיס בין העמודות, או לחצו "שינוי שלב" בכרטיס.'}</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="fl" style="margin:0"><button class="${leadMode==='board'?'on':''}" data-lmode="board">לוח</button><button class="${leadMode==='list'?'on':''}" data-lmode="list">רשימה</button></div><button class="btn" data-newlead>+ ליד חדש</button></div></div>
   <div class="tools"><input class="srch" id="q" placeholder="חיפוש לפי שם, טלפון או מקור" aria-label="חיפוש בלידים" value="${esc(q)}"></div>
-  <div class="board">${cols}</div>
-  <div class="lost"><button class="link" data-lost>${showLost?'הסתרת':'הצגת'} לידים שלא נסגרו (${lost.length})</button>${showLost?`<div style="margin-top:12px;max-width:420px">${lost.map(leadCard).join('')||'<div class="empty">אין.</div>'}</div>`:''}</div></div>`;
+  ${leadMode==='list'?leadList(f)+'</div>':`<div class="board lboard">${cols}</div>
+  <div class="lost"><button class="link" data-lost>${showLost?'הסתרת':'הצגת'} לידים שלא נסגרו (${lost.length})</button>${showLost?`<div style="margin-top:12px;max-width:420px">${lost.map(leadCard).join('')||'<div class="empty">אין.</div>'}</div>`:''}</div></div>`}`;
 }
 
 
@@ -762,17 +807,20 @@ function saveLead(id){
 }
 
 /* ---------- יומן ---------- */
+/* בטלפון המשבצות קטנות: מתחת ללוח רשימה של התאריכים התפוסים בחודש, בגדול */
+function calList(y,m){ const pre=y+'-'+String(m+1).padStart(2,'0'), ks=Object.keys(D.cal).filter(k=>k.slice(0,7)===pre).sort();
+  return `<div class="cal-list">${ks.map(k=>{ const c=D.cal[k], l=c.lead?lead(c.lead):null; return `<div class="cl-row ${c.type}" data-day="${k}" role="button" tabindex="0"><b class="cl-d">${pd(k).getDate()}</b><div><b>${esc(c.type==='blocked'?(c.label||'חסום'):(l?l.names:''))}</b><small>${fdl(k)} · ${c.type==='booked'?'סגור':c.type==='hold'?'שמור עד '+fds(c.exp):'חסום'}</small></div></div>` }).join('')||'<div class="empty">אין תאריכים תפוסים בחודש הזה.</div>'}</div>`; }
 function calView(){
   const y=calM.getFullYear(), m=calM.getMonth(), first=new Date(y,m,1), n=new Date(y,m+1,0).getDate();
   let cells=''; for(let i=0;i<first.getDay();i++) cells+='<div class="dc pad"></div>';
   for(let d=1;d<=n;d++){ const date=new Date(y,m,d), k=dk(date), c=D.cal[k], past=date<T0, we=date.getDay()>=4&&date.getDay()<=6;
     const l=c&&c.lead?lead(c.lead):null;
-    const wd=c?(c.type==='booked'?'סגור':c.type==='hold'?'שמור עד '+fds(c.exp):'חסום'):(past?'עבר':'פנוי'); cells+=`<div class="dc ${past?'past':''} ${we?'we':''} ${k===dk(T0)?'today':''} ${c?c.type:''}" data-day="${k}" role="button" tabindex="${past?-1:0}" aria-label="${fdl(k)}: ${wd}${l?' · '+esc(l.names):''}"><span>${d}</span>${c?`<small>${c.type==='blocked'?esc(c.label||'חסום'):esc(l?l.names:'')}${c.type==='hold'?' · שמור עד '+fds(c.exp):c.type==='booked'?' · סגור':''}</small>`:(!past&&we?'<small style="opacity:.55">פנוי</small>':'')}</div>`; }
+    const wd=c?(c.type==='booked'?'סגור':c.type==='hold'?'שמור עד '+fds(c.exp):'חסום'):(past?'עבר':'פנוי'); cells+=`<div class="dc ${past?'past':''} ${we?'we':''} ${k===dk(T0)?'today':''} ${c?c.type:''}" data-day="${k}" role="button" tabindex="${past?-1:0}" aria-label="${fdl(k)}: ${wd}${l?' · '+esc(l.names):''}"><span class="dn">${d}</span>${c?`<b class="di">${c.type==='blocked'?esc(c.label||'חסום'):esc(l?l.names:'')}</b><small class="ds">${c.type==='hold'?'שמור עד '+fds(c.exp):c.type==='booked'?'סגור':'חסום'}</small>`:(!past?'<small class="ds free">פנוי</small>':'')}</div>`; }
   const bk=Object.keys(D.cal).filter(k=>D.cal[k].type==='booked'&&k.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')).length;
   return `<div class="pg"><div class="top"><div><h1>יומן תאריכים</h1><p class="sub">לחצו על יום כדי לשמור, לסגור או לחסום.</p></div></div>
   <div class="tools" style="margin-bottom:12px"><button class="btn s" data-calnow>היום</button><select class="srch" id="calm" aria-label="קפיצה לחודש" style="max-width:220px">${Array.from({length:30},(_,i)=>{ const d=new Date(T0.getFullYear(),T0.getMonth()-2+i,1); const v=d.getFullYear()+"-"+d.getMonth(); return `<option value="${v}" ${d.getFullYear()===calM.getFullYear()&&d.getMonth()===calM.getMonth()?"selected":""}>${d.toLocaleDateString("he-IL",{month:"long",year:"numeric"})}</option>` }).join("")}</select></div>
   <div class="cal"><div class="cal-h"><button class="nb" data-cm="1" aria-label="חודש הבא">›</button><h2>${first.toLocaleDateString('he-IL',{month:'long',year:'numeric'})} <small style="font:300 .85rem var(--sans);color:var(--muted)">· ${bk} סגורים</small></h2><button class="nb" data-cm="-1" aria-label="חודש קודם">‹</button></div>
-  <div class="grid">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
+  <div class="grid">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>${calList(y,m)}
   <div class="legend"><span><i style="background:#fff"></i>פנוי</span><span><i style="background:var(--warn-soft);border:1.5px dashed var(--warn)"></i>שמור לזמן מוגבל</span><span><i style="background:var(--night)"></i>סגור</span><span><i style="background:#efe9dd"></i>חסום</span></div></div></div>`;
 }
 function openDay(k){
@@ -848,7 +896,6 @@ function appCards(l){
     <div class="row" style="padding:2px 0"><div class="tx"><b>${p.synced?p.done+' מתוך '+p.tot+' משימות':'ממתינים שהזוג יפתחו את האפליקציה'}</b><small>${p.synced?'נכנסו לאפליקציה לאחרונה '+ago(p.active):'הנתונים יתעדכנו כאן לבד ברגע שיפתחו אותה'}</small></div><b class="big" style="font:300 1.8rem var(--serif)">${pc}%</b></div>
     <div class="pb ${st.k==='help'?'w':'ok'}"><i style="width:${pc}%"></i></div>
     <div class="chips">${p.late?`<span class="tag b">${p.late} משימות באיחור</span>`:''}${p.urgent.map(u=>`<span class="tag b">דחוף: ${esc(u)}</span>`).join('')||(p.synced?'<span class="tag o">אין משימות דחופות</span>':'')}</div>
-    <div class="row" style="margin-top:8px"><div class="tx"><small>תקציב שנוצל</small><b>${p.budget}%</b></div></div>
     <div class="acts"><button class="btn" data-remind="${l.id}">שליחת תזכורת</button><button class="btn s" data-sug="${l.id}">הצעת ספק</button></div></div>
    <div class="card"><div class="sec-h" style="margin-top:0"><h2>אישורי הגעה</h2><small>${p.final?'מספר סופי התקבל':'מספר סופי עד '+fds(finalDue(l))}</small></div>
     ${p.rsvp.inv?`<div class="mini"><div><b>${p.rsvp.yes}</b><small>מגיעים</small></div><div><b>${p.rsvp.no}</b><small>לא מגיעים</small></div><div><b>${pend}</b><small>לא ענו</small></div></div>`:'<div class="empty">עוד לא נשלחו הזמנות.</div>'}
@@ -1007,7 +1054,7 @@ function evOv(l,g,f,op,over,chk,ready){
   else nb=`<div class="nextb"><div><small>הצעד הבא</small><b>${top?esc(top.n):esc(miss?miss[0]:'אין משימות פתוחות')}</b><span style="color:var(--muted);font-size:.86rem">${top?(top.wait!=='—'?'ממתינים ל'+esc(top.wait)+' · ':'')+'עד '+fds(top.due)+(tOver(top)?' (באיחור)':''):''}</span></div>${top?`<button class="btn" data-tkopen="${top.id}">פתיחת המשימה</button>`:''}</div>`;
   return `${menuStale(l)?`<div class="warnb">התפריט השתנה אחרי שאושר. צריך לאשר אותו מחדש. <button class="link" data-evedit="mapp">אישור מחדש</button></div>`:''}${nb}
   <div class="facts" style="margin-top:14px">
-   <div class="fact"><small>אורחים</small><b>${g.final||g.commit}</b><span>${g.est} משוער · ${g.commit} התחייבות · ${g.final?'כמות סופית אושרה':'ממתינים לכמות סופית'}</span></div>
+   <div class="fact"><small>אורחים</small><b>${g.final||g.commit}</b><span>${g.commit} התחייבות · ${g.final?'כמות סופית אושרה':'ממתינים לכמות סופית'}</span></div>
    <div class="fact"><small>כסף</small><b>${fmt(f.agreed)}</b><span>שולם ${fmt(f.paid)} · יתרה ${fmt(f.balance)}</span></div>
    <div class="fact"><small>התשלום הבא</small><b style="font-size:1.3rem">${f.nxt?fmt(f.nxt.amt):'אין'}</b><span>${f.nxt?esc(f.nxt.n)+(f.nxt.due?' · עד '+fds(f.nxt.due):''):'הכול שולם'}</span></div>
    <div class="fact"><small>משימות פתוחות</small><b>${op.length}</b><span>${over?over+' באיחור':'אין איחורים'}</span></div>
@@ -1040,7 +1087,7 @@ function evCt(l,f){
 function evGu(l,g){
   const e=l.ev,p=l.prog,r=p&&p.rsvp, pend=r?Math.max(0,r.inv-r.yes-r.no):0;
   return `<p class="hint">כמה אורחים מגיעים ומה מחייבים. החיוב הוא תמיד הגבוה מבין הכמות בפועל (או הסופית) והמינימום החוזי. מה שעוד לא הוזן מסומן "לא הוזן".</p>
-  <div class="facts"><div class="fact"><small>משוער</small><b>${g.est}</b><span>מההצעה</span></div><div class="fact"><small>התחייבות</small><b>${g.commit}</b><span>מה שהזוג התחייב</span></div><div class="fact"><small>סופי מאושר</small><b>${g.final||'—'}</b><span>${g.final?'אושר':'ממתינים לזוג'}</span></div><div class="fact"><small>לחיוב</small><b>${g.bill}</b><span>מינימום חוזי ${g.minC}</span></div></div>
+  <div class="facts"><div class="fact"><small>התחייבות</small><b>${g.commit}</b><span>מה שהזוג התחייב</span></div><div class="fact"><small>סופי מאושר</small><b>${g.final||'—'}</b><span>${g.final?'אושר':'ממתינים לזוג'}</span></div><div class="fact"><small>לחיוב</small><b>${g.bill}</b><span>מינימום חוזי ${g.minC}</span></div></div>
   <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>הכמויות</h2></div><div class="kv"><div><span>כמות בפועל (אחרי האירוע)</span><b>${nv(g.actual)}</b></div><div><span>מנות ילדים</span><b>${nv(e.guests.kids)}</b></div><div><span>הילדים כלולים במספר האורחים?</span><b>${e.guests.kidsIn==null?'<span class="tag w">לא הוזן</span>':e.guests.kidsIn?'כן':'לא'}</b></div><div><span>רזרבות</span><b>${nv(e.guests.reserves)}</b></div><div><span>שולחנות</span><b>${VENUE.seating?VENUE.seating.tables+' × '+VENUE.seating.seats+' מקומות':'—'}</b></div></div>
     <div class="acts"><button class="btn" data-evedit="gu">עדכון כמויות</button><button class="btn s" data-reqfinal="${l.id}">בקשת כמות סופית</button></div></div>
    <div class="card"><div class="sec-h" style="margin-top:0"><h2>אישורי הגעה מהאפליקציה</h2></div>${r&&r.inv?`<div class="mini"><div><b>${r.yes}</b><small>מגיעים</small></div><div><b>${r.no}</b><small>לא מגיעים</small></div><div><b>${pend}</b><small>לא ענו</small></div></div><p class="hint" style="margin:12px 0 0">ההושבה נעשית באפליקציה של הזוג. כשיסיימו, מופיע כאן.</p>`:'<div class="empty">עוד לא נשלחו הזמנות באפליקציה.</div>'}</div></div>`;
@@ -1091,7 +1138,7 @@ function evFn(l,f,g){
 }
 function evPr(l,g,f){
   const e=l.ev, m=e.menu, S=e.sched.slice().sort((a,b)=>sk(a.t)<sk(b.t)?-1:1), dr=isDraft(l), chg=changedAfterDist(l), ver=e.dist?e.dist.ver:0;
-  const gl=g.final?String(g.final):'משוער '+g.commit+' (לא סופי)';
+  const gl=g.final?String(g.final):g.commit+' (לא סופי)';
   const msg=`${dr?'טיוטה, לא סופי. ':''}דף הפקה${ver?' גרסה '+ver:''}: ${e.type==='חתונה'?'חתונת ':''}${l.names}\n${fdl(l.date)} · ${e.hall}\nשעות: ${e.contract.start}–${e.contract.end} (הקמה ${e.contract.setup})\nאורחים: ${gl}${e.guests.kids!=null?' · ילדים '+e.guests.kids:''}\nלו״ז: ${S.map(s=>s.t+(s.t<'06:00'?' (למחרת)':'')+' '+s.n).join(', ')}\nמנהל אירוע: ${e.manager}`;
   return `<p class="hint noprint">זה הדף שהצוות רואה ביום האירוע. הכול נמשך אוטומטית מהתיק. בזמן שחסרים אישורים הוא מסומן "טיוטה", גם בהדפסה וגם בהודעה.</p>
   ${chg?`<div class="warnb noprint">שינויים אחרי שהדף הופץ לצוות (גרסה ${ver}). כדאי להפיץ גרסה חדשה.</div>`:''}
@@ -1239,22 +1286,34 @@ function doApprove(id){
 }
 
 /* ---------- סיורים ---------- */
-const TOUR_SLOTS=((VENUE.tours||{}).slots)||['10:00','11:30','13:00','14:30','16:00','17:30'];
-const TOUR_EVENT_LAST=((VENUE.tours||{}).lastOnEventDay)||'14:30';
-const FRI_LAST='13:00';
+/* שעות הסיורים: ברירת המחדל מ-venue.config.js, וכל אולם משנה במסך "שעות סיורים" */
+const hmMin=s=>+s.slice(0,2)*60+ +s.slice(3), minHm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function tourCfg(){ const v=VENUE.tours||{}, base=v.slots||['10:00','11:30','13:00','14:30','16:00','17:30'], c=(D&&D.tourCfg)||null;
+  let slots=base; if(c){ slots=[]; for(let n=hmMin(c.from);n<=hmMin(c.to);n+=c.step) slots.push(minHm(n)) }
+  return {slots, from:c?c.from:base[0], to:c?c.to:base[base.length-1], step:c?c.step:90, fri:(c&&c.fri)||'13:00', ev:(c&&c.ev)||v.lastOnEventDay||'14:30'} }
+function tourHoursSheet(){ const c=tourCfg(), tm=(id,l,v)=>`<label class="fld"><span>${l}</span><input id="${id}" type="time" value="${v}"></label>`;
+  sheet(`<h3>שעות סיורים</h3><p class="lead2">כאן קובעים מתי אפשר לקבוע סיור באולם.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tm('th_from','סיור ראשון',c.from)}${tm('th_to','סיור אחרון',c.to)}</div>
+   <label class="fld"><span>כל כמה זמן</span><select id="th_step">${[[30,'חצי שעה'],[60,'שעה'],[90,'שעה וחצי'],[120,'שעתיים']].map(([n,x])=>`<option value="${n}" ${c.step===n?'selected':''}>${x}</option>`).join('')}</select></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tm('th_fri','ביום שישי עד',c.fri)}${tm('th_ev','ביום של אירוע עד',c.ev)}</div>
+   <small class="ferr" id="th_e"></small>
+   <div class="acts"><button class="btn" data-thsave>שמירה</button><button class="btn s" data-close>ביטול</button></div>`) }
+function tourHoursSave(){ const v=id=>$(id).value, c={from:v('th_from'),to:v('th_to'),step:+v('th_step'),fri:v('th_fri'),ev:v('th_ev')};
+  if(!c.from||!c.to||!c.fri||!c.ev||hmMin(c.to)<hmMin(c.from)){ $('th_e').textContent='בדקו את השעות: הסיור האחרון צריך להיות אחרי הראשון'; return }
+  D.tourCfg=c; save(); closeSheet(); render(); toast('✓ שעות הסיורים נשמרו') }
 let tourWeek=0, BK=null;
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
 function slotInfo(k,tm,ignoreId){
   const date=pd(k), dow=date.getDay();
   if(dow===6) return {k:'closed',why:'שבת'};
   if(date<T0||(diff(k)===0&&tm<=nowHM())) return {k:'past'};
-  if(dow===5&&tm>FRI_LAST) return {k:'closed',why:'ערב שבת'};
+  const cfg=tourCfg(); if(dow===5&&tm>cfg.fri) return {k:'closed',why:'ערב שבת'};
   const c=D.cal[k]; if(c&&c.type==='blocked') return {k:'closed',why:c.label||'חסום'};
-  if(c&&c.type==='booked'&&tm>TOUR_EVENT_LAST) return {k:'closed',why:'אירוע באולם'};
+  if(c&&c.type==='booked'&&tm>cfg.ev) return {k:'closed',why:'אירוע באולם'};
   const t=D.tours.find(x=>x.date===k&&x.time===tm&&!x.done&&x.id!==ignoreId); if(t) return {k:'booked',t};
   return {k:'free'};
 }
-function nextFree(n){ const out=[]; for(let i=0;i<60&&out.length<n;i++){ const k=dk(addD(T0,i)); for(const tm of TOUR_SLOTS){ if(slotInfo(k,tm).k==='free'){ out.push({k,tm}); if(out.length>=n) break } } } return out }
+function nextFree(n){ const out=[]; for(let i=0;i<60&&out.length<n;i++){ const k=dk(addD(T0,i)); for(const tm of tourCfg().slots){ if(slotInfo(k,tm).k==='free'){ out.push({k,tm}); if(out.length>=n) break } } } return out }
 function upcomingTours(){ return D.tours.filter(t=>!t.done&&(t.date>dk(T0)||(t.date===dk(T0)&&t.time>nowHM()))).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1) }
 const tourWhen=t=>{const d=diff(t.date);return (d===0?'היום':d===1?'מחר':pd(t.date).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'short'}))+' · '+t.time};
 const tourMsg=(l,t)=>'היי '+l.names+', מאשרים סיור באולם '+VENUE.name+' '+tourWhen(t).replace(' · ',' בשעה ')+'. מחכים לכם!';
@@ -1263,7 +1322,7 @@ const tourToggle=()=>`<div class="fl" style="margin:0"><button class="${tourMode
 function toursToday(){ const me=(VENUE.contact&&VENUE.contact.name)||'צוות המכירות';
   const td=D.tours.filter(t=>!t.done&&t.date===dk(T0)).sort((a,b)=>a.time<b.time?-1:1), wk=upcomingTours().filter(t=>t.date!==dk(T0)&&diff(t.date)<=6);
   const row=t=>{ const l=lead(t.lead); if(!l) return ''; return `<div class="row" style="flex-wrap:wrap"><b style="font:300 1.6rem var(--serif);min-width:72px">${t.time}</b><div class="tx"><b>${esc(l.names)}</b><small>${esc(t.note||'סיור באולם')} · מקבל אותם: ${esc(me)}</small><small style="display:block">להכין: ${l.q?'ההצעה מוכנה ('+fmt(l.q.total)+')':'ליצור הצעה לפני הסיור'} · תאריך מבוקש: ${l.date?fds(l.date)+' ('+(canUse(l,l.date).ok?'פנוי':'לא פנוי')+')':'לא צוין'}</small></div><a class="btn s" style="padding:7px 14px" target="_blank" rel="noopener" href="${waLink(l,tourMsg(l,t))}">פתיחת הודעה בוואטסאפ</a><button class="btn s" style="padding:7px 14px" data-tourdone="${t.id}">הסיור התקיים</button></div>` };
-  return `<div class="pg"><div class="top"><div><h1>סיורים</h1><p class="sub">מי מגיע היום ומה צריך להכין.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tourToggle()}<button class="btn" data-bk="">+ קביעת סיור</button></div></div>
+  return `<div class="pg"><div class="top"><div><h1>סיורים</h1><p class="sub">מי מגיע היום ומה צריך להכין.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tourToggle()}<button class="btn s" data-th>שעות סיורים</button><button class="btn" data-bk="">+ קביעת סיור</button></div></div>
   <div class="card"><div class="sec-h" style="margin-top:0"><h2>היום</h2><small>${td.length} סיורים</small></div>${td.map(row).join('')||'<div class="empty">אין סיורים היום.</div>'}</div>
   <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>בשבוע הקרוב</h2><small>${wk.length}</small></div>${wk.map(t=>{ const l=lead(t.lead); return l?`<div class="row" data-tour="${t.id}" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${tourWhen(t)}${t.note?' · '+esc(t.note):''}</small></div><span class="tag">${stgName(l)}</span></div>`:'' }).join('')||'<div class="empty">אין סיורים נוספים השבוע.</div>'}</div></div>`;
 }
@@ -1271,11 +1330,11 @@ function toursView(){ if(tourMode==='today') return toursToday();
   const ws=addD(T0,-T0.getDay()+tourWeek*7), days=[0,1,2,3,4,5].map(i=>addD(ws,i));
   const nf=nextFree(3);
   const head=days.map(d=>{ const k=dk(d), c=D.cal[k], l=c&&c.lead?lead(c.lead):null; return `<div class="th ${k===dk(T0)?'td':''}"><b>${d.toLocaleDateString('he-IL',{weekday:'short'})}</b><span>${d.getDate()}/${d.getMonth()+1}</span>${c&&c.type==='booked'?`<em>אירוע: ${esc(l?l.names:'')}</em>`:''}${c&&c.type==='blocked'?`<em>${esc(c.label||'חסום')}</em>`:''}</div>` }).join('');
-  const rows=TOUR_SLOTS.map(tm=>`<div class="tt">${tm}</div>`+days.map(d=>{ const k=dk(d), s=slotInfo(k,tm);
+  const wk0=days.map(dk), rows=[...new Set(tourCfg().slots.concat(D.tours.filter(x=>!x.done&&wk0.includes(x.date)).map(x=>x.time)))].sort().map(tm=>`<div class="tt">${tm}</div>`+days.map(d=>{ const k=dk(d), s=slotInfo(k,tm);
     if(s.k==='booked'){ const l=lead(s.t.lead); return `<div class="tc booked" data-tour="${s.t.id}"><b>${esc(l?l.names:'')}</b><small>${esc(s.t.note||'סיור')}</small></div>` }
     if(s.k==='free') return `<div class="tc free" data-bk="${k}|${tm}"></div>`;
     return `<div class="tc ${s.k}">${s.k==='closed'?`<small>${esc(s.why||'')}</small>`:''}</div>` }).join('')).join('');
-  return `<div class="pg"><div class="top"><div><h1>סיורים</h1><p class="sub">מתי האולם פנוי לסיור ומי כבר קבוע. לחצו על משבצת פנויה כדי לקבוע.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tourToggle()}<button class="btn" data-bk="">+ קביעת סיור</button></div></div>
+  return `<div class="pg"><div class="top"><div><h1>סיורים</h1><p class="sub">מתי האולם פנוי לסיור ומי כבר קבוע. לחצו על משבצת פנויה כדי לקבוע.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tourToggle()}<button class="btn s" data-th>שעות סיורים</button><button class="btn" data-bk="">+ קביעת סיור</button></div></div>
   <div class="card" style="margin-bottom:16px"><div class="sec-h" style="margin-top:0"><h2>הפנוי הקרוב</h2><small>סיור של כשעה</small></div><div class="chips" style="margin-top:0">${nf.map(x=>`<button class="tag" style="border:0;cursor:pointer;font-size:.82rem;padding:6px 14px" data-bk="${x.k}|${x.tm}">${tourWhen({date:x.k,time:x.tm})}</button>`).join('')||'<span class="empty">אין זמנים פנויים בשבועות הקרובים.</span>'}</div></div>
   <div class="cal-h" style="margin-bottom:10px"><button class="nb" data-tw="1" aria-label="שבוע הבא">›</button><h2 style="font-size:1.15rem">${fds(dk(days[0]))} – ${fds(dk(days[5]))} ${tourWeek===0?'<small style="font:300 .85rem var(--sans);color:var(--muted)">· השבוע</small>':''}</h2><button class="nb" data-tw="-1" aria-label="שבוע קודם">‹</button></div>
   <div class="tgw"><div class="tg"><div></div>${head}${rows}</div></div>
@@ -1305,7 +1364,7 @@ function bkRender(){
       av=`<div class="note" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${tg}<span>${tx}: ${fdl(l.date)}<br><small style="display:inline;color:var(--muted)">${esc(p.name)} · ${fmt(p.pp)} למוזמן, מינימום ${p.min}</small></span>${!c?`<button class="btn s" style="padding:5px 12px;font-size:.78rem" data-bkhold="${l.id}">שמירה ל-7 ימים</button>`:''}</div>` } }
   $('bk_av').innerHTML=av;
   const k=BK.date, date=k?pd(k):null;
-  $('bk_slots').innerHTML = !k?'': date.getDay()===6?'<div class="empty">אין סיורים בשבת.</div>':`<div class="fld"><span>שעות ב-${fdl(k)}</span><div class="stg">${TOUR_SLOTS.map(tm=>{ const s=slotInfo(k,tm,BK.tour), ok=s.k==='free'; return `<button class="${BK.time===tm?'on':''}" ${ok?`data-bkslot="${tm}"`:'disabled style="opacity:.35;cursor:default"'}>${tm}${s.k==='booked'?' · תפוס':s.k==='closed'?' · '+esc(s.why):s.k==='past'?' · עבר':''}</button>` }).join('')}</div></div>`;
+  $('bk_slots').innerHTML = !k?'': date.getDay()===6?'<div class="empty">אין סיורים בשבת.</div>':`<div class="fld"><span>שעות ב-${fdl(k)}</span><div class="stg" style="flex-wrap:wrap">${tourCfg().slots.map(tm=>{ const s=slotInfo(k,tm,BK.tour), ok=s.k==='free'; return `<button class="${BK.time===tm?'on':''}" ${ok?`data-bkslot="${tm}"`:'disabled style="opacity:.35;cursor:default"'}>${tm}${s.k==='booked'?' · תפוס':s.k==='closed'?' · '+esc(s.why):s.k==='past'?' · עבר':''}</button>` }).join('')}</div></div>`;
 }
 function bkSave(){
   const l=lead(BK.lead); if(!l||!BK.date||!BK.time){ toast('בחרו זוג, יום ושעה'); return }
@@ -1367,6 +1426,10 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-close]')){ closeSheet(); return }
   if(t.closest('#sheet')===$('sheet')&&t===$('sheet')){ closeSheet(); return }
   if(t.closest('[data-newlead]')){ newLead(); return }
+  if(t.closest('[data-th]')){ tourHoursSheet(); return }
+  if(t.closest('[data-thsave]')){ tourHoursSave(); return }
+  const lm=t.closest('[data-lmode]'); if(lm){ leadMode=lm.dataset.lmode; try{ localStorage.setItem('leadMode',leadMode) }catch(x){} render(); return }
+  const lf=t.closest('[data-lstage]'); if(lf){ leadStage=lf.dataset.lstage; render(); return }
   if(t.closest('[data-savenew]')){ saveLead(null); return }
   const sl=t.closest('[data-savelead]'); if(sl){ saveLead(+sl.dataset.savelead); return }
   const dn=t.closest('[data-done]'); if(dn){ const l=lead(+dn.dataset.done); l.next=null; touch(l,'בוצע: טופל'); save(); render(); toast('✓ סומן כבוצע'); return }
@@ -1452,7 +1515,7 @@ function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.fin
     const sig=JSON.stringify(b.list.map(v=>[v.k,v.n,v.amt])); if(l.vsig!==sig){ const had=(l.vsig&&JSON.parse(l.vsig).length)||0; l.vsig=sig; l.prog.vendors=b.list.map(v=>({c:v.c,n:v.n}));
       if(l.ev){ const old=l.ev.vendors.filter(v=>v.src==='app'), names=b.list.map(v=>v.n); l.ev.vendors=l.ev.vendors.filter(v=>v.src!=='app'&&!names.includes(v.n)).concat(b.list.map(v=>{ const o=old.find(x=>x.k===v.k&&x.n===v.n); return o||{c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0,src:'app',k:v.k} })) }
       hist(l,'עדכון ספקים באפליקציה: '+(b.list.map(v=>v.n).join(', ')||'אין ספקים')); if(b.list.length>had) toast('✓ '+l.names+' סגרו ספק: '+b.list[b.list.length-1].n); else if(b.list.length<had) toast(l.names+' פתחו מחדש ספק באפליקציה') } }
-  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{late:+b.p.late||0,done:+b.p.done||0,tot:+b.p.tot||0,urgent:(b.p.urgent||[]).slice(0,3).map(String),budget:+b.p.budget||0,rsvp:b.p.rsvp||l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||Date.now()) }
+  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{late:+b.p.late||0,done:+b.p.done||0,tot:+b.p.tot||0,urgent:(b.p.urgent||[]).slice(0,3).map(String),rsvp:b.p.rsvp||l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||Date.now()) }
   if(b.evt==='msg'&&b.t&&b.id){ l.msgs=l.msgs||[]; if(!l.msgs.find(m=>String(m.id)===String(b.id))){ l.msgs.push({id:b.id,t:String(b.t).slice(0,600),at:b.ts||Date.now(),done:0}); hist(l,'הודעה מהזוג: '+String(b.t).slice(0,80)); toast('הודעה חדשה מ'+l.names) } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'msg_'+b.id}) }
   if(b.evt==='seating'&&Array.isArray(b.t)){ l.seat={t:b.t.slice(0,60),seated:+b.seated||0,yes:+b.yes||0,at:b.ts||Date.now()}; hist(l,'הזוג שלחו הושבה: '+l.seat.t.length+' שולחנות, '+l.seat.seated+' אורחים'); toast('✓ '+l.names+' שלחו את ההושבה'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'seating'}) }
   if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); toast('✓ '+l.names+' קיבלו את האפליקציה') } if(codeOpen===l.id&&$('sheet').classList.contains('on')) setTimeout(()=>invite(l.id),50) }
