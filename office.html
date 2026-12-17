@@ -446,10 +446,24 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .pg>.hero h1{font-weight:300;text-shadow:0 2px 22px rgba(0,0,0,.35)}
 .pg>.hero small{color:#E6DCC8}
 @media print{.pg>.hero{background:none}}
+
+/* ===== לוח הודעות מהזוגות ===== */
+.h-msgs{margin-top:14px}
+.h-ml{display:grid;gap:8px;max-height:340px;overflow-y:auto}
+.h-msg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--glass-strong);border:1px solid rgba(20,38,61,.08)}
+.h-msg .tx{cursor:pointer;min-width:0}
+.h-msg b{font:500 .95rem var(--sans)}
+.h-msg p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.h-msg small{color:var(--muted)}
+.h-ma{display:flex;gap:8px;flex-wrap:wrap}
+.h-ma .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.h-mob{display:none}
+@media (max-width:900px){.h-mob{display:inline-flex;text-decoration:none}.h-acts{flex-wrap:wrap}}
+@media (max-width:620px){.h-ml{max-height:none}.h-msg{grid-template-columns:auto minmax(0,1fr)}.h-ma{grid-column:1/-1}.h-ma .btn{flex:1}}
 </style>
-<script src="venue.config.js?v=202612051801"></script>
-<script src="offer.js?v=202612051801"></script>
-<script src="sync.js?v=202612051801"></script>
+<script src="venue.config.js?v=202612171902"></script>
+<script src="offer.js?v=202612171902"></script>
+<script src="sync.js?v=202612171902"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
@@ -521,6 +535,8 @@ function seed(){
   leads[6].app='prep'; leads[6].prog={done:11,tot:15,urgent:[],vendors:[{c:'צלם',n:'אורן הצלם'},{c:'DJ',n:'DJ שחר'},{c:'פרחים',n:'סטודיו עלה'}],budget:71,rsvp:{inv:190,yes:150,no:14},final:null,synced:1,active:now-2*DAY};
   leads[7].app='invited'; leads[7].appAt=now-5*DAY;
   [4,5,6,7].forEach(i=>ensureEv(leads[i]));
+  leads[5].msgs=[{id:'d1',t:'היי, אפשר להוסיף עוד שתי מנות טבעוניות?',at:now-.1*DAY,done:0}];
+  leads[6].msgs=[{id:'d2',t:'באיזו שעה הספקים יכולים להגיע ביום האירוע?',at:now-1*DAY,done:0}];
   leads[6].ev.menu.tasting={state:'done',date:dk(addD(T0,-12))}; Object.assign(leads[6].ev.guests,{kids:10,kidsIn:0,reserves:6}); leads[6].ev.menu.special=[{n:'צמחוני',c:10},{n:'ללא גלוטן',c:4}]; leads[6].ev.menu.bar='חבילת בר רגילה'; leads[6].ev.menu.alg={state:'none',text:''}; leads[6].ev.vendors=[{c:'צלם',n:'אורן הצלם',phone:'052-1112223',by:'הזוג',arrive:'17:00',need:'פינת צילום ליד החופה',contact:'מיכל'},{c:'DJ',n:'DJ שחר',phone:'054-3332211',by:'הזוג',arrive:'',need:'חיבור חשמל לבמה',contact:'מיכל'},{c:'פרחים',n:'סטודיו עלה',phone:'050-7778899',by:'האולם',arrive:'15:00',need:'כניסה דרך הדלת האחורית',contact:'מיכל'}];
   leads[5].ev.vendors=[{c:'DJ',n:'ניצן הדי.ג׳יי',phone:'053-4445566',by:'הזוג',arrive:'',need:'',contact:'מיכל'}];
   leads[5].ev.changes=[{id:'c1',n:'שדרוג חבילת הבר',amt:3500,by:'רוני',at:dk(addD(T0,-20))}];
@@ -575,7 +591,7 @@ function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(
 
 /* ---------- ניווט ---------- */
 function nav(){
-  const bg={leads:D.leads.filter(l=>l.stage==='new').length,couples:events().filter(l=>l.stage==='closed'&&cState(l).k!=='ok'||(l.ev&&l.ev.tasks.some(tOver))).length}, bgT={leads:'פניות חדשות שעוד לא טופלו',couples:'אירועים שדורשים טיפול'};
+  const bg={dash:openMsgs().length,leads:D.leads.filter(l=>l.stage==='new').length,couples:events().filter(l=>l.stage==='closed'&&cState(l).k!=='ok'||(l.ev&&l.ev.tasks.some(tOver))).length}, bgT={dash:'הודעות מזוגות שעוד לא טופלו',leads:'פניות חדשות שעוד לא טופלו',couples:'אירועים שדורשים טיפול'};
   $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('');
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
@@ -594,10 +610,15 @@ function todayItems(){
     if(P.nxt&&P.nxt.due){ const d=diff(P.nxt.due); if(d<=14&&l.stage==='closed') add(d<0?'b':'w',l.names,'תשלום '+P.nxt.n+' '+fmt(P.nxt.amt),me,P.nxt.due,'לכספים',()=>{ evTab='fn'; go('couple',l.id) }) }
     if(l.stage==='closed'&&l.app!=='prep') add(l.app==='invited'?'w':'b',l.names,l.app==='invited'?'עוד לא פתחו את האפליקציה':'האפליקציה עוד לא הופעלה',me,dk(T0),'לאירוע',()=>{ evTab='ov'; go('couple',l.id) });
     if(l.app==='prep'){ const st=cState(l); if(st.k==='help') add('b',l.names,'זקוקים לעזרה: '+(quiet(l)>=10?'לא נכנסו לאפליקציה '+quiet(l)+' ימים':l.prog.late>0?l.prog.late+' משימות באיחור ('+(l.prog.urgent[0]||'')+')':l.prog.done+' מתוך '+l.prog.tot+' משימות'),me,dk(T0),'לאירוע',()=>{ evTab='ov'; go('couple',l.id) }) } });
-  D.leads.forEach(l=>(l.msgs||[]).filter(m=>!m.done).forEach(m=>add('b',l.names,'הודעה מהזוג: '+m.t.slice(0,60),me,dk(T0),'לקריאה',()=>{ evTab='ov'; go('couple',l.id) })));
   const seen={}; return it.filter(x=>{ const k=x.who+'|'+x.what; if(seen[k]) return false; seen[k]=1; return true }).sort((a,b)=>(a.sev===b.sev?(a.due<b.due?-1:1):a.sev==='b'?-1:1));
 }
 let ATT=[];
+/* לוח ההודעות: כל ההודעות מהזוגות שעוד לא טופלו, מהחדשה לישנה */
+const openMsgs=()=>D.leads.flatMap(l=>(l.msgs||[]).filter(m=>!m.done).map(m=>({l,m}))).sort((a,b)=>b.m.at-a.m.at);
+function msgBoard(){ const M=openMsgs();
+  return `<div class="card h-msgs in" style="--i:2"><div class="sec-h" style="margin-top:0"><h2>הודעות מהזוגות</h2><small>${M.length?M.length+' ממתינות לטיפול':'אין הודעות חדשות'}</small></div>
+    ${M.length?`<div class="h-ml">${M.map(({l,m})=>`<div class="h-msg"><span class="h-av sm">${esc(ini(l.names))}</span><div class="tx" data-msgopen="${l.id}" role="button" tabindex="0"><b>${esc(l.names)}</b><p>${esc(m.t)}</p><small>${ago(m.at)}</small></div><div class="h-ma"><a class="btn s" target="_blank" rel="noopener" href="${waLink(l,'היי '+l.names+', לגבי ההודעה שלכם: ')}">מענה בוואטסאפ</a><button class="btn s" data-msgdone="${l.id}|${m.id}">טופל</button></div></div>`).join('')}</div>`:'<div class="empty">כשזוג ישלח הודעה מהאפליקציה, היא תופיע כאן.</div>'}
+  </div>`; }
 /* ===== לוח בקרה "הילה" ===== */
 let RNG=6;
 const HM=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
@@ -642,32 +663,26 @@ function dashView(){
   const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
   const kpi=(k,v,lbl,chip,cls,go,i)=>`<div class="h-kpi in" style="--i:${i}" data-v="${go}" role="button" tabindex="0"><div class="h-kt"><span class="h-ic">${ic(k)}</span>${chip?`<span class="h-chip ${cls||''}">${chip}</span>`:''}</div><b data-count>${v}</b><span>${lbl}</span></div>`;
   return `<div class="pg halo">
-  <div class="h-head in" style="--i:0"><div><h1>${gr}, ${esc(VENUE.contact.name)}</h1><p class="sub">${pd(dk(T0)).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})} · ${ATT.length?ATT.length+' דברים לטיפול היום':'הכול מעודכן להיום'}</p></div><div class="h-acts"><button class="btn h-glassbtn" data-bk="">${ic('tour')}קביעת סיור</button><button class="btn h-dark" data-newlead>${ic('plus')}ליד חדש</button></div></div>
+  <div class="h-head in" style="--i:0"><div><h1>${gr}, ${esc(VENUE.contact.name)}</h1><p class="sub">${pd(dk(T0)).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})} · ${ATT.length?ATT.length+' דברים לטיפול היום':'הכול מעודכן להיום'}</p></div><div class="h-acts"><button class="btn h-glassbtn" data-bk="">${ic('tour')}קביעת סיור</button><button class="btn h-dark" data-newlead>${ic('plus')}ליד חדש</button><a class="btn h-glassbtn h-mob" href="flow.html">${ic('quote')}הצעת מחיר</a></div></div>
   <div class="h-top">
     <div class="h-hero in" style="--i:1"><div class="h-sheen"></div>
       <div class="h-hl"><span class="h-k">השבוע ב${esc(VENUE.name)}</span><h2>${up.length?`<em>${up.length} ${up.length===1?'אירוע':'אירועים'}</em> סגורים בשנה הקרובה,`:'עוד אין אירועים סגורים,'}<br>${wkTours?'ו-'+wkTours+(wkTours===1?' סיור':' סיורים')+' השבוע':'והשבוע פנוי לסיורים'}</h2>
-        <div class="h-hs"><div><b data-count>${fmt(revSeries().ag.reduce((a,b)=>a+b,0))}</b><small>הכנסות צפויות בשנה</small></div><div><b>${up[0]?'בעוד '+Math.max(0,diff(up[0].date))+' ימים':'—'}</b><small>${up[0]?'האירוע הבא: '+esc(up[0].names):'האירוע הבא'}</small></div>${due7?`<div><b>${fmt(due7)}</b><small>לגבייה השבוע</small></div>`:`<div><b>${nw}</b><small>פניות חדשות</small></div>`}</div>
-        <div class="h-hb"><button class="h-pill" data-v="couples">לכל האירועים</button><button class="h-pill ghost" data-v="leads">ללידים</button></div></div>
+        <div class="h-hs"><div><b data-count>${fmt(revSeries().ag.reduce((a,b)=>a+b,0))}</b><small>הכנסות צפויות בשנה</small></div><div><b>${up[0]?'בעוד '+Math.max(0,diff(up[0].date))+' ימים':'—'}</b><small>${up[0]?'האירוע הבא: '+esc(up[0].names):'האירוע הבא'}</small></div>${due7?`<div><b>${fmt(due7)}</b><small>לגבייה השבוע</small></div>`:`<div><b>${nw}</b><small>פניות חדשות</small></div>`}</div></div>
       <div class="h-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="78" class="rg0"/>${conv?'':'<!--'}<circle cx="110" cy="110" r="78" class="rg1" stroke-dasharray="${(C*conv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/>${conv?'':'-->'}</svg><div class="h-rc"><b data-count>${conv}%</b><small>שיעור סגירה</small></div>${avs}</div>
     </div>
-    <div class="h-cal in" style="--i:2"><div class="h-ch"><span class="h-day">${T0.getDate()}</span><div><b>${T0.toLocaleDateString('he-IL',{weekday:'long'})}</b><small>${T0.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</small></div><button class="h-icb" data-v="cal" aria-label="ליומן">${ic('cal')}</button></div>
+    <div class="h-cal in" style="--i:2"><div class="h-ch"><span class="h-day">${T0.getDate()}</span><div><b>${T0.toLocaleDateString('he-IL',{weekday:'long'})}</b><small>${T0.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</small></div></div>
       <div class="h-wk">${days}</div>
       <div class="h-nx">${nextItems.map(x=>`<div class="h-ni" ${x.attr} role="button" tabindex="0"><span class="h-tm">${esc(x.tm)}</span><div><b>${x.ttl}</b><small>${x.sub}</small></div></div>`).join('')||'<div class="empty">אין סיורים או אירועים קרובים.</div>'}</div>
       <div class="h-lg"><span><i class="ev"></i>אירוע</span><span><i class="hd"></i>שמור</span><span><i class="tr"></i>סיור</span></div></div>
   </div>
+  ${msgBoard()}
   <div class="h-kpis">${kpi('lead',act.length,'לידים פעילים',nw?'+'+nw+' חדשים':'','up','leads',3)}${kpi('quote',sent,'הצעות ממתינות לתשובה','','','leads',4)}${kpi('ok',appr,'אישרו הצעה, ממתינים למקדמה',appr?'לאשר מקדמה':'','warn','leads',5)}${kpi('ring',open.length,'אירועים פתוחים',inApp?inApp+' באפליקציה':'','','couples',6)}</div>
-  <div class="h-quick">
-    <button class="h-q in" style="--i:7" data-newlead><span class="h-ic">${ic('plus')}</span><span><b>ליד חדש</b><small>${nw} פניות ממתינות</small></span></button>
-    <button class="h-q in" style="--i:8" data-bk=""><span class="h-ic">${ic('tour')}</span><span><b>קביעת סיור</b><small>${wkTours} השבוע</small></span></button>
-    <a class="h-q in" style="--i:9" href="flow.html"><span class="h-ic">${ic('quote')}</span><span><b>הצעת מחיר חדשה</b><small>${sent} פתוחות</small></span></a>
-    <button class="h-q in" style="--i:10" data-v="cal"><span class="h-ic">${ic('cal')}</span><span><b>יומן תאריכים</b><small>${Object.values(D.cal).filter(c=>c.type==='hold').length} תאריכים שמורים</small></span></button>
-  </div>
   <div class="cols">
    <div>
     <div class="card in" style="--i:11"><div class="sec-h" style="margin-top:0"><h2>לטיפול היום</h2><small>${ATT.length} פריטים</small></div>
      ${ATT.slice(0,10).map((a,i)=>`<div class="row" data-att="${i}" role="button" tabindex="0" style="cursor:pointer"><span class="tag ${a.sev}">${a.sev==='b'?'דחוף':'להיום'}</span><div class="tx"><b>${esc(a.who)}</b><small>${esc(a.what)}</small><small style="display:block">אחראי: ${esc(a.owner)} · ${diff(a.due)<0?'באיחור, ':'עד '}${fds(a.due)}</small></div><span class="tag" style="background:var(--accent-soft)">${a.label}</span></div>`).join('')||'<div class="empty">אין כרגע שום דבר לטיפול. הכול מעודכן.</div>'}${ATT.length>10?`<p class="hint" style="margin:10px 0 0">ועוד ${ATT.length-10} פריטים.</p>`:''}
     </div>
-    <div class="card in" style="margin-top:16px;--i:13"><div class="sec-h" style="margin-top:0"><h2>סיורים קרובים</h2><button class="link" data-v="tours">כל הסיורים</button></div>
+    <div class="card in" style="margin-top:16px;--i:13"><div class="sec-h" style="margin-top:0"><h2>סיורים קרובים</h2></div>
      ${tours.slice(0,4).map(x=>{ const l=lead(x.lead); return `<div class="row" data-tour="${x.id}" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${tourWhen(x)}${x.note?' · '+esc(x.note):''}</small></div><span class="tag">${stgName(l)}</span></div>` }).join('')||'<div class="empty">אין סיורים קבועים.</div>'}
     </div>
    </div>
@@ -678,7 +693,7 @@ function dashView(){
       <div class="h-lb" id="hcLb">${g.S.labels.slice(0,RNG).map(x=>'<span>'+x+'</span>').join('')}</div></div>
      <div class="h-lg"><span><i class="ln"></i>מוסכם</span><span><i class="pd"></i>כבר התקבל</span></div>
     </div>
-    <div class="card in" style="margin-top:16px;--i:14"><div class="sec-h" style="margin-top:0"><h2>אירועים קרובים</h2><button class="link" data-v="couples">כל האירועים</button></div>
+    <div class="card in" style="margin-top:16px;--i:14"><div class="sec-h" style="margin-top:0"><h2>אירועים קרובים</h2></div>
      ${ev.filter(l=>l.stage!=='lost').slice(0,4).map(l=>`<div class="row" data-couple="${l.id}" role="button" tabindex="0" style="cursor:pointer"><span class="h-av sm">${esc(ini(l.names))}</span><div class="tx"><b>${esc(l.names)}</b><small>${fdl(l.date)} · ${l.ev?EV_STAGES[l.ev.stage]:'ממתין לסגירה'}</small></div><span class="tag n">${Math.max(0,diff(l.date))} ימים</span></div>`).join('')||'<div class="empty">עוד אין אירועים.</div>'}
     </div>
     <div class="card in" style="margin-top:16px;--i:15"><div class="sec-h" style="margin-top:0"><h2>צינור המכירה</h2><small>סגירה: ${conv}% מהלידים שהתקדמו</small></div>
@@ -1399,6 +1414,7 @@ document.addEventListener('click',e=>{
   const rq=t.closest('[data-reqfinal]'); if(rq){ const l=lead(+rq.dataset.reqfinal), d=diff(finalDue(l)); if(l.app==='prep'){ l.askFinal=Date.now(); hist(l,'נשלחה בקשה לכמות סופית לאפליקציה'); save(); toast('✓ הבקשה נשלחה לאפליקציה של הזוג') } const msg='היי '+l.names+', '+(d<0?'עבר המועד':'בעוד '+d+' ימים')+' צריך למסור לאולם את מספר המוזמנים הסופי. אפשר לעדכן באפליקציה או לענות כאן.';
     sheet(`<h3>בקשת מספר סופי</h3><p class="lead2">${l.app==='prep'?'הבקשה כבר הופיעה באפליקציה של '+esc(l.names)+'. אם רוצים, אפשר לשלוח גם בוואטסאפ:':esc(l.names)}</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
   const sf=t.closest('[data-setfinal]'); if(sf){ const l=lead(+sf.dataset.setfinal); l.prog.final=l.prog.rsvp.yes||l.guests; if(l.ev){ l.ev.guests.final=l.prog.final; syncTasks(l) } touch(l,'התקבל מספר סופי: '+l.prog.final); save(); render(); toast('✓ התקבל מספר סופי: '+l.prog.final); return }
+  const mo=t.closest('[data-msgopen]'); if(mo){ evTab='ov'; go('couple',+mo.dataset.msgopen); return }
   const md=t.closest('[data-msgdone]'); if(md){ const [i,m]=md.dataset.msgdone.split('|'), l=lead(+i), x=(l.msgs||[]).find(z=>String(z.id)===m); if(x){ x.done=1; save(); render(); toast('סומן כטופל') } return }
   const actn=t.closest('[data-actnow]'); if(actn){ actNow(+actn.dataset.actnow); return }
   const iv=t.closest('[data-invite]'); if(iv){ invite(+iv.dataset.invite); return }
