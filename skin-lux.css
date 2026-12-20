@@ -1,0 +1,52 @@
+/* צבעים יוקרתיים בלי זהב: צבע עמוק אחד, לבן וכסף. צבע נבחר בכתובת: ?c=emerald / black / wine */
+html:root{--bar:#0E2B23;--metal:#DCE5E2;--btn:#14463A;--ground:#F5F6F5;--edge:#E1E4E2;--tint:#E9EFEC;--deep:#0E2B23}
+html:root[data-c=black]{--bar:#121214;--metal:#E4E4E8;--btn:#121214;--ground:#F5F5F6;--edge:#E2E2E5;--tint:#ECECEF;--deep:#19191C}
+html:root[data-c=wine]{--bar:#3B0D1C;--metal:#EFDCE0;--btn:#6E1A33;--ground:#F7F5F5;--edge:#E7E0E1;--tint:#F3EAEC;--deep:#4A1224}
+html:root[data-c=petrol]{--bar:#0B3A42;--metal:#D6E8EA;--btn:#0F5661;--ground:#F4F7F7;--edge:#DEE6E7;--tint:#E5F0F1;--deep:#0B3A42}
+html:root[data-c=plum]{--bar:#2E1A38;--metal:#E6DBEC;--btn:#553066;--ground:#F7F5F8;--edge:#E6E1E9;--tint:#F0EAF3;--deep:#2E1A38}
+html:root[data-c=navy]{--bar:#0F1B3D;--metal:#DCE2F2;--btn:#24408E;--ground:#F5F6F9;--edge:#E0E3EC;--tint:#E9EDF7;--deep:#0F1B3D}
+html:root[data-c=cocoa]{--bar:#33221E;--metal:#EBDDD8;--btn:#8A4434;--ground:#F7F5F4;--edge:#E7E1DF;--tint:#F2EAE7;--deep:#33221E}
+html:root{--accent:var(--deep)!important;--accent-deep:var(--deep)!important;--accent-soft:var(--tint)!important;--night:var(--deep)!important;--night2:var(--deep)!important;--line:var(--edge)!important;--cream:var(--ground)!important;--go:var(--btn)!important;--gold:var(--btn)!important}
+html:root body{background:var(--ground)!important}
+
+/* כותרות בגופן קלאסי */
+h1,.pg>.hero h1,aside .brand b,.hhd .hi,.hi,.vn,.sec-h h2,.card h2{font-family:'Noto Serif Hebrew',serif!important;font-weight:600!important;color:var(--deep)}
+aside .brand b,.pg>.hero h1{color:#fff!important}
+
+/* פס עליון עם קו מתכתי דק */
+@media (min-width:901px){
+  .app>aside{background:var(--bar)!important;border-bottom:2px solid var(--metal)!important;height:62px!important}
+  aside .brand b{color:var(--metal)!important;font-size:1.3rem!important}
+  aside .nv.on{background:transparent!important;color:var(--metal)!important;border-radius:0!important;box-shadow:inset 0 -2px 0 var(--metal)!important}
+  aside .nv .bd{background:var(--metal)!important;color:var(--bar)!important}
+}
+aside .newq,.btn.h-dark,.btn.pri,.btn.primary,.btn.gold{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important}
+.btn,.btn.h-glassbtn{border-color:#D3D4D6!important;border-radius:4px!important}
+.card,.h-kpis,.h-hero,.h-cal{border-color:var(--edge)!important;border-radius:4px!important}
+.pg.halo .h-kpis .h-kpi:first-child{background:var(--deep)!important}
+.pg.halo .h-kpis .h-kpi:first-child>b{color:var(--metal)!important}
+.h-hs b{color:var(--deep)!important}
+.lboard .col h3{background:var(--deep)!important}
+.h-wk i,.h-lg i.tr{filter:saturate(.8)}
+
+/* אפליקציית הזוג */
+header.bar{background:var(--bar)!important;border-bottom:2px solid var(--metal)!important}
+header.bar .vn{color:var(--metal)!important}
+header.bar .av{background:var(--metal)!important;color:var(--bar)!important}
+.night,.night.ph{background:var(--deep)!important;border-radius:8px!important}
+.night *{color:#F4F4F6!important}
+.night .ring b{color:var(--metal)!important;font-family:'Noto Serif Hebrew',serif!important}
+.night .pills em{background:rgba(255,255,255,.1)!important}
+.night .prog .bb{background:rgba(255,255,255,.18)!important}
+.night .prog .bb>*{background:var(--metal)!important}
+.coach,.card,.bud{border-radius:8px!important}
+nav.tabs{border-top:2px solid var(--metal)!important}
+nav.tabs .tb.on{color:var(--btn)!important}
+
+/* בלי זהב וצהוב בשום מקום */
+aside .newq{background:#fff!important;border-color:#fff!important;color:var(--deep)!important}
+.tag.w,.h-chip.warn{background:#F9E1DA!important;color:#8E3620!important}
+.h-wk i.tr,.h-lg i.tr{background:#8C9096!important}
+.h-wk i.hd,.h-lg i.ev,.h-wk i.ev{filter:none}
+nav.tabs .tb.on{color:var(--deep)!important}
+.badge,nav.tabs i{background-color:var(--btn)}

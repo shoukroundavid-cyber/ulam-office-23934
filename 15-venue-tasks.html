@@ -12,7 +12,7 @@
 :root{
   color-scheme:light;
   --cream:#FAF7F2; --paper:#FFFFFF; --sand:#F0EAE0; --ink:#23262B; --muted:#7C8189; --line:#E6DFD2;
-  --accent:#5E88A3; --accent-deep:#46687F; --accent-soft:#E7EFF4; --night:#14263d; --warn:#8A6A3D; --warn-soft:#F6EEDF;
+  --accent:#15707C; --accent-deep:#0F5661; --accent-soft:#E7EFF4; --night:#14263d; --warn:#A4533D; --warn-soft:#F6EEDF;
   --serif:'Frank Ruhl Libre',Georgia,serif; --sans:'Heebo',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -42,7 +42,7 @@ h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 10px}
 .pr .row{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-bottom:7px}
 .pr .row b{color:var(--ink);font-weight:500}
 .bar{height:7px;border-radius:99px;background:var(--sand);overflow:hidden}
-.bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,#8DB3CB,#46687F)}
+.bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,#7FB3B8,#0F5661)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .chips em{font:500 .76rem var(--sans);font-style:normal;border-radius:999px;padding:3px 11px;background:var(--warn-soft);color:var(--warn)}
 .chips em.v{background:var(--accent-soft);color:var(--accent-deep)}
@@ -68,7 +68,7 @@ h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 10px}
    2. טבעת פוקוס למקלדת, ותמיכה ב"הפחתת תנועה"
    3. מספרים ברוחב קבוע, פס גלילה דק, משוב לחיצה עדין
    4. נגיעת זהב שמפניה בכרטיסים הכהים */
-:root{--gold:#C9A46A;--gold-soft:rgba(201,164,106,.22);--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--gold:#7FB3B8;--gold-soft:rgba(127,179,184,.22);--ease:cubic-bezier(.2,.7,.2,1)}
 body{font-weight:400;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--accent-soft);color:var(--ink)}
 *{scrollbar-width:thin;scrollbar-color:rgba(35,38,43,.18) transparent}
@@ -82,8 +82,10 @@ button[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed}
 /* ===== Benham לכל המסכים ===== */
 body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/hall-chandeliers.jpg") center/cover;filter:blur(26px);opacity:.22;pointer-events:none}
 </style>
-<script src="venue.config.js?v=202612172049"></script>
-<script src="offer.js?v=202612172049"></script>
+<script src="venue.config.js?v=202612201221"></script>
+<script src="offer.js?v=202612201221"></script>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages-venue.css?v=202612201221">
 </head>
 <body>
 <header class="top"><div class="vn" id="vn"></div><div class="who">מסך ניהול · <b>מעקב משימות</b></div></header>

@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* מצגת מכירה לאולמות, בהשראת Benham Park: צילום במסך מלא, מעברים מתמוססים, זכוכית, כחול-לילה, ורוד עדין וזהב */
-:root{--night:#0b1626;--navy:#14263d;--navy2:#27466a;--cream:#FAF7F2;--blush:#FBEEEB;--ink:#1d2430;--muted:#5F656E;--gold:#C9A46A;--gold2:#E6C98F;--accent:#5E88A3;
+:root{--night:#0b1626;--navy:#14263d;--navy2:#27466a;--cream:#FAF7F2;--blush:#FBEEEB;--ink:#1d2430;--muted:#5F656E;--gold:#7FB3B8;--gold2:#BFE0E2;--accent:#15707C;
 --serif:'Frank Ruhl Libre',Georgia,serif;--sans:'Heebo',system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1);
 --glass:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.06));--glass-l:linear-gradient(155deg,rgba(255,255,255,.88),rgba(255,255,255,.66))}
 *{box-sizing:border-box}
@@ -28,13 +28,13 @@ html,body{margin:0;height:100%;background:var(--night);color:#fff;font:400 16px/
 .in{position:relative;z-index:2;width:min(1180px,100%);padding:calc(70px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));max-height:100%;overflow-y:auto;scrollbar-width:none}
 .in::-webkit-scrollbar{display:none}
 .c{text-align:center;display:grid;justify-items:center}
-.kick{display:inline-block;font:500 .85rem var(--sans);color:var(--gold2);border:1px solid rgba(201,164,106,.45);background:rgba(201,164,106,.12);border-radius:999px;padding:5px 14px}
-.light .kick{color:#8a6a35;background:rgba(201,164,106,.14)}
+.kick{display:inline-block;font:500 .85rem var(--sans);color:var(--gold2);border:1px solid rgba(127,179,184,.45);background:rgba(127,179,184,.12);border-radius:999px;padding:5px 14px}
+.light .kick{color:#0F5661;background:rgba(127,179,184,.14)}
 h1,h2{font-family:var(--serif);font-weight:300;margin:16px 0 0;text-wrap:balance;line-height:1.1}
 h1{font-size:clamp(2.6rem,6.2vw,5.2rem)}
 h2{font-size:clamp(2rem,4.4vw,3.4rem)}
 h1 em,h2 em{font-style:normal;color:var(--gold2)}
-.light h2 em{color:#9a7740}
+.light h2 em{color:#0F5661}
 .rule{width:70px;height:1px;background:var(--gold);margin:22px auto 0;opacity:.9}
 .lead{max-width:640px;margin:18px auto 0;font:300 clamp(1.05rem,1.8vw,1.3rem)/1.6 var(--sans);color:#E8E1D4}
 .light .lead{color:var(--muted)}
@@ -71,7 +71,7 @@ h1 em,h2 em{font-style:normal;color:var(--gold2)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px;width:100%;position:relative}
 .steps::before{content:"";position:absolute;top:28px;inset-inline:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
 .stp{position:relative;text-align:center}
-.stp i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:50%;font:400 1.4rem var(--serif);font-style:normal;color:var(--night);background:linear-gradient(155deg,#F3E3C2,#C9A46A);box-shadow:0 10px 30px -10px rgba(201,164,106,.7)}
+.stp i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:50%;font:400 1.4rem var(--serif);font-style:normal;color:var(--night);background:linear-gradient(155deg,#F3E3C2,#7FB3B8);box-shadow:0 10px 30px -10px rgba(127,179,184,.7)}
 .stp b{display:block;font:500 1.05rem var(--sans)}
 .stp p{margin:6px auto 0;max-width:220px;font-size:.92rem;color:rgba(255,255,255,.75)}
 /* מספרים */
@@ -85,7 +85,7 @@ h1 em,h2 em{font-style:normal;color:var(--gold2)}
 .price .pt{font:500 .95rem var(--sans);color:var(--muted)}
 .price .pv{font:300 2.6rem/1.1 var(--serif);margin:8px 0 4px;color:var(--navy)}
 .price .pv small{font:400 .95rem var(--sans);color:var(--muted)}
-.price.hot{border:1px solid var(--gold);box-shadow:0 24px 60px -24px rgba(201,164,106,.55),inset 0 1px 0 #fff}
+.price.hot{border:1px solid var(--gold);box-shadow:0 24px 60px -24px rgba(127,179,184,.55),inset 0 1px 0 #fff}
 .price .rib{position:absolute;top:-12px;inset-inline-start:18px;font:500 .78rem var(--sans);background:var(--navy);color:#fff;border-radius:999px;padding:4px 12px}
 /* ניווט */
 .top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));pointer-events:none}
@@ -240,7 +240,7 @@ body.lt .dots button{background:rgba(20,38,61,.2)}body.lt .dots button.on{backgr
 
 <div class="ctl"><button class="nb" id="prev" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><div class="dots" id="dots"></div><button class="nb" id="next" aria-label="הבא"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
 
-<script src="venue.config.js?v=202612172049"></script>
+<script src="venue.config.js?v=202612201221"></script>
 <script>
 /* ניווט במצגת: חצים, לחיצה, החלקה, נקודות. במצגת בעברית "הבא" הוא חץ שמאלה */
 (function(){

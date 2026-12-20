@@ -1,0 +1,8 @@
+/* שאר מסכי האולם: ירוק-כחול */
+html:root{--deep:#0B3A42!important;--mid:#0F5661;--accent:#0B3A42!important;--accent-deep:#0B3A42!important;--accent-soft:#E5F0F1!important;--night:#0B3A42!important;--cream:#F4F7F7!important;--line:#DEE6E7!important;--edge:#DEE6E7;--gold:#0F5661!important;--serif:'Noto Serif Hebrew',serif!important;--sans:'Assistant',system-ui,sans-serif!important}
+body{font-family:'Assistant',system-ui,sans-serif!important}
+h1,h2,h3,.vn{font-family:'Noto Serif Hebrew',serif!important;font-weight:600!important;color:var(--deep)}
+.btn{border-radius:8px!important;box-shadow:none!important;font-weight:700}
+.btn:not(.s){background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
+.btn.s{background:transparent!important;color:var(--deep)!important;border:1px solid var(--deep)!important}
+.card,.box,.tk,.sc,.cp{border-radius:12px!important;box-shadow:none!important;border-color:var(--edge)!important}h1.cv-venue{color:#fff!important}

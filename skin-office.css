@@ -1,0 +1,105 @@
+/* שכבת עיצוב בלבד: פס עליון, שלבי מכירה, שורות כמו טבלה. לא משנה תוכן או פעולות */
+:root{--cream:#F3F3F1;--paper:#fff;--sand:#EDEDEA;--ink:#1D2321;--muted:#6B726F;--line:#E2E3DF;--accent:#1F5C4C;--accent-deep:#1F5C4C;--accent-soft:#E6EFEB;--night:#1C332D;--night2:#1C332D;--go:#D4553A;
+--serif:'Assistant',system-ui,sans-serif;--sans:'Assistant',system-ui,sans-serif;--shadow-sm:none;--shadow-md:none;--shadow-lg:none;--shadow-btn:none;--gold:#1F5C4C}
+html,body{background:var(--cream)!important;background-image:none!important}
+body{font-family:var(--sans)!important;font-size:15px}
+body::before,body::after,.h-sheen,.tind,.h-hero::before,.h-hero::after{display:none!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+.app,main,#view,.pg{background:none!important}
+
+/* כפתורים, כרטיסים, תגיות */
+.btn,.newq,.nv,.h-seg,.h-seg button,.lchips button,.lr .lr-stage,.back,input,select,textarea{border-radius:6px!important}
+.btn,.btn.h-glassbtn{background:#fff!important;color:var(--ink)!important;border:1px solid #CFD2CD!important;font-weight:600}
+.btn.h-dark,.btn.pri,.btn.primary{background:var(--go)!important;border-color:var(--go)!important;color:#fff!important}
+.card,.h-kpi,.h-cal,.h-hero,.col,.cal,.lr,.lead,.sheet .box{border-radius:8px!important;background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+h1,h2,h3,.sec-h h2,.pg>.hero h1{font-family:var(--sans)!important;font-weight:700!important;letter-spacing:0!important}
+h1{font-size:1.55rem!important}
+.sec-h h2{font-size:1.05rem!important}
+.tag,.h-chip,.h-k{border-radius:99px!important;font-weight:700;font-size:.76rem!important;padding:2px 10px!important;background:#ECEDEA!important;color:#4A514E!important;border:0!important}
+.tag.b{background:#FBDCD9!important;color:#9C2A20!important}
+.tag.w,.h-chip.warn{background:#FCEBB0!important;color:#6E5200!important}
+.h-chip.up{background:#CDEFD9!important;color:#17633A!important}
+.row,.cl-row{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--line)!important;padding:10px 2px!important;margin:0!important}
+.h-av{border-radius:50%!important;background:var(--night)!important;color:#fff!important;border:0!important;font-weight:700}
+
+/* חיפוש */
+.gs input{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important;height:40px}
+
+/* לוח בקרה */
+.pg.halo{display:flex;flex-direction:column;gap:12px}
+.pg.halo>*{margin:0!important}
+.pg.halo .h-head{order:0}
+.h-kpis{order:1;display:grid;grid-template-columns:repeat(4,1fr)!important;gap:0!important;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.h-kpi{border:0!important;border-radius:0!important;border-inline-start:1px solid var(--line)!important;padding:12px 18px!important;display:grid!important;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;position:relative}
+.h-kpi:first-child{border-inline-start:0!important;background:var(--night)!important;color:#fff}
+.h-kpi:first-child *{color:#fff}
+.h-kpi:first-child .h-chip{background:rgba(255,255,255,.18)!important}
+.h-kpi .h-kt{grid-column:1/-1;order:2;justify-content:flex-start;margin:0!important;min-height:0}
+.h-kpi .h-ic{display:none!important}
+.h-kpi>b{font:800 1.6rem var(--sans)!important;margin:0!important}
+.h-kpi>span{margin:0!important;font-weight:600;font-size:.9rem}
+.pg.halo .h-msgs{order:2}
+.h-ml{gap:0!important}
+.h-msg{border-radius:0!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important;padding:8px 2px!important}
+.h-msg .h-av{width:34px;height:34px}
+.h-ma .btn{min-height:34px!important;padding:5px 14px!important;font-size:.85rem}
+.pg.halo .h-top{order:3;gap:12px!important}
+.h-hero{color:var(--ink)!important;grid-template-columns:1fr!important;padding:18px 20px!important;align-content:start}
+.h-hero h2,.h-hero h2 em{color:var(--ink)!important;font:700 1.15rem/1.5 var(--sans)!important;margin-top:8px!important}
+.h-ring{display:none!important}
+.h-hs{display:flex!important;gap:0!important;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.h-hs>div{padding-inline-end:28px}
+.h-hs b{color:var(--ink)!important;font:800 1.35rem var(--sans)!important;display:block}
+.h-hs small{color:var(--muted)!important}
+.h-day{border-radius:6px!important;background:var(--night)!important}
+.h-wk>div,.h-ni,.h-tm{border-radius:6px!important;box-shadow:none!important}
+.h-ni{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+.h-wk>.td{background:var(--accent-soft)!important}
+.pg.halo .cols{order:4;gap:12px!important}
+.cols .card{margin-bottom:0}
+#hcG stop{stop-color:#1F5C4C}
+.fun .bar i{background:var(--accent)!important}
+
+/* יומן ולידים */
+.dc{border-radius:4px!important}
+.lboard .col{background:#EDEDEA!important}
+.lboard .col h3{background:var(--night)!important;border-radius:6px 6px 0 0!important;font-size:1rem!important}
+
+/* תיק אירוע: בלי תמונת רקע וגרדיאנט */
+.pg>.hero{background:var(--night)!important;min-height:0!important;border-radius:8px!important;box-shadow:none!important}
+
+/* פס עליון במחשב */
+@media (min-width:901px){
+.app{display:block!important}
+.app>aside{position:sticky!important;top:0!important;z-index:40;width:100%!important;height:56px!important;margin:0!important;padding:0 24px!important;display:flex!important;flex-direction:row!important;align-items:center;gap:22px;background:var(--night)!important;border:0!important;border-radius:0!important}
+aside .brand{margin:0!important;padding:0!important;color:#fff}
+aside .brand b{color:#fff!important;font:800 1.15rem var(--sans)!important;white-space:nowrap}
+aside .brand small,aside .foot{display:none!important}
+aside .nav{display:flex!important;flex-direction:row!important;gap:4px!important;margin:0!important}
+aside .nv{width:auto!important;color:#D5DEDB!important;background:none!important;box-shadow:none!important;padding:8px 14px!important;white-space:nowrap}
+aside .nv.on{background:rgba(255,255,255,.15)!important;color:#fff!important}
+aside .nv .bd{background:var(--go)!important;color:#fff!important;margin-inline-start:6px}
+aside .newq{margin:0!important;margin-inline-start:auto!important;width:auto!important;background:var(--go)!important;color:#fff!important;padding:8px 16px!important;box-shadow:none!important;white-space:nowrap}
+.app>main{max-width:1280px;margin:0 auto!important;padding:16px 24px 40px!important}
+.gs{max-width:360px;margin-inline-start:0!important}
+}
+@media (max-width:900px){
+.h-kpis{grid-template-columns:1fr 1fr!important}
+.h-kpi{border-top:1px solid var(--line)!important}
+.app>aside{background:#fff!important;border-radius:0!important;border-top:1px solid var(--line)!important}
+}
+:root:root{--cream:#F4F5F4;--sand:#ECEDEB}
+html:root body{background:#F4F5F4!important}
+.pg.halo .h-kpis .h-kpi:first-child .h-chip{color:#fff!important;background:rgba(255,255,255,.2)!important}
+
+/* רשימת אירועים כטבלה אחת, ופינות ישרות בכל מקום */
+.clist{gap:0!important;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.clist .cp{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;margin:0!important;padding-block:10px!important}
+.clist .cp:first-child{border-top:0!important}
+.cp .dn{font-family:var(--sans)!important;font-weight:800}
+.fl button,.chips button,[class*="slot"],.sl,.tg button{border-radius:6px!important}
+.pg button,.pg td,.pg [role="button"]{border-radius:6px}
+.clist .cp[role="button"]{border-radius:0!important}
+
+/* גוברים על צבעי האולם שנקבעים מתוך venue.config */
+html:root{--accent:#1F5C4C!important;--accent-deep:#1F5C4C!important;--accent-soft:#E6EFEB!important;--cream:#F2F2F4!important;--ink:#17191A!important;--serif:'Assistant',system-ui,sans-serif!important;--sans:'Assistant',system-ui,sans-serif!important}
