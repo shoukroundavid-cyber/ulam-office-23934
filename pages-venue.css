@@ -6,3 +6,5 @@ h1,h2,h3,.vn{font-family:'Noto Serif Hebrew',serif!important;font-weight:600!imp
 .btn:not(.s){background:var(--deep)!important;border-color:var(--deep)!important;color:#fff!important}
 .btn.s{background:transparent!important;color:var(--deep)!important;border:1px solid var(--deep)!important}
 .card,.box,.tk,.sc,.cp{border-radius:12px!important;box-shadow:none!important;border-color:var(--edge)!important}h1.cv-venue{color:#fff!important}
+
+html:root{--muted:#4A5659!important}

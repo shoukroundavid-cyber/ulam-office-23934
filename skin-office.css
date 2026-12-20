@@ -103,3 +103,7 @@ html:root body{background:#F4F5F4!important}
 
 /* גוברים על צבעי האולם שנקבעים מתוך venue.config */
 html:root{--accent:#1F5C4C!important;--accent-deep:#1F5C4C!important;--accent-soft:#E6EFEB!important;--cream:#F2F2F4!important;--ink:#17191A!important;--serif:'Assistant',system-ui,sans-serif!important;--sans:'Assistant',system-ui,sans-serif!important}
+
+/* כתב משני כהה יותר */
+html:root{--muted:#4A5659!important}
+.lst{color:#22393D!important}

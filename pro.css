@@ -156,3 +156,5 @@ h2,.sec-h h2,.card h2{font-family:var(--sans)!important;font-weight:800!importan
 .ltab tbody tr:hover,.ltab tbody tr.sel{background:var(--tint,#E5F0F1)}
 .ltab td{background:transparent!important}
 @media (max-width:760px){.lchips{flex-wrap:nowrap!important;overflow-x:auto!important}}
+
+@media (max-width:900px){.lst,.lfil .link{min-height:38px}.ltab .c-ac a{padding:9px 14px}}
