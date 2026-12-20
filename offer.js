@@ -58,12 +58,17 @@ window.Offer = (function(){
       S.kashrut||'', S.hours.start,S.hours.chup,S.hours.end, m2c(S.hours.extraMode),
       OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join('')]));
   }
+  /* הקישור מגיע מבחוץ: כל שדה נבדק, ומה שלא תקין חוזר לברירת המחדל */
+  const txt = v => String(v==null?'':v).slice(0,80).replace(/[<>"`]/g,c=>({'<':'‹','>':'›','"':'״','`':'׳'}[c]));
+  const num = (v,lo,hi,df) => { const n=Math.round(Number(v)); return (typeof v==='number'||typeof v==='string')&&isFinite(n)?Math.min(hi,Math.max(lo,n)):df };
+  const hm = (v,df) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(v)?String(v):df;
   function unpack(str){
-    const a=JSON.parse(unb64(str)); const S=clone(DEF);
-    S.couple.names=a[0]; S.date=a[1]; S.guests=a[2]; S.reserve=a[3];
-    MENU.forEach((m,i)=>{ S.menu[m.id]={n:a[4][i],mode:c2m(a[5][i])}; });
-    S.kashrut=a[6]||null; S.hours={start:a[7],chup:a[8],end:a[9],extraMode:c2m(a[10])};
-    OPTS.forEach((o,i)=>{ S.opts[o.id]=c2m(a[11][i]); }); S.ups=UPS.filter((u,i)=>a[12][i]==='1').map(u=>u.id);
+    const a=JSON.parse(unb64(str)); if(!Array.isArray(a)) throw new Error('bad offer'); const S=clone(DEF);
+    S.couple.names=txt(a[0]); if(/^\d{4}-\d{2}-\d{2}$/.test(a[1])) S.date=String(a[1]); S.guests=num(a[2],1,5000,DEF.guests); S.reserve=num(a[3],0,1000,DEF.reserve);
+    const n=Array.isArray(a[4])?a[4]:[], md=String(a[5]||''), od=String(a[11]||''), ud=String(a[12]||'');
+    MENU.forEach((m,i)=>{ S.menu[m.id]={n:num(n[i],0,50,m.base),mode:c2m(md[i])}; });
+    S.kashrut=KASH.some(k=>k.id===a[6])?a[6]:null; S.hours={start:hm(a[7],DEF.hours.start),chup:hm(a[8],DEF.hours.chup),end:hm(a[9],DEF.hours.end),extraMode:c2m(a[10])};
+    OPTS.forEach((o,i)=>{ S.opts[o.id]=c2m(od[i]); }); S.ups=UPS.filter((u,i)=>ud[i]==='1').map(u=>u.id);
     return S;
   }
   /* אחסון: localStorage, ואם הוא חסום (קובץ בודד שנפתח מוואטסאפ) נשמר בזיכרון של דף הזרימה */

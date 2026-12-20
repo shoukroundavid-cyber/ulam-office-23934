@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>המשרד</title>
@@ -492,16 +492,16 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612201254"></script>
-<script src="offer.js?v=202612201254"></script>
-<script src="sync.js?v=202612201254"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="venue.config.js?v=202612201316"></script>
+<script src="offer.js?v=202612201316"></script>
+<script src="sync.js?v=202612201316"></script>
+<script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612201254">
+<link rel="stylesheet" href="skin-office.css?v=202612201316">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612201254">
+<link rel="stylesheet" href="skin-lux.css?v=202612201316">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612201254">
+<link rel="stylesheet" href="pro.css?v=202612201316">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -961,11 +961,11 @@ function appCards(l){
     <div class="row" style="padding:2px 0"><div class="tx"><b>${p.synced?p.done+' מתוך '+p.tot+' משימות':'ממתינים שהזוג יפתחו את האפליקציה'}</b><small>${p.synced?'נכנסו לאפליקציה לאחרונה '+ago(p.active):'הנתונים יתעדכנו כאן לבד ברגע שיפתחו אותה'}</small></div><b class="big" style="font:300 1.8rem var(--serif)">${pc}%</b></div>
     <div class="pb ${st.k==='help'?'w':'ok'}"><i style="width:${pc}%"></i></div>
     <div class="chips">${p.late?`<span class="tag b">${p.late} משימות באיחור</span>`:''}${p.urgent.map(u=>`<span class="tag b">דחוף: ${esc(u)}</span>`).join('')||(p.synced?'<span class="tag o">אין משימות דחופות</span>':'')}</div>
-    <div class="acts"><button class="btn" data-remind="${l.id}">שליחת תזכורת</button><button class="btn s" data-sug="${l.id}">הצעת ספק</button></div></div>
+    <div class="acts"><button class="btn" data-remind="${l.id}">שליחת תזכורת</button><button class="btn s" data-sug="${l.id}">הצעת ספק</button><button class="btn s" data-newcode="${l.id}">קוד חדש לזוג</button></div></div>
    <div class="card"><div class="sec-h" style="margin-top:0"><h2>אישורי הגעה</h2><small>${p.final?'מספר סופי התקבל':'מספר סופי עד '+fds(finalDue(l))}</small></div>
     ${p.rsvp.inv?`<div class="mini"><div><b>${p.rsvp.yes}</b><small>מגיעים</small></div><div><b>${p.rsvp.no}</b><small>לא מגיעים</small></div><div><b>${pend}</b><small>לא ענו</small></div></div>`:'<div class="empty">עוד לא נשלחו הזמנות.</div>'}
     ${p.final?`<div class="row"><span class="tag o">התקבל</span><div class="tx"><b>מספר סופי: ${p.final} מוזמנים</b></div></div>`:`<div class="row"><span class="tag ${fdd<=7?'b':fdd<=21?'w':''}">${fdd<0?'המועד עבר':'בעוד '+fdd+' ימים'}</span><div class="tx"><small>המספר הסופי נמסר לאולם עד 10 ימים לפני האירוע.</small></div></div><div class="acts"><button class="btn s" data-reqfinal="${l.id}">בקשת מספר סופי</button>${DEMO?`<button class="btn s" data-setfinal="${l.id}">הדמיה: התקבל מספר סופי</button>`:''}</div>`}</div>
-   ${msgCard(l)}${l.seat?`<div class="card"><div class="sec-h" style="margin-top:0"><h2>הושבה מהזוג</h2><small>התקבלה ${ago(l.seat.at)}</small></div><div class="row"><div class="tx"><b>${l.seat.t.length} שולחנות · ${l.seat.seated} מתוך ${l.seat.yes} אורחים הושבו</b></div></div><div class="chips">${l.seat.t.map(x=>`<span class="tag">שולחן ${x[0]}: ${x[1]}${x[2]?' · '+esc(x[2]):''}</span>`).join('')}</div></div>`:''}<div class="card"><div class="sec-h" style="margin-top:0"><h2>ספקים שנסגרו</h2><small>${p.vendors.length}</small></div>
+   ${msgCard(l)}${l.seat?`<div class="card"><div class="sec-h" style="margin-top:0"><h2>הושבה מהזוג</h2><small>התקבלה ${ago(l.seat.at)}</small></div><div class="row"><div class="tx"><b>${l.seat.t.length} שולחנות · ${l.seat.seated} מתוך ${l.seat.yes} אורחים הושבו</b></div></div><div class="chips">${l.seat.t.map(x=>`<span class="tag">שולחן ${esc(x[0])}: ${esc(x[1])}${x[2]?' · '+esc(x[2]):''}</span>`).join('')}</div></div>`:''}<div class="card"><div class="sec-h" style="margin-top:0"><h2>ספקים שנסגרו</h2><small>${p.vendors.length}</small></div>
     ${p.vendors.length?p.vendors.map(v=>`<div class="row"><span class="tag">${esc(v.c)}</span><div class="tx"><b>${esc(v.n)}</b></div></div>`).join(''):'<div class="empty">עוד לא נסגרו ספקים דרך האפליקציה.</div>'}</div>`;
 }
 function afterClose(id){
@@ -1544,6 +1544,8 @@ document.addEventListener('click',e=>{
   const sf=t.closest('[data-setfinal]'); if(sf){ const l=lead(+sf.dataset.setfinal); l.prog.final=l.prog.rsvp.yes||l.guests; if(l.ev){ l.ev.guests.final=l.prog.final; syncTasks(l) } touch(l,'התקבל מספר סופי: '+l.prog.final); save(); render(); toast('✓ התקבל מספר סופי: '+l.prog.final); return }
   const mo=t.closest('[data-msgopen]'); if(mo){ evTab='ov'; go('couple',+mo.dataset.msgopen); return }
   const md=t.closest('[data-msgdone]'); if(md){ const [i,m]=md.dataset.msgdone.split('|'), l=lead(+i), x=(l.msgs||[]).find(z=>String(z.id)===m); if(x){ x.done=1; save(); render(); toast('סומן כטופל') } return }
+  const nc=t.closest('[data-newcode]'); if(nc){ const l=lead(+nc.dataset.newcode); sheet(`<h3>קוד חדש ל${esc(l.names)}</h3><p class="lead2">מתאים כשהזוג החליפו טלפון, התנתקו, או כשהקוד הגיע לאדם אחר. הקוד הישן יפסיק לעבוד, וכל מי שמחובר איתו יתנתק מהאולם.</p><div class="acts"><button class="btn" data-newcodego="${l.id}">יצירת קוד חדש</button><button class="btn s" data-close>ביטול</button></div>`); return }
+  const ng=t.closest('[data-newcodego]'); if(ng){ const l=lead(+ng.dataset.newcodego); l.cid=newCode(); l.ackd=0; l.infoSig=''; l.vsig=''; hist(l,'נוצר קוד חדש לאפליקציה'); actNow(l.id); return }
   const actn=t.closest('[data-actnow]'); if(actn){ actNow(+actn.dataset.actnow); return }
   const iv=t.closest('[data-invite]'); if(iv){ invite(+iv.dataset.invite); return }
   const cy=t.closest('[data-copy]'); if(cy){ try{ navigator.clipboard.writeText(cy.dataset.copy); toast('הועתק') }catch(x){ toast('לא ניתן להעתיק, סמנו ידנית') } return }
@@ -1568,21 +1570,21 @@ function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date|
 function venueListen(){ const c=liveCids(), k=c.slice().sort().join(','); if(SUB&&SUB.key===k) return; if(SUB) SUB.close(); SUB=c.length?CoupleSync.listen(c,onCoupleMsg):null }
 function changed(){ save(); clearTimeout(rT); rT=setTimeout(()=>{ const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='q'&&a.id!=='gs'){ rPend=true; return } render() },150) }
 document.addEventListener('focusout',()=>{ if(rPend){ rPend=false; setTimeout(()=>{ const a=document.activeElement; if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); else rPend=true },250) } });
-function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return;
+function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return; b.ts=Math.min(+b.ts||0,Date.now()+600000);
   /* הודעות שכבר טופלו לפני טעינת הדף לא מטופלות שוב. הודעות חדשות מטופלות גם אם הגיעו בסדר הפוך */
   if(!(l.id in MTS0)) MTS0[l.id]=l.mts||0; if(b.ts&&b.ts<=MTS0[l.id]) return; l.mts=Math.max(l.mts||0,b.ts||0);
   if(l.prog&&b.ts) l.prog.active=Math.max(l.prog.active||0,b.ts);
   if(b.s==='proposal'&&b.joined&&(l.app==='none'||l.app==='invited'||!l.app)&&l.stage!=='closed'){ l.app='joined'; toast('✓ '+l.names+' פתחו את ההצעה באפליקציה') }
   if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); toast('✓ '+l.names+' אישרו את ההצעה') }
   if(b.evt==='menu_ok'){ if(l.ev&&!l.ev.menu.approved){ l.ev.menu.approved={by:l.names,at:dk(T0),items:'אושר באפליקציה',snap:menuSnap(l.ev)}; syncTasks(l); hist(l,'הזוג אישר את התפריט באפליקציה'); toast('✓ '+l.names+' אישרו את התפריט') } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'menu_ok'}) }
-  if(b.evt==='final'&&b.n>0){ if(!l.ev&&l.stage==='closed') ensureEv(l); if(l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; syncTasks(l) } if(l.prog) l.prog.final=b.n; l.askFinal=0; if(b.meals&&l.ev){ const MN={veg:'צמחוני',vgn:'טבעוני',glu:'ללא גלוטן'}; l.ev.menu.special=(l.ev.menu.special||[]).filter(s=>!s.app).concat(Object.keys(b.meals).filter(k=>MN[k]&&b.meals[k]>0).map(k=>({n:MN[k],c:+b.meals[k],app:1}))) } hist(l,'הזוג מסר כמות סופית: '+b.n+(b.meals?' ('+Object.keys(b.meals).filter(k=>k!=='reg'&&b.meals[k]).map(k=>({veg:'צמחוני',vgn:'טבעוני',glu:'ללא גלוטן'})[k]+' '+b.meals[k]).join(', ')+')':'')); toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
-  if(b.evt==='vendors'&&Array.isArray(b.list)){ if(!l.prog) initProg(l); if(!l.ev&&l.stage==='closed') ensureEv(l);
+  if(b.evt==='final'&&+b.n>0&&+b.n<5000){ b.n=Math.round(+b.n); if(!b.meals||typeof b.meals!=='object') b.meals=null; else Object.keys(b.meals).forEach(k=>{ b.meals[k]=Math.max(0,Math.round(+b.meals[k])||0) }); if(!l.ev&&l.stage==='closed') ensureEv(l); if(l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; syncTasks(l) } if(l.prog) l.prog.final=b.n; l.askFinal=0; if(b.meals&&l.ev){ const MN={veg:'צמחוני',vgn:'טבעוני',glu:'ללא גלוטן'}; l.ev.menu.special=(l.ev.menu.special||[]).filter(s=>!s.app).concat(Object.keys(b.meals).filter(k=>MN[k]&&b.meals[k]>0).map(k=>({n:MN[k],c:+b.meals[k],app:1}))) } hist(l,'הזוג מסר כמות סופית: '+b.n+(b.meals?' ('+Object.keys(b.meals).filter(k=>k!=='reg'&&b.meals[k]).map(k=>({veg:'צמחוני',vgn:'טבעוני',glu:'ללא גלוטן'})[k]+' '+b.meals[k]).join(', ')+')':'')); toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
+  if(b.evt==='vendors'&&Array.isArray(b.list)){ b.list=b.list.filter(v=>v&&typeof v==='object').slice(0,40); if(!l.prog) initProg(l); if(!l.ev&&l.stage==='closed') ensureEv(l);
     const sig=JSON.stringify(b.list.map(v=>[v.k,v.n,v.amt])); if(l.vsig!==sig){ const had=(l.vsig&&JSON.parse(l.vsig).length)||0; l.vsig=sig; l.prog.vendors=b.list.map(v=>({c:v.c,n:v.n}));
       if(l.ev){ const old=l.ev.vendors.filter(v=>v.src==='app'), names=b.list.map(v=>v.n); l.ev.vendors=l.ev.vendors.filter(v=>v.src!=='app'&&!names.includes(v.n)).concat(b.list.map(v=>{ const o=old.find(x=>x.k===v.k&&x.n===v.n); return o||{c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0,src:'app',k:v.k} })) }
       hist(l,'עדכון ספקים באפליקציה: '+(b.list.map(v=>v.n).join(', ')||'אין ספקים')); if(b.list.length>had) toast('✓ '+l.names+' סגרו ספק: '+b.list[b.list.length-1].n); else if(b.list.length<had) toast(l.names+' פתחו מחדש ספק באפליקציה') } }
-  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{late:+b.p.late||0,done:+b.p.done||0,tot:+b.p.tot||0,urgent:(b.p.urgent||[]).slice(0,3).map(String),rsvp:b.p.rsvp||l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||Date.now()) }
+  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{late:+b.p.late||0,done:+b.p.done||0,tot:+b.p.tot||0,urgent:(Array.isArray(b.p.urgent)?b.p.urgent:[]).slice(0,3).map(String),rsvp:b.p.rsvp?{inv:+b.p.rsvp.inv||0,yes:+b.p.rsvp.yes||0,no:+b.p.rsvp.no||0}:l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||Date.now()) }
   if(b.evt==='msg'&&b.t&&b.id){ l.msgs=l.msgs||[]; if(!l.msgs.find(m=>String(m.id)===String(b.id))){ l.msgs.push({id:b.id,t:String(b.t).slice(0,600),at:b.ts||Date.now(),done:0}); hist(l,'הודעה מהזוג: '+String(b.t).slice(0,80)); toast('הודעה חדשה מ'+l.names) } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'msg_'+b.id}) }
-  if(b.evt==='seating'&&Array.isArray(b.t)){ l.seat={t:b.t.slice(0,60),seated:+b.seated||0,yes:+b.yes||0,at:b.ts||Date.now()}; hist(l,'הזוג שלחו הושבה: '+l.seat.t.length+' שולחנות, '+l.seat.seated+' אורחים'); toast('✓ '+l.names+' שלחו את ההושבה'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'seating'}) }
+  if(b.evt==='seating'&&Array.isArray(b.t)){ l.seat={t:b.t.filter(Array.isArray).slice(0,60),seated:+b.seated||0,yes:+b.yes||0,at:b.ts||Date.now()}; hist(l,'הזוג שלחו הושבה: '+l.seat.t.length+' שולחנות, '+l.seat.seated+' אורחים'); toast('✓ '+l.names+' שלחו את ההושבה'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'seating'}) }
   if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); toast('✓ '+l.names+' קיבלו את האפליקציה') } if(codeOpen===l.id&&$('sheet').classList.contains('on')) setTimeout(()=>invite(l.id),50) }
   changed() }
 /* כל 5 שניות, בלי פנייה לרשת אלא אם צריך: עדכון רשימת הערוצים, ושליחת מידע חדש לזוגות */
@@ -1592,8 +1594,8 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
 function venueTick(){ if(!D) return; venueListen(); syncBanner(); let chg=false;
   D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
-    if(l.phone&&CoupleSync.normPhone(l.phone).length>=9){ const st=l.app==='prep'?'closed':(l.q&&(l.q.state==='approved'||l.q.state==='done')?'approved':'proposal'), rsig=l.cid+'|'+st+'|'+l.names+'|'+CoupleSync.normPhone(l.phone);
-      if((rsig!==l.recSig||Date.now()-(l.recAt||0)>6*3600e3)&&!INFO_BUSY.has('r'+l.id)&&canTry('r'+l.id)){ INFO_BUSY.add('r'+l.id); CoupleSync.recTopic(l.phone).then(tp=>tp?CoupleSync.pub(tp,{from:'venue',rec:1,cid:l.cid,s:st,names:l.names,pack:venuePack(l)}):false).then(ok=>{ INFO_BUSY.delete('r'+l.id); if(ok){ okd('r'+l.id); l.recSig=rsig; l.recAt=Date.now(); save() } else failed('r'+l.id) }) } }
+    /* קושרים את הערוץ של הזוג למפתח של האולם, כדי שאף אחד אחר לא יוכל לשלוח בשם האולם */
+    if(l.vkOk!==l.cid&&!INFO_BUSY.has('k'+l.id)&&canTry('k'+l.id)){ const c=l.cid; INFO_BUSY.add('k'+l.id); CoupleSync.pub(c,{from:'venue',claim:1}).then(ok=>{ INFO_BUSY.delete('k'+l.id); if(ok){ okd('k'+l.id); l.vkOk=c; save() } else failed('k'+l.id) }) }
     if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if((sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3)&&!INFO_BUSY.has(l.id)&&canTry('i'+l.id)){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:inf}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ okd('i'+l.id); l.infoSig=sg; l.infoAt=Date.now(); save() } else failed('i'+l.id) }) } } } });
   if(chg) save() }
 setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
@@ -1615,6 +1617,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612201254"></script>
+<script src="pro-office.js?v=202612201316"></script>
 </body>
 </html>

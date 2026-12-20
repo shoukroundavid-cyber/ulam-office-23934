@@ -13,7 +13,7 @@
   /* האזנה לכמה ערוצים בבת אחת. onMsg(cid, body). מתחבר מחדש לבד, בלי לאבד הודעות. */
   function listen(cids, onMsg){
     cids=(cids||[]).filter(Boolean); let ws=null, last='all', closed=false, timer=null, beat=null, heard=0, fails=0; const seen=new Set();
-    const got=m=>{ if(!m||m.event!=='message'||seen.has(m.id)) return; seen.add(m.id); if(m.time) last=String(m.time); let b={}; try{ b=JSON.parse(m.message) }catch(x){ return } try{ onMsg(String(m.topic||'').slice(PFX.length),b) }catch(x){} };
+    const got=m=>{ if(!m||m.event!=='message'||seen.has(m.id)) return; seen.add(m.id); if(m.time) last=String(m.time); let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(x){ return } try{ onMsg(String(m.topic||'').slice(PFX.length),b) }catch(x){} };
     const topics=()=>cids.map(c=>PFX+c);
     const retry=s=>{ if(ws!==s) return; ws=null; clearInterval(beat); try{ s.close() }catch(x){} if(closed) return; fails++; clearTimeout(timer); timer=setTimeout(open,Math.min(60000,2000*fails*fails)) };
     const open=()=>{ if(closed||!cids.length||ws) return; let s;
@@ -31,6 +31,14 @@
              key:cids.slice().sort().join(',') };
   }
 
+  /* ניקוי כל מה שמגיע מהרשת: בלי תווים שיכולים להפוך לקוד, ובאורך סביר */
+  const SWAP={'<':'‹','>':'›','"':'״','`':'׳'};
+  function clean(v,n){ n=n||0; if(typeof v==='string') return v.slice(0,4000).replace(/[<>"`]/g,c=>SWAP[c]); if(typeof v==='number') return isFinite(v)?v:0; if(typeof v==='boolean'||v==null) return v; if(n>6||typeof v!=='object') return null;
+    if(Array.isArray(v)) return v.slice(0,300).map(x=>clean(x,n+1)); const o={}; Object.keys(v).slice(0,100).forEach(k=>{ if(/^[\w\u05D0-\u05EA -]{1,60}$/.test(k)&&k!=='__proto__') o[k]=clean(v[k],n+1) }); return o }
+  /* מפתח האולם: סוד שנשמר רק במחשב של האולם. השרת מקבל הודעות בשם האולם רק עם המפתח של הערוץ */
+  let vs=''; async function venueKey(c){ if(!vs){ try{ vs=localStorage.getItem('venueSecret')||'' }catch(e){} if(!vs){ vs=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''); try{ localStorage.setItem('venueSecret',vs) }catch(e){} } }
+    const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(vs+'|'+c)); return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('') }
+
   const H={ok:0,fail:0,n:0,code:0};
   const S={
     rank:RANK,
@@ -46,17 +54,15 @@
       try{ const b=new BroadcastChannel('couple'); b.onmessage=e=>cbs.forEach(f=>f(e.data)) }catch(e){}
       setInterval(()=>cbs.forEach(f=>f(S.get())),2000); },
     listen,
-    /* חיבור מחדש: ערוץ שנגזר מטביעת אצבע (SHA-256) של שם האולם + הטלפון. הטלפון עצמו לא נשלח.
-       בדמו: מי שיודע טלפון + שם יכול להתחבר. בשרת אמיתי מוסיפים קוד אימות ב-SMS. */
     normPhone(p){ let d=String(p||'').replace(/\D/g,''); if(d.indexOf('972')===0) d='0'+d.slice(3); return d },
-    async recTopic(p){ const d=S.normPhone(p); if(d.length<9||!(window.crypto&&crypto.subtle)) return ''; const key=((window.VENUE&&(VENUE.slug||VENUE.name))||'venue')+'|'+d; const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)); return 'r'+Array.from(new Uint8Array(h)).slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('') },
-    namesMatch(a,b){ const tk=x=>String(x||'').replace(/משפחת\s+/g,'').split(/[\s,&+\-]+/).map(w=>w.replace(/^ו(?=[\u05D0-\u05EA]{2,})/,'')).filter(w=>w.length>=2); const B=tk(b); return tk(a).some(w=>B.indexOf(w)>=0) },
+    clean,
     /* שליחה */
     pub(c,obj){ obj.ts=Date.now(); const done=(ok,code)=>{ if(ok){ H.ok=Date.now(); H.n=0; H.code=0 } else { H.fail=Date.now(); H.n++; H.code=code||0 } return ok };
-      try{ return fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(obj)}).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
+      const send=o=>fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(o)});
+      try{ return (obj.from==='venue'?venueKey(c).then(vk=>send(Object.assign({},obj,{vk}))):send(obj)).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
     /* בדיקה חד פעמית של ערוץ (למשל בהקלדת קוד הפעלה) */
     async fetchMsgs(c){ const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
-      t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=JSON.parse(m.message) }catch(e){} out.push(b) } }catch(e){} }); return out },
+      t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(e){} out.push(b) } }catch(e){} }); return out },
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(sub||!cid||role!=='couple') return;
       sub=listen([cid],(c,b)=>{ if(b.from!=='venue') return;
