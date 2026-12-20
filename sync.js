@@ -12,6 +12,7 @@
 
   /* האזנה לכמה ערוצים בבת אחת. onMsg(cid, body). מתחבר מחדש לבד, בלי לאבד הודעות. */
   function listen(cids, onMsg){
+    if(window.Cloud) return Cloud.ch.listen(cids,onMsg,role==='venue');
     cids=(cids||[]).filter(Boolean); let ws=null, last='all', closed=false, timer=null, beat=null, heard=0, fails=0; const seen=new Set();
     const got=m=>{ if(!m||m.event!=='message'||seen.has(m.id)) return; seen.add(m.id); if(m.time) last=String(m.time); let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(x){ return } try{ onMsg(String(m.topic||'').slice(PFX.length),b) }catch(x){} };
     const topics=()=>cids.map(c=>PFX+c);
@@ -58,10 +59,13 @@
     clean,
     /* שליחה */
     pub(c,obj){ obj.ts=Date.now(); const done=(ok,code)=>{ if(ok){ H.ok=Date.now(); H.n=0; H.code=0 } else { H.fail=Date.now(); H.n++; H.code=code||0 } return ok };
+      if(window.Cloud) return Promise.race([Cloud.ch.pub(c,obj).then(()=>done(true),e=>done(false,e&&e.code==='permission-denied'?403:0)),new Promise(r=>setTimeout(()=>r(false),20000))]);
       const send=o=>fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(o)});
       try{ return (obj.from==='venue'?venueKey(c).then(vk=>send(Object.assign({},obj,{vk}))):send(obj)).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
     /* בדיקה חד פעמית של ערוץ (למשל בהקלדת קוד הפעלה) */
-    async fetchMsgs(c){ const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
+    /* שליחה עם ניסיונות חוזרים, למשל כשהזוג סורק לפני שהמשרד הספיק לרשום את ההצעה */
+    async pubTry(c,obj){ for(let i=0;i<8;i++){ if(i) await new Promise(r=>setTimeout(r,3000*i)); if(await S.pub(c,Object.assign({},obj))) return true } return false },
+    async fetchMsgs(c){ if(window.Cloud) return Cloud.ch.fetchMsgs(c); const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
       t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(e){} out.push(b) } }catch(e){} }); return out },
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(sub||!cid||role!=='couple') return;

@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>כניסת הזוג</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="qrcode.min.js"></script>
-<script src="venue.config.js?v=202612201316"></script>
-<script src="offer.js?v=202612201316"></script><script src="sync.js?v=202612201316"></script>
+<script src="venue.config.js?v=202612201440"></script>
+<script src="offer.js?v=202612201440"></script><script src="firebase.config.js?v=202612201440"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612201440"></script><script src="cloud.js?v=202612201440"></script>
 <style>:root{--shadow-sm:0 1px 2px rgba(40,35,20,.06);--shadow-md:0 1px 2px rgba(40,35,20,.05),0 10px 28px -16px rgba(40,35,20,.18);--shadow-lg:0 2px 6px rgba(40,35,20,.06),0 18px 40px -18px rgba(40,35,20,.28);--shadow-btn:0 1px 2px rgba(20,38,61,.14),0 4px 12px -6px rgba(20,38,61,.28)}
 
 .bsteps{display:grid;gap:14px;margin-top:16px}.bsteps>div{display:flex;gap:12px;align-items:flex-start}.bsteps i{flex:none;width:30px;height:30px;border-radius:50%;background:#F0EAE0;display:grid;place-items:center;font-style:normal;font:500 .85rem 'Heebo',sans-serif;color:#7C8189}.bsteps .on i{background:var(--accent);color:#fff}.bsteps b{display:block;font:500 .98rem 'Heebo',sans-serif}.bsteps small{color:#7C8189;font-size:.84rem}#bridge{display:none}#bridge.show{display:block}
@@ -137,7 +138,7 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
 @media (prefers-reduced-transparency:reduce){body::before{display:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612201316">
+<link rel="stylesheet" href="pages-venue.css?v=202612201440">
 </head>
 <body>
 <header class="top">
@@ -268,7 +269,7 @@ $('go').addEventListener('click',()=>{
   Offer.set(s=>{ s.couple.names=$('nm').value.trim(); s.couple.phone=$('tel').value; });
   try{ const ds=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.dateStatus)?parent.__FLOW.dateStatus():null; const de=document.getElementById('dateErr'); if(de){ de.textContent=ds&&ds.block?ds.msg:(ds&&ds.warn?ds.warn:''); } if(ds&&ds.block){ return } }catch(e){}
   state.created=true; $('qh').textContent = $('nm').value.trim()+', ההצעה מחכה לכם';
-window.__cid=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.preset&&parent.__FLOW.preset.cid)||newCid(); link = Offer.phoneLink($('base').value.trim())+'&c='+window.__cid;
+window.__cid=(window.parent!==window&&parent.__FLOW&&parent.__FLOW.preset&&parent.__FLOW.preset.cid)||newCid(); link = Offer.phoneLink($('base').value.trim())+'&c='+window.__cid; if(window.Cloud) Cloud.claim(window.__cid).catch(()=>{});
   makeQR($('qr'),link);
   const short = link.length>70 ? link.slice(0,52)+'…' : link;
   $('linkTxt').textContent = $('base').value.trim() ? 'הקוד פותח: '+short : 'שימו לב: אין כתובת אתר, ולכן הקוד לא יפתח בטלפון עד שתוסיפו אחת.';

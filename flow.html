@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#FAF7F2">
 <title>הצעת מחיר</title>
@@ -101,7 +101,7 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
 #bCover{display:inline-flex}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612201316">
+<link rel="stylesheet" href="pages-venue.css?v=202612201440">
 </head>
 <body>
 <div class="bar" id="bar">
@@ -140,7 +140,8 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
   <div class="acts"><button class="btn" id="bToLast">להמשיך ליצירת הקישור</button><button class="btn s" id="bRevClose">סגירה</button></div>
 </div></div>
 
-<script src="venue.config.js?v=202612201316"></script>
+<script src="firebase.config.js?v=202612201440"></script><script>if(window.FBCFG&&!localStorage.getItem("cloudUid")) location.replace("office.html")</script>
+<script src="venue.config.js?v=202612201440"></script>
 <script>
 /* זרימת צד א׳: כל השלבים במקום אחד. "המשך" בתוך שלב מעביר לשלב הבא כאן. הטיוטה נשמרת אוטומטית. */
 var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-hours.html','05-specials.html','08-terms.html','09-couple-access.html'];

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>המשרד</title>
@@ -492,16 +492,17 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612201316"></script>
-<script src="offer.js?v=202612201316"></script>
-<script src="sync.js?v=202612201316"></script>
+<script src="venue.config.js?v=202612201440"></script>
+<script src="offer.js?v=202612201440"></script>
+<script src="firebase.config.js?v=202612201440"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612201440"></script><script src="cloud.js?v=202612201440"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612201316">
+<link rel="stylesheet" href="skin-office.css?v=202612201440">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612201316">
+<link rel="stylesheet" href="skin-lux.css?v=202612201440">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612201316">
+<link rel="stylesheet" href="pro.css?v=202612201440">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -583,10 +584,13 @@ function seed(){
   const tours=[{id:1,lead:3,date:tdate(2),time:'16:00',note:'רוצים לראות את האולם בערב',done:0},{id:2,lead:1,date:tdate(1),time:'11:30',note:'',done:0},{id:3,lead:2,date:tdate(3),time:'10:00',note:'מגיעים עם ההורים',done:0},{id:4,lead:4,date:dk(addD(T0,-8)),time:'13:00',note:'',done:1}];
   return {leads,cal,nid:id,tours,tid:5};
 }
-function load(){ try{ D=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){ D=null } if(!D) D=seed();
+const newId=k=>window.Cloud?Cloud.newId():D[k]++;
+function load(d){ if(d) D=d; else { try{ D=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){ D=null } if(!D) D=seed() }
   Object.keys(D.cal).forEach(k=>{ const c=D.cal[k]; if(c.type==='hold'&&c.exp&&diff(c.exp)<0){ delete D.cal[k]; const l=lead(c.lead); if(l) l.hold=false } }); }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(D)) }catch(e){} }
+function save(){ if(window.Cloud) Cloud.dirty(); try{ localStorage.setItem(KEY,JSON.stringify(D)) }catch(e){} }
 const lead=id=>D.leads.find(l=>l.id===id);
+/* סיור או תאריך שהליד שלהם עוד לא הגיע מהענן */
+const GHOST={id:0,names:'ליד לא נמצא',phone:'',notes:[]};
 const closed=()=>D.leads.filter(l=>l.stage==='closed').sort((a,b)=>a.date<b.date?-1:1);
 const active=()=>D.leads.filter(l=>['new','tour','quote'].includes(l.stage));
 const quiet=l=>Math.floor((Date.now()-l.prog.active)/DAY);
@@ -867,7 +871,7 @@ function saveLead(id){
     if($('f_lost')) l.lost=$('f_lost').value;
     const nt=$('f_nt').value.trim(), nd=$('f_nd').value; l.next=nt?{txt:nt,due:nd||dk(T0)}:null;
     const note=$('f_note').value.trim(); if(note) l.notes.unshift({t:note,ts:Date.now()}); touch(l);
-  } else { D.leads.push(Object.assign({id:D.nid++,stage:'new',last:Date.now(),next:{txt:'ליצור קשר',due:dk(T0)},notes:[],app:'none',hold:false},patch)); toast('הליד נוסף') }
+  } else { D.leads.push(Object.assign({id:newId('nid'),stage:'new',last:Date.now(),next:{txt:'ליצור קשר',due:dk(T0)},notes:[],app:'none',hold:false},patch)); toast('הליד נוסף') }
   save(); closeSheet(); render(); return true;
 }
 
@@ -891,8 +895,8 @@ function calView(){
 function openDay(k){
   const date=pd(k); if(date<T0) return; const c=D.cal[k]; const key=Offer.catKey(date), p=VENUE.prices.days[key];
   const info=`<p class="lead2">${fdl(k)} · ${esc(p.name)} · ${fmt(p.pp)} למוזמן, מינימום ${p.min}</p>`;
-  if(c&&c.type==='booked'){ const l=lead(c.lead); return sheet(`<h3>סגור: ${esc(l.names)}</h3>${info}<div class="acts"><button class="btn" data-couple="${l.id}">פתיחת תיק זוג</button><button class="btn s" data-close>סגירה</button></div>`) }
-  if(c&&c.type==='hold'){ const l=lead(c.lead); return sheet(`<h3>שמור ל${esc(l.names)}</h3>${info}<p class="lead2">השמירה פגה ב-${fds(c.exp)}.</p><div class="acts"><button class="btn g" data-stage-set="${l.id}|closed">סגירה</button><button class="btn s" data-hold="${l.id}|7">הארכה ל-7 ימים</button><button class="btn d" data-release="${k}">שחרור</button></div>`) }
+  if(c&&c.type==='booked'){ const l=lead(c.lead)||GHOST; return sheet(`<h3>סגור: ${esc(l.names)}</h3>${info}<div class="acts"><button class="btn" data-couple="${l.id}">פתיחת תיק זוג</button><button class="btn s" data-close>סגירה</button></div>`) }
+  if(c&&c.type==='hold'){ const l=lead(c.lead)||GHOST; return sheet(`<h3>שמור ל${esc(l.names)}</h3>${info}<p class="lead2">השמירה פגה ב-${fds(c.exp)}.</p><div class="acts"><button class="btn g" data-stage-set="${l.id}|closed">סגירה</button><button class="btn s" data-hold="${l.id}|7">הארכה ל-7 ימים</button><button class="btn d" data-release="${k}">שחרור</button></div>`) }
   if(c&&c.type==='blocked') return sheet(`<h3>חסום</h3>${info}<p class="lead2">${esc(c.label||'')}</p><div class="acts"><button class="btn d" data-release="${k}">ביטול חסימה</button><button class="btn s" data-close>סגירה</button></div>`);
   const cand=active();
   sheet(`<h3>פנוי</h3>${info}${cand.length?`<label class="fld"><span>שמירה זמנית לזוג</span><select id="d_l">${cand.map(l=>`<option value="${l.id}">${esc(l.names)} (${STG[l.stage]})</option>`).join('')}</select></label><div class="acts"><button class="btn" data-dayhold="${k}">שמירה ל-7 ימים</button><button class="btn g" data-dayclose="${k}">סגירה</button><button class="btn s" data-block="${k}">חסימה</button></div>`:`<div class="acts"><button class="btn s" data-block="${k}">חסימה (אירוע פרטי)</button><button class="btn s" data-close>סגירה</button></div>`}`);
@@ -1341,7 +1345,7 @@ function doApprove(id){
   let P=[]; try{ P=JSON.parse(localStorage.getItem('officePending')||'[]') }catch(e){} if(!P.length) return false;
   P.forEach(r=>{ let l=r.lid?lead(r.lid):null; const dg=s=>String(s||'').replace(/\D/g,'');
     if(!l&&dg(r.phone)) l=D.leads.find(x=>dg(x.phone)===dg(r.phone));
-    if(!l){ l={id:D.nid++,names:r.names,phone:r.phone,src:'פנייה במשרד',stage:'quote',date:r.date,guests:r.guests,last:Date.now(),next:null,notes:[],app:'none',hold:false}; D.leads.push(l) }
+    if(!l){ l={id:newId('nid'),names:r.names,phone:r.phone,src:'פנייה במשרד',stage:'quote',date:r.date,guests:r.guests,last:Date.now(),next:null,notes:[],app:'none',hold:false}; D.leads.push(l) }
     l.names=r.names||l.names; l.phone=r.phone||l.phone; l.date=r.date; l.guests=r.guests; if(l.stage==='new'||l.stage==='tour') l.stage='quote';
     l.q={state:'sent',sentAt:r.at,total:r.total,dep:r.dep,fin:r.fin,finDate:r.finDate,pack:r.pack}; if(r.cid) l.cid=r.cid;
     l.next={txt:'מעקב על ההצעה',due:dk(addD(T0,2))}; touch(l,'נוצרה הצעה: '+fmt(r.total));
@@ -1379,7 +1383,7 @@ function slotInfo(k,tm,ignoreId){
   return {k:'free'};
 }
 function nextFree(n){ const out=[]; for(let i=0;i<60&&out.length<n;i++){ const k=dk(addD(T0,i)); for(const tm of tourCfg().slots){ if(slotInfo(k,tm).k==='free'){ out.push({k,tm}); if(out.length>=n) break } } } return out }
-function upcomingTours(){ return D.tours.filter(t=>!t.done&&(t.date>dk(T0)||(t.date===dk(T0)&&t.time>nowHM()))).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1) }
+function upcomingTours(){ return D.tours.filter(t=>!t.done&&lead(t.lead)&&(t.date>dk(T0)||(t.date===dk(T0)&&t.time>nowHM()))).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1) }
 const tourWhen=t=>{const d=diff(t.date);return (d===0?'היום':d===1?'מחר':pd(t.date).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'short'}))+' · '+t.time};
 const tourMsg=(l,t)=>'היי '+l.names+', מאשרים סיור באולם '+VENUE.name+' '+tourWhen(t).replace(' · ',' בשעה ')+'. מחכים לכם!';
 let tourMode='week';
@@ -1396,7 +1400,7 @@ function toursView(){ if(tourMode==='today') return toursToday();
   const nf=nextFree(3);
   const head=days.map(d=>{ const k=dk(d), c=D.cal[k], l=c&&c.lead?lead(c.lead):null; return `<div class="th ${k===dk(T0)?'td':''}"><b>${d.toLocaleDateString('he-IL',{weekday:'short'})}</b><span>${d.getDate()}/${d.getMonth()+1}</span>${c&&c.type==='booked'?`<em>אירוע: ${esc(l?l.names:'')}</em>`:''}${c&&c.type==='blocked'?`<em>${esc(c.label||'חסום')}</em>`:''}</div>` }).join('');
   const wk0=days.map(dk), rows=[...new Set(tourCfg().slots.concat(D.tours.filter(x=>!x.done&&wk0.includes(x.date)).map(x=>x.time)))].sort().map(tm=>`<div class="tt">${tm}</div>`+days.map(d=>{ const k=dk(d), s=slotInfo(k,tm);
-    if(s.k==='booked'){ const l=lead(s.t.lead); return `<div class="tc booked" data-tour="${s.t.id}"><b>${esc(l?l.names:'')}</b><small>${esc(s.t.note||'סיור')}</small></div>` }
+    if(s.k==='booked'){ const l=lead(s.t.lead)||GHOST; return `<div class="tc booked" data-tour="${s.t.id}"><b>${esc(l?l.names:'')}</b><small>${esc(s.t.note||'סיור')}</small></div>` }
     if(s.k==='free') return `<div class="tc free" data-bk="${k}|${tm}"></div>`;
     return `<div class="tc ${s.k}">${s.k==='closed'?`<small>${esc(s.why||'')}</small>`:''}</div>` }).join('')).join('');
   return `<div class="pg"><div class="top"><div><h1>סיורים</h1><p class="sub">מתי האולם פנוי לסיור ומי כבר קבוע. לחצו על משבצת פנויה כדי לקבוע.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tourToggle()}<button class="btn s" data-th>שעות סיורים</button><button class="btn" data-bk="">+ קביעת סיור</button></div></div>
@@ -1435,13 +1439,13 @@ function bkSave(){
   const l=lead(BK.lead); if(!l||!BK.date||!BK.time){ toast('בחרו זוג, יום ושעה'); return }
   if(slotInfo(BK.date,BK.time,BK.tour).k!=='free'){ toast('הזמן הזה כבר לא פנוי'); return }
   const note=$('bk_n').value.trim(); let t;
-  if(BK.tour){ t=D.tours.find(x=>x.id===BK.tour); t.lead=BK.lead; t.date=BK.date; t.time=BK.time; t.note=note } else { t={id:D.tid++,lead:BK.lead,date:BK.date,time:BK.time,note,done:0}; D.tours.push(t) }
+  if(BK.tour){ t=D.tours.find(x=>x.id===BK.tour); t.lead=BK.lead; t.date=BK.date; t.time=BK.time; t.note=note } else { t={id:newId('tid'),lead:BK.lead,date:BK.date,time:BK.time,note,done:0}; D.tours.push(t) }
   if(l.stage==='new') l.stage='tour';
   l.next={txt:'סיור באולם: '+tourWhen(t),due:t.date}; touch(l,'נקבע סיור: '+tourWhen(t)); save(); render();
   sheet(`<h3>הסיור נקבע</h3><p class="lead2">${esc(l.names)} · ${tourWhen(t)}</p><div class="note" style="margin-top:0">${esc(tourMsg(l,t))}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,tourMsg(l,t))}">שליחת אישור בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
 }
 function openTour(id){
-  const t=D.tours.find(x=>x.id===id); if(!t) return; const l=lead(t.lead);
+  const t=D.tours.find(x=>x.id===id); if(!t) return; const l=lead(t.lead); if(!l){ toast('הליד של הסיור הזה לא נמצא'); return }
   sheet(`<h3>סיור: ${esc(l.names)}</h3><p class="lead2">${tourWhen(t)}${t.note?' · '+esc(t.note):''} · ${STG[l.stage]}</p>
    <div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,'תזכורת: '+tourMsg(l,t))}">תזכורת בוואטסאפ</a><a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a></div>
    <div class="acts"><button class="btn g" data-tourdone="${t.id}">הסיור התקיים</button><button class="btn s" data-tourmove="${t.id}">שינוי מועד</button><button class="btn d" data-tourdel="${t.id}">ביטול סיור</button></div>
@@ -1558,9 +1562,8 @@ document.addEventListener('dragstart',e=>{ const c=e.target.closest&&e.target.cl
 document.addEventListener('dragover',e=>{ const c=e.target.closest&&e.target.closest('.col'); if(c){ e.preventDefault(); document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over')); c.classList.add('over') } });
 document.addEventListener('dragleave',e=>{ const c=e.target.closest&&e.target.closest('.col'); if(c&&!c.contains(e.relatedTarget)) c.classList.remove('over') });
 document.addEventListener('drop',e=>{ const c=e.target.closest&&e.target.closest('.col'); document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over')); if(c&&dragId){ e.preventDefault(); moveToCol(dragId,c.dataset.stage); dragId=null } });
-if(!DEMO){ $('reset').style.display='none'; $('allscr').style.display='none' }
+if(!DEMO||window.Cloud){ $('reset').style.display='none'; $('allscr').style.display='none' }
 $('reset').onclick=()=>{ try{ localStorage.removeItem(KEY) }catch(e){} D=seed(); save(); view='dash'; render(); toast('נתוני הדמו אופסו') };
-load();
 CoupleSync.role('venue');
 /* סנכרון עם האפליקציות של הזוגות: חיבור אחד פתוח בזמן אמת לכל הערוצים (לא בדיקה כל 5 שניות, שחוסמת את השרת החינמי) */
 let SUB=null, rT=null, rPend=false; const MTS0={}, INFO_BUSY=new Set(), RETRY={};
@@ -1595,15 +1598,16 @@ function venueTick(){ if(!D) return; venueListen(); syncBanner(); let chg=false;
   D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
     /* קושרים את הערוץ של הזוג למפתח של האולם, כדי שאף אחד אחר לא יוכל לשלוח בשם האולם */
-    if(l.vkOk!==l.cid&&!INFO_BUSY.has('k'+l.id)&&canTry('k'+l.id)){ const c=l.cid; INFO_BUSY.add('k'+l.id); CoupleSync.pub(c,{from:'venue',claim:1}).then(ok=>{ INFO_BUSY.delete('k'+l.id); if(ok){ okd('k'+l.id); l.vkOk=c; save() } else failed('k'+l.id) }) }
+    if((window.Cloud?l.chOk:l.vkOk)!==l.cid&&!INFO_BUSY.has('k'+l.id)&&canTry('k'+l.id)){ const c=l.cid; INFO_BUSY.add('k'+l.id); CoupleSync.pub(c,{from:'venue',claim:1}).then(ok=>{ INFO_BUSY.delete('k'+l.id); if(ok){ okd('k'+l.id); l.vkOk=c; if(window.Cloud){ l.chOk=c; l.infoSig='' } save() } else failed('k'+l.id) }) }
     if(l.app==='prep'&&l.stage==='closed'){ const inf=infoOf(l); if(inf){ const sg=JSON.stringify(inf); if((sg!==l.infoSig||Date.now()-(l.infoAt||0)>6*3600e3)&&!INFO_BUSY.has(l.id)&&canTry('i'+l.id)){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:inf}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ okd('i'+l.id); l.infoSig=sg; l.infoAt=Date.now(); save() } else failed('i'+l.id) }) } } } });
   if(chg) save() }
-setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
-window.addEventListener('focus',()=>{ if(mergePending()){ render(); toast('✓ נוספה הצעה חדשה ללידים') } });
+function start(d){ load(d); setInterval(venueTick,5000); venueTick();if(mergePending()){ setTimeout(()=>toast('✓ נוספה הצעה חדשה ללידים'),400) }
+window.addEventListener('focus',()=>{ if(D&&mergePending()){ render(); toast('✓ נוספה הצעה חדשה ללידים') } });
 if(closed().length){ const c0=pd(closed()[0].date); calM=new Date(c0.getFullYear(),c0.getMonth(),1) }
 if(VENUE.coupleUrl){ const a=document.createElement('a'); a.href=VENUE.coupleUrl.replace(/\/+$/,'')+'/couple.html'; a.textContent='האפליקציה של הזוג'; document.querySelector('.foot').prepend(a) }
 try{ if(!sessionStorage.getItem('haloReveal')){ $('appRoot').classList.add('reveal'); sessionStorage.setItem('haloReveal','1'); setTimeout(()=>$('appRoot').classList.remove('reveal'),1400) } }catch(x){}
-render();
+render() }
+if(window.Cloud) Cloud.office({seed,start,changed,sheet,closeSheet,toast}); else start();
 if(location.hash==='#openlast'&&window.__lastMerged){ view='leads'; render(); openLead(window.__lastMerged); try{ history.replaceState(null,'',location.pathname) }catch(e){} }
 
 function moveInd(box,sel,key){ if(!box) return; const on=box.querySelector(sel); let ind=box.querySelector(':scope > .tind'); if(!ind){ ind=document.createElement('i'); ind.className='tind'; ind.setAttribute('aria-hidden','true'); box.prepend(ind) }
@@ -1617,6 +1621,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612201316"></script>
+<script src="pro-office.js?v=202612201440"></script>
 </body>
 </html>
