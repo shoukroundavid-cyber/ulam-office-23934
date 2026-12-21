@@ -37,6 +37,9 @@ window.Offer = (function(){
   if(V.prices){ if(V.prices.days) CATS=V.prices.days; if(V.prices.winter) WINTER=V.prices.winter; if(V.prices.hoursIncluded) INCL_H=V.prices.hoursIncluded; if(V.prices.hourExtraPrice) HOUR_PRICE=V.prices.hourExtraPrice; if(V.prices.depositPct!=null) DEP_PCT=V.prices.depositPct; }
   if(V.kashrut) KASH=V.kashrut; if(V.menu) MENU=V.menu; if(V.options) OPTS=V.options; if(V.upgrades) UPS=V.upgrades;
   if(V.cancellation) CANCEL=V.cancellation;
+  /* תוספות חובה (הגברה ותאורה, בר): כל זוג מקבל חבילה אחת מכל סוג, ברירת מחדל = הראשונה */
+  const REQ = Array.isArray(V.required)?V.required.filter(r=>r&&r.id&&Array.isArray(r.packs)&&r.packs.length):[];
+  const FAC = Array.isArray(V.facilities)?V.facilities:[];
   const DEF = {
     couple:{names:'נועה ואורי', phone:''},
     date:'2027-05-27', guests:180, reserve:10,
@@ -44,7 +47,8 @@ window.Offer = (function(){
     kashrut:null,
     hours:{start:'19:30',chup:'20:15',end:'00:30',extraMode:null},
     opts:{after:null,recep:null,late:null},
-    ups:[]
+    ups:[],
+    req:{}
   };
 
   /* ----- שמירה וטעינה ----- */
@@ -56,7 +60,7 @@ window.Offer = (function(){
     return b64(JSON.stringify([S.couple.names,S.date,S.guests,S.reserve,
       MENU.map(m=>(S.menu[m.id]||{}).n||m.base), MENU.map(m=>m2c((S.menu[m.id]||{}).mode)).join(''),
       S.kashrut||'', S.hours.start,S.hours.chup,S.hours.end, m2c(S.hours.extraMode),
-      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join('')]));
+      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join(''), REQ.map(r=>(S.req||{})[r.id]||r.packs[0].id)]));
   }
   /* הקישור מגיע מבחוץ: כל שדה נבדק, ומה שלא תקין חוזר לברירת המחדל */
   const txt = v => String(v==null?'':v).slice(0,80).replace(/[<>"`]/g,c=>({'<':'‹','>':'›','"':'״','`':'׳'}[c]));
@@ -69,6 +73,7 @@ window.Offer = (function(){
     MENU.forEach((m,i)=>{ S.menu[m.id]={n:num(n[i],0,50,m.base),mode:c2m(md[i])}; });
     S.kashrut=KASH.some(k=>k.id===a[6])?a[6]:null; S.hours={start:hm(a[7],DEF.hours.start),chup:hm(a[8],DEF.hours.chup),end:hm(a[9],DEF.hours.end),extraMode:c2m(a[10])};
     OPTS.forEach((o,i)=>{ S.opts[o.id]=c2m(od[i]); }); S.ups=UPS.filter((u,i)=>ud[i]==='1').map(u=>u.id);
+    const rq=Array.isArray(a[13])?a[13]:[]; S.req={}; REQ.forEach((r,i)=>{ if(r.packs.some(p=>p.id===rq[i])) S.req[r.id]=rq[i]; });
     return S;
   }
   /* אחסון: localStorage, ואם הוא חסום (קובץ בודד שנפתח מוואטסאפ) נשמר בזיכרון של דף הזרימה */
@@ -95,6 +100,10 @@ window.Offer = (function(){
   const catKey = d => HOLIDAYS.indexOf(dateKey(d))>=0 ? 'hol' : d.getDay()>=5 ? 'wknd' : d.getDay()===4 ? 'thu' : 'mid';
   const toMin = v => { const p=String(v).split(':').map(Number); return p[0]*60+p[1]; };
   const isWinter = d => WINTER.months.indexOf(d.getMonth())>=0;
+  function reqPack(r){ const id=(S.req||{})[r.id]; return r.packs.find(p=>p.id===id)||r.packs[0]; }
+  /* סכום תוספות החובה לפי ברירת המחדל, למשרד (הערכה לפני שנשלחה הצעה) */
+  function reqDefault(billable){ return REQ.reduce((t,r)=>{ const p=r.packs[0]; return t+(p.pp?p.pp*billable:(p.price||0)) },0); }
+  function reqSplit(){ let pp=0,fixed=0; REQ.forEach(r=>{ const p=r.packs[0]; if(p.pp) pp+=p.pp; else fixed+=p.price||0 }); return {pp,fixed}; }
   function calc(){
     const d=parseDate(S.date), key=catKey(d), c=CATS[key], win=isWinter(d);
     const ppBase=c.pp-(win?WINTER.off:0), kash=KASH.find(k=>k.id===S.kashrut)||null, ppFinal=ppBase+(kash?kash.add:0);
@@ -106,15 +115,17 @@ window.Offer = (function(){
     if(extraH&&h.extraMode) adj.push({id:'hours',group:'שעות',name:extraH===1?'שעה נוספת':extraH+' שעות נוספות',sub:'סיום ב-'+h.end,value:extraH*HOUR_PRICE,mode:h.extraMode});
     OPTS.forEach(o=>{ const m=S.opts[o.id]; if(m) adj.push({id:'o_'+o.id,group:'אפשרויות',name:o.name,sub:'תוספת לערב',value:o.price,mode:m}); });
     UPS.forEach(u=>{ if(S.ups.indexOf(u.id)>=0) adj.push({id:'u_'+u.id,group:'שדרוגים',name:u.name,sub:u.tag,value:u.value,mode:'gift'}); });
+    const req=REQ.map(r=>{ const p=reqPack(r); return {id:'r_'+r.id,rid:r.id,group:'חובה',name:r.name,sub:p.name+(p.pp?' · '+fmt(p.pp)+' לאורח':''),value:p.pp?p.pp*billable:(p.price||0),mode:'paid',req:true,pack:p}; });
+    req.forEach(a=>adj.push(a));
     let paid=0,gift=0; adj.forEach(a=>{ if(a.mode==='paid') paid+=a.value; else gift+=a.value; });
     const total=food+paid, dep=Math.round(total*DEP_PCT/100);
     const eventD=d, finDate=new Date(d.getTime()-7*864e5);
     return {d,key,cat:c,win,ppBase,kash,ppFinal,minG:c.min,billable,food,adj,paid,gift,total,original:total+gift,dep,fin:total-dep,finDate,
-            extraH,dur,eventD};
+            extraH,dur,eventD,req};
   }
 
   /* ----- ניווט ----- */
-  const STEPS = [['06-date.html','תאריך'],['07-guests.html','מוזמנים'],['02-menu.html','תפריט'],['03-kashrut.html','כשרות'],['04-hours.html','שעות'],['05-specials.html','הטבות'],['08-terms.html','תשלום'],['09-couple-access.html','כניסת הזוג']];
+  const STEPS = [['06-date.html','תאריך'],['07-guests.html','מוזמנים'],['02-menu.html','תפריט'],['03-kashrut.html','כשרות'],['04-hours.html','שעות'],['16-extras.html','הגברה ובר'],['05-specials.html','הטבות'],['08-terms.html','תשלום'],['09-couple-access.html','כניסת הזוג']];
   function go(file){ try{ if(window.parent!==window && parent.__FLOW){ parent.__FLOW.go(file); return } }catch(e){} location.href = file; }
   function wireSteps(){ document.querySelectorAll('.steps span').forEach(sp=>{ const t=sp.textContent.trim(); const s=STEPS.find(x=>x[1]===t); if(!s) return; sp.style.cursor='pointer'; sp.onclick=()=>go(s[0]); }); }
   if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded',wireSteps);
@@ -135,6 +146,6 @@ window.Offer = (function(){
 
   const fmt = n => '₪ '+Math.round(n).toLocaleString('he-IL');
   const fd = (d,o) => new Date(d).toLocaleDateString('he-IL',o||{day:'numeric',month:'long',year:'numeric'});
-  return {V,CATS,KASH,MENU,OPTS,UPS,WINTER,INCL_H,HOUR_PRICE,DEP_PCT,CANCEL,STEPS,
+  return {V,CATS,KASH,MENU,OPTS,UPS,REQ,FAC,reqDefault,reqSplit,WINTER,INCL_H,HOUR_PRICE,DEP_PCT,CANCEL,STEPS,
     state:()=>S, defaults:()=>clone(DEF), set, reset, calc, pack, unpack, phoneLink, go, parseDate, dateKey, catKey, isWinter, toMin, fmt, fd};
 })();

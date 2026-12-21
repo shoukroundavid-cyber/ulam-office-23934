@@ -101,7 +101,7 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
 #bCover{display:inline-flex}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612211605">
+<link rel="stylesheet" href="pages-venue.css?v=202612211701">
 </head>
 <body>
 <div class="bar" id="bar">
@@ -140,12 +140,12 @@ body{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
   <div class="acts"><button class="btn" id="bToLast">להמשיך ליצירת הקישור</button><button class="btn s" id="bRevClose">סגירה</button></div>
 </div></div>
 
-<script src="firebase.config.js?v=202612211605"></script><script>if(window.FBCFG&&!localStorage.getItem("cloudUid")) location.replace("office.html")</script>
-<script src="venue.config.js?v=202612211605"></script>
+<script src="firebase.config.js?v=202612211701"></script><script>if(window.FBCFG&&!localStorage.getItem("cloudUid")) location.replace("office.html")</script>
+<script src="venue.config.js?v=202612211701"></script>
 <script>
 /* זרימת צד א׳: כל השלבים במקום אחד. "המשך" בתוך שלב מעביר לשלב הבא כאן. הטיוטה נשמרת אוטומטית. */
-var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-hours.html','05-specials.html','08-terms.html','09-couple-access.html'];
-var NAMES=['תאריך','מוזמנים','תפריט','כשרות','שעות','הטבות','תשלום ותנאים','כניסת הזוג'];
+var STEPS=['06-date.html','07-guests.html','02-menu.html','03-kashrut.html','04-hours.html','16-extras.html','05-specials.html','08-terms.html','09-couple-access.html'];
+var NAMES=['תאריך','מוזמנים','תפריט','כשרות','שעות','הגברה ובר','הטבות','תשלום ותנאים','כניסת הזוג'];
 var fr=document.getElementById('f'), freshLeft=true, cur=0, linkCreated=false;
 function $(i){ return document.getElementById(i) }
 /* פתיחה מכרטיס ליד: flow.html?lead=מספר. הפרטים של הליד ממלאים את ההצעה מראש. */
@@ -164,7 +164,7 @@ function dateStatus(){
   }catch(e){ return {state:'unknown',txt:'לא נבדק',block:false} } }
 function saveDraft(){ try{ localStorage.setItem('flowDraft',JSON.stringify({step:cur,ts:Date.now(),lead:LEAD,done:linkCreated})) }catch(e){} }
 function refreshBar(){
-  $('stepChip').textContent='שלב '+(cur+1)+' מתוך 8 · '+NAMES[cur];
+  $('stepChip').textContent='שלב '+(cur+1)+' מתוך '+STEPS.length+' · '+NAMES[cur];
   $('bBack').disabled=cur===0;
   var s=dateStatus(), ch=$('dateChip'); ch.textContent='התאריך: '+s.txt; ch.className='chip '+(s.state==='free'||s.state==='mine'?'ok':s.state==='hold'?'w':s.state==='unknown'?'':'b');
   $('saveChip').textContent=linkCreated?'הקישור נוצר':'טיוטה נשמרה אוטומטית'; $('saveChip').className='chip '+(linkCreated?'ok':'ok');
@@ -188,7 +188,7 @@ $('bBack').onclick=function(){ if(cur>0) show(cur-1) };
 function fmt(n){ return '₪ '+Math.round(n).toLocaleString('he-IL') }
 $('bReview').onclick=function(){
   try{ var O=fr.contentWindow.Offer, S=O.state(), C=O.calc(), d=C.d;
-    var rows=[['תאריך',d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),0],['מוזמנים',C.billable+' לחיוב (מינימום '+C.minG+')',1],['תפריט ותוספות',(C.adj.length?C.adj.length+' תוספות והטבות':'בסיס החבילה'),2],['כשרות',C.kash?C.kash.name:'לא נבחרה',3],['שעות',S.hours.start+' – '+S.hours.end,4],['הטבות ושדרוגים',(S.ups||[]).length?(S.ups.length+' שדרוגים'):'לא נבחרו',5],['מחיר כולל',fmt(C.total)+(C.gift?' (חיסכון '+fmt(C.gift)+')':''),6],['מקדמה ויתרה',fmt(C.dep)+' + '+fmt(C.fin),6],['זוג',(S.couple.names||'עוד לא הוזן')+' · '+(S.couple.phone||'ללא טלפון'),7]];
+    var rows=[['תאריך',d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),0],['מוזמנים',C.billable+' לחיוב (מינימום '+C.minG+')',1],['תפריט ותוספות',(C.adj.length?C.adj.length+' תוספות והטבות':'בסיס החבילה'),2],['כשרות',C.kash?C.kash.name:'לא נבחרה',3],['שעות',S.hours.start+' – '+S.hours.end,4],['הגברה ובר',(C.req||[]).map(function(a){return a.pack.name}).join(' · ')||'—',5],['הטבות ושדרוגים',(S.ups||[]).length?(S.ups.length+' שדרוגים'):'לא נבחרו',6],['מחיר כולל',fmt(C.total)+(C.gift?' (חיסכון '+fmt(C.gift)+')':''),7],['מקדמה ויתרה',fmt(C.dep)+' + '+fmt(C.fin),7],['זוג',(S.couple.names||'עוד לא הוזן')+' · '+(S.couple.phone||'ללא טלפון'),8]];
     $('revRows').innerHTML=rows.map(function(r){ return '<div class="rw"><span>'+r[0]+'</span><b>'+r[1]+'</b><button data-s="'+r[2]+'">עריכה</button></div>' }).join('');
     var ds=dateStatus(); $('revDate').innerHTML='<span class="chip '+(ds.state==='free'||ds.state==='mine'?'ok':ds.state==='hold'?'w':'b')+'">התאריך ביומן: '+ds.txt+'</span>'+(ds.msg?'<p style="margin:8px 0 0;color:var(--bad)">'+ds.msg+'</p>':'')+(ds.warn?'<p style="margin:8px 0 0;color:var(--warn)">'+ds.warn+'</p>':'');
   }catch(e){ $('revRows').innerHTML='<p>לא ניתן לטעון את הסקירה.</p>' }
