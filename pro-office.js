@@ -31,7 +31,7 @@
       const rev=pg.querySelector('.h-chart'), fun=pg.querySelector('.fun');
       const box=document.createElement('div'); box.className='charts';
       box.insertAdjacentHTML('beforeend','<div class="card ch src"><div class="sec-h"><div><h2>מקורות הלידים</h2><small>הפירוט המלא, לפי חודש ולפי כל התקופה, נמצא בדוחות</small></div></div><div class="acts" style="margin-top:6px"><button class="btn s" data-v="rep">לדוחות</button></div></div>');
-      if(rev){ rev.style.marginTop=''; box.prepend(rev) }
+      if(rev){ rev.style.marginTop=''; box.prepend(rev) } else box.style.gridTemplateColumns='1fr'
       if(fun) fun.closest('.card').remove();
       pg.querySelector('.cols').before(box);
       /* איזון שני הטורים שנשארו */
