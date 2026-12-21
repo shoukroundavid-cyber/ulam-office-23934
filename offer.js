@@ -48,7 +48,8 @@ window.Offer = (function(){
     hours:{start:'19:30',chup:'20:15',end:'00:30',extraMode:null},
     opts:{after:null,recep:null,late:null},
     ups:[],
-    req:{}
+    req:{},
+    meta:null
   };
 
   /* ----- שמירה וטעינה ----- */
@@ -56,11 +57,13 @@ window.Offer = (function(){
   const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
   const m2c = v => v==='gift'?'g':v==='paid'?'p':'-', c2m = c => c==='g'?'gift':c==='p'?'paid':null;
+  /* פרטי הצעה: מספר ייחודי, גרסה, תאריך הפקה. נוצרים פעם אחת וקבועים אחר כך */
+  function meta(S){ if(!S.meta||!S.meta.no){ const d=new Date(); S.meta={no:'Q'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900),ver:1,at:d.getTime()}; } return [S.meta.no,S.meta.ver,S.meta.at]; }
   function pack(S){
     return b64(JSON.stringify([S.couple.names,S.date,S.guests,S.reserve,
       MENU.map(m=>(S.menu[m.id]||{}).n||m.base), MENU.map(m=>m2c((S.menu[m.id]||{}).mode)).join(''),
       S.kashrut||'', S.hours.start,S.hours.chup,S.hours.end, m2c(S.hours.extraMode),
-      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join(''), REQ.map(r=>(S.req||{})[r.id]||r.packs[0].id)]));
+      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join(''), REQ.map(r=>(S.req||{})[r.id]||r.packs[0].id), meta(S)]));
   }
   /* הקישור מגיע מבחוץ: כל שדה נבדק, ומה שלא תקין חוזר לברירת המחדל */
   const txt = v => String(v==null?'':v).slice(0,80).replace(/[<>"`]/g,c=>({'<':'‹','>':'›','"':'״','`':'׳'}[c]));
@@ -74,6 +77,7 @@ window.Offer = (function(){
     S.kashrut=KASH.some(k=>k.id===a[6])?a[6]:null; S.hours={start:hm(a[7],DEF.hours.start),chup:hm(a[8],DEF.hours.chup),end:hm(a[9],DEF.hours.end),extraMode:c2m(a[10])};
     OPTS.forEach((o,i)=>{ S.opts[o.id]=c2m(od[i]); }); S.ups=UPS.filter((u,i)=>ud[i]==='1').map(u=>u.id);
     const rq=Array.isArray(a[13])?a[13]:[]; S.req={}; REQ.forEach((r,i)=>{ if(r.packs.some(p=>p.id===rq[i])) S.req[r.id]=rq[i]; });
+    const mt=Array.isArray(a[14])?a[14]:null; if(mt&&/^Q[0-9]{6}-[0-9]{3}$/.test(String(mt[0]))) S.meta={no:String(mt[0]),ver:num(mt[1],1,99,1),at:num(mt[2],0,4102444800000,Date.now())};
     return S;
   }
   /* אחסון: localStorage, ואם הוא חסום (קובץ בודד שנפתח מוואטסאפ) נשמר בזיכרון של דף הזרימה */
