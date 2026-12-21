@@ -70,7 +70,9 @@
   function m3(b,l,r,P,K){ if(eq(l,b)||eq(l,r)) return r; if(eq(r,b)) return l;
     if(isO(l)&&isO(r)){ const B=isO(b)?b:{}, o={}; new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{ const v=m3(B[k],l[k],r[k],P===undefined?undefined:P.concat([k]),K); if(v!==undefined) o[k]=v }); return o }
     if(Array.isArray(l)&&Array.isArray(r)){ const id=x=>x&&typeof x==='object'&&x.id!==undefined?'#'+x.id:JSON.stringify(x), mp=a=>new Map((Array.isArray(a)?a:[]).map(x=>[id(x),x])), B=mp(b), L=mp(l), R=mp(r), o=[];
-      l.forEach(x=>{ const k=id(x); if(R.has(k)) o.push(m3(B.get(k),x,R.get(k))); else if(!B.has(k)||!eq(B.get(k),x)) o.push(x) }); r.forEach(x=>{ const k=id(x); if(!L.has(k)&&!B.has(k)) o.push(x) });
+      /* רשומה בתוך מערך מזוהה לפי מזהה יציב (#id), כך שהתנגשות בשדה שלה נרשמת עם הנתיב המלא. מחיקה מול שינוי נרשמת גם היא */
+      const sub=k=>P===undefined?undefined:P.concat([k]), note=(k,x,del)=>{ if(K&&P&&k[0]==='#'&&!CONF.some(c=>c.k===K&&c.p.join('.')===sub(k).join('.'))) CONF.push({k:K,p:sub(k),mine:del==='mine'?'נמחק':'שונה',theirs:del==='mine'?'שונה':'נמחק',del,item:x}) };
+      l.forEach(x=>{ const k=id(x); if(R.has(k)) o.push(m3(B.get(k),x,R.get(k),sub(k),K)); else if(!B.has(k)||!eq(B.get(k),x)){ o.push(x); if(B.has(k)) note(k,x,'theirs') } }); r.forEach(x=>{ const k=id(x); if(!L.has(k)&&!B.has(k)) o.push(x); else if(!L.has(k)&&B.has(k)&&!eq(B.get(k),x)) note(k,x,'mine') });
       if(o.length&&o.every(x=>x&&x.ts)) o.sort((x,y)=>y.ts-x.ts); return o }
     if(K&&P&&P.length&&!eq(l,r)&&!eq(b,l)&&!eq(b,r)&&typeof l!=='object'&&typeof r!=='object'&&!CONF.some(c=>c.k===K&&c.p.join('.')===P.join('.'))) CONF.push({k:K,p:P,mine:l,theirs:r});
     return l }
@@ -94,7 +96,7 @@
             if(v!==srv) t.set(d.ref,{j:v===undefined?'':v,del:v===undefined,at:now()}); done.push({k,v,mine}) }) });
         const cur=flat(D); done.forEach(x=>{ if(x.v===undefined) delete ST.base[x.k]; else ST.base[x.k]=x.v;
           if(x.v!==x.mine){ const c=cur[x.k]; if(c===x.mine) put(D,x.k,x.v); else if(c!==undefined&&x.v!==undefined) put(D,x.k,JSON.stringify(m3(x.mine&&JSON.parse(x.mine),JSON.parse(c),JSON.parse(x.v),[],x.k))); APP.changed() }
-          if(x.clash&&x.mine!==undefined) clash.push(dateHe(x.k.slice(1))) }) }
+          if(x.clash&&x.mine!==undefined){ clash.push(dateHe(x.k.slice(1))); try{ if(APP.dateClash) APP.dateClash(JSON.parse(x.mine).lead,x.k.slice(1),JSON.parse(x.v).lead) }catch(e){} } }) }
       ST.tries=0; setState(ST.again?'wait':'ok'); showConf() }
     catch(e){ ST.tries++; setState(e.code==='permission-denied'?'denied':'off',e.code||e.message); clearTimeout(pT); pT=setTimeout(push,Math.min(60000,3000*ST.tries)) }
     ST.busy=false; keepLocal(); if(ST.again){ ST.again=false; clearTimeout(pT); pT=setTimeout(push,100) }
@@ -102,7 +104,7 @@
   function pull(){ return new Promise((ok,no)=>{ let first=true; let q=recs().orderBy('at'); if(ST.last) q=q.where('at','>',TS.fromMillis(ST.last-120000));
     un=q.onSnapshot({includeMetadataChanges:true},s=>{ if(s.metadata.fromCache){ return } let ch=false; const cur=flat(D);
       s.docChanges().forEach(c=>{ if(c.type==='removed') return; const d=c.doc.data(), k=c.doc.id, v=d.del?undefined:d.j, b=ST.base[k], mine=cur[k]; ST.last=Math.max(ST.last,ms(d.at)); if(v===b) return; ST.base[k]=v; if(v===undefined) delete ST.base[k];
-        if(mine===v) return; ch=true; if(mine===b) put(D,k,v); else if(k[0]==='c') put(D,k,v); else if(mine!==undefined&&v!==undefined) put(D,k,JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(v),[],k))) });
+        if(mine===v) return; ch=true; if(mine===b) put(D,k,v); else if(k[0]==='c'){ put(D,k,v); try{ const m=JSON.parse(mine), n=JSON.parse(v); if(m&&n&&m.lead!==n.lead&&APP.dateClash) APP.dateClash(m.lead,k.slice(1),n.lead) }catch(e){} } else if(mine!==undefined&&v!==undefined) put(D,k,JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(v),[],k))) });
       keepLocal(); if(first){ first=false; ok() } else if(ch){ APP.changed(); showConf() } if(ST.state==='off'||ST.state==='load') setState('ok') },
       e=>{ setState(e.code==='permission-denied'?'denied':'off',e.code); if(first) no(e); else setTimeout(()=>pull().catch(()=>{}),30000) }) }) }
 
@@ -138,12 +140,18 @@
     const b=document.getElementById('bk'); if(b) b.innerHTML=h }
   /* שני עובדים שינו את אותו שדה: מציגים את שתי הגרסאות. הגרסה של המחשב הזה נשמרה, ואפשר להחזיר את השנייה */
   let CONF_SHOWN=[];
-  function showConf(){ if(!CONF.length||!APP||!D) return; clearTimeout(confT); confT=setTimeout(()=>{ const L=CONF.splice(0).slice(0,8); CONF_SHOWN=L;
-      const nm=c=>{ const id=c.k.slice(1), l=c.k[0]==='l'?(D.leads||[]).find(x=>String(x.id)===id):null; return l?l.names:(c.k[0]==='c'?'יומן '+id:c.k) }, fv=v=>H(v===undefined||v===''?'ריק':String(v));
-      APP.sheet('<h3>שני עובדים שינו את אותו פרט</h3><p class="lead2">נשמרה הגרסה מהמחשב הזה. אפשר להחזיר את הגרסה השנייה בכל שורה.</p>'+L.map((c,i)=>'<div class="row"><div class="tx"><b>'+H(nm(c))+' · '+H(c.p.join(' › '))+'</b><small>הגרסה שלכם: '+fv(c.mine)+'</small><small>הגרסה השנייה: '+fv(c.theirs)+'</small></div><button class="btn s" data-conf="'+i+'">להחזיר את השנייה</button></div>').join('')+'<div class="acts"><button class="btn" data-close>הבנתי</button></div>') },400) }
+  /* לא מחליפים חלונית פתוחה (אולי יש בה עריכה שלא נשמרה), ולא מאבדים התנגשויות: מציגים עד 8 והשאר נשארות בתור */
+  const sheetOpen=()=>{ const s=document.getElementById('sheet'); return !!(s&&s.classList.contains('on')) };
+  function showConf(){ if(!CONF.length||!APP||!D) return; clearTimeout(confT); confT=setTimeout(function go(){ if(!CONF.length) return; if(sheetOpen()){ confT=setTimeout(go,3000); return } const L=CONF.splice(0,8); CONF_SHOWN=L;
+      const nm=c=>{ const id=c.k.slice(1), l=c.k[0]==='l'?(D.leads||[]).find(x=>String(x.id)===id):null; return l?l.names:(c.k[0]==='c'?'יומן '+id:c.k) }, fv=v=>H(v===undefined||v===''?'ריק':String(v)), pth=c=>c.p.map(s=>s[0]==='#'?'פריט '+s.slice(1):s).join(' › ');
+      APP.sheet('<h3>שני עובדים שינו את אותו פרט</h3><p class="lead2">נשמרה הגרסה מהמחשב הזה. אפשר להחזיר את הגרסה השנייה בכל שורה.'+(CONF.length?' יש עוד '+CONF.length+' פרטים, הם יוצגו אחרי הסגירה.':'')+'</p>'+L.map((c,i)=>'<div class="row"><div class="tx"><b>'+H(nm(c))+' · '+H(pth(c))+'</b><small>הגרסה שלכם: '+fv(c.mine)+'</small><small>הגרסה השנייה: '+fv(c.theirs)+'</small></div><button class="btn s" data-conf="'+i+'">להחזיר את השנייה</button></div>').join('')+'<div class="acts"><button class="btn" data-close>הבנתי</button></div>'); if(CONF.length) confT=setTimeout(go,4000) },400) }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-conf]'); if(!t||!D) return; const c=CONF_SHOWN[+t.dataset.conf]; if(!c) return;
     const id=c.k.slice(1), rec=c.k[0]==='l'?(D.leads||[]).find(x=>String(x.id)===id):c.k[0]==='t'?(D.tours||[]).find(x=>String(x.id)===id):c.k[0]==='c'?D.cal[id]:null; if(!rec) return;
-    let o=rec; c.p.slice(0,-1).forEach(k=>{ o=o&&o[k] }); if(!o) return; o[c.p[c.p.length-1]]=c.theirs; t.disabled=true; t.textContent='הוחזרה'; APP.changed(); dirty() });
+    const step=(o,k)=>o==null?o:(Array.isArray(o)&&typeof k==='string'&&k[0]==='#'?o.find(x=>x&&('#'+x.id)===k):o[k]);
+    if(c.del){ const arr=c.p.slice(0,-1).reduce(step,rec), key=c.p[c.p.length-1]; if(!Array.isArray(arr)) return;
+      if(c.del==='mine'){ if(!arr.some(x=>x&&('#'+x.id)===key)) arr.push(c.item) } else { const i=arr.findIndex(x=>x&&('#'+x.id)===key); if(i>=0) arr.splice(i,1) } }
+    else { const o=c.p.slice(0,-1).reduce(step,rec); if(!o) return; o[c.p[c.p.length-1]]=c.theirs }
+    t.disabled=true; t.textContent='הוחזרה'; APP.changed(); dirty() });
   document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-acct]'); if(!t||!D) return; const a=t.dataset.acct, id=t.dataset.id;
     if(a==='open') acctSheet(); else if(a==='out') logout(); else if(a==='force') logout(true);
     else if(a==='pass'){ try{ auth.languageCode='he'; await auth.sendPasswordResetEmail(USER.email); APP.toast('נשלח אליכם מייל עם קישור להחלפת סיסמה') }catch(x){ APP.toast(ERR[x.code]||'השליחה לא הצליחה') } }
