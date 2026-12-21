@@ -27,6 +27,28 @@
     async fetchMsgs(c){ const s=await msgs(c).orderBy('at').limitToLast(200).get({source:'server'}); return s.docs.map(x=>{ const d=x.data(); let b={}; try{ b=CoupleSync.clean(JSON.parse(d.b))||{} }catch(e){} b.from=d.from; return b }) }
   };
 
+  /* ---------- חוזים לחתימה דיגיטלית ----------
+     sig/{id}: {v, at, j (החוזה כטקסט JSON), h (SHA-256 של j), n (כמה חותמים), void}
+     sig/{id}/p/{1|2}: {at, j (פרטי החותם), h (אותו h, כדי שהחתימה קשורה לנוסח הזה בדיוק), img (תמונת החתימה)} */
+  const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
+  const rid=()=>{ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', r=crypto.getRandomValues(new Uint8Array(32)); return Array.from(r,x=>A[x%A.length]).join('') };
+  const sig=id=>db.collection('sig').doc(id);
+  const SIG={
+    sha,
+    async create(doc,n){ const v=await venueId(); if(!v) throw Object.assign(new Error('login'),{code:'permission-denied'}); const id=rid(), j=JSON.stringify(doc), h=await sha(j);
+      await sig(id).set({v,at:now(),j,h,n:n===1?1:2,void:false}); return {id,h} },
+    void(id){ return sig(id).update({void:true}) },
+    /* קריאת חוזה ובדיקה שהנוסח לא שונה */
+    async get(id){ const d=await sig(id).get({source:'server'}); if(!d.exists) return null; const x=d.data(); let doc=null; try{ doc=JSON.parse(x.j) }catch(e){}
+      return {doc,h:x.h,n:x.n,void:!!x.void,at:ms(x.at),ok:!!doc&&await sha(x.j)===x.h} },
+    async signs(id){ const s=await sig(id).collection('p').get({source:'server'}); return s.docs.map(x=>{ const d=x.data(); let p={}; try{ p=JSON.parse(d.j) }catch(e){} return {n:+x.id,at:ms(d.at),h:d.h,img:d.img,p} }).sort((a,b)=>a.n-b.n) },
+    watch(id,cb){ return sig(id).collection('p').onSnapshot(s=>{ cb(s.docs.map(x=>{ const d=x.data(); let p={}; try{ p=JSON.parse(d.j) }catch(e){} return {n:+x.id,at:ms(d.at),p} })) },()=>{}) },
+    /* חתימה במקום הפנוי הראשון. אם מישהו חתם באותו רגע, עוברים למקום הבא */
+    async sign(id,h,p,img,max){ for(let n=1;n<=max;n++){ const ref=sig(id).collection('p').doc(String(n)); const ex=await ref.get({source:'server'}); if(ex.exists) continue;
+        try{ await ref.set({at:now(),j:JSON.stringify(p),h,img}); return n }catch(e){ if(e.code!=='permission-denied') throw e; const again=await ref.get({source:'server'}); if(!again.exists) throw e } }
+      throw Object.assign(new Error('full'),{code:'full'}) }
+  };
+
   /* ---------- זיכרון מקומי (IndexedDB), כדי שהמשרד יעבוד גם כשאין רשת ---------- */
   const idb=new Promise(r=>{ try{ const q=indexedDB.open('ulam-office',1); q.onupgradeneeded=()=>q.result.createObjectStore('kv'); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null) }catch(e){ r(null) } });
   const kv=async(mode,f)=>{ const d=await idb; if(!d) return null; return new Promise(r=>{ const t=d.transaction('kv',mode), q=f(t.objectStore('kv')); t.oncomplete=()=>r(q.result); t.onerror=t.onabort=()=>r(null) }) };
@@ -135,5 +157,5 @@
     document.getElementById('gate').remove(); APP.start(D); dirty(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300) });
     addEventListener('beforeunload',e=>{ if(D&&ST.state==='save') e.preventDefault() }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
 
-  window.Cloud={ ch:CH, office, dirty, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
+  window.Cloud={ ch:CH, sig:SIG, office, dirty, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
 })();

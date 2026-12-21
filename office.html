@@ -492,17 +492,17 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612201440"></script>
-<script src="offer.js?v=202612201440"></script>
-<script src="firebase.config.js?v=202612201440"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612201440"></script><script src="cloud.js?v=202612201440"></script>
+<script src="venue.config.js?v=202612211101"></script>
+<script src="offer.js?v=202612211101"></script>
+<script src="firebase.config.js?v=202612211101"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612211101"></script><script src="cloud.js?v=202612211101"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612201440">
+<link rel="stylesheet" href="skin-office.css?v=202612211101">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612201440">
+<link rel="stylesheet" href="skin-lux.css?v=202612211101">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612201440">
+<link rel="stylesheet" href="pro.css?v=202612211101">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -1144,6 +1144,7 @@ function evCt(l,f){
   <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>שלבי הסגירה</h2></div>
     <div class="row"><div class="tx"><b>אישור הצעה</b><small>${q&&q.approvedAt?fds(dk(new Date(q.approvedAt)))+' · '+fmt(q.total):'עוד לא אושרה'}</small></div>${st(q&&(q.state==='approved'||q.state==='done'),'אושרה','ממתין')}</div>
     <div class="row"><div class="tx"><b>חוזה</b><small>${c.signed?fds(dk(new Date(c.signedAt||Date.now())))+(c.signRef?' · '+esc(c.signRef):''):'עוד לא נחתם'}</small></div>${st(c.signed,'חתום','ממתין')}<button class="btn s" style="padding:6px 14px;font-size:.8rem" data-evsign>${c.signed?'ביטול':'סימון חתימה'}</button></div>
+    ${esRow(l)}
     <div class="row"><div class="tx"><b>מקדמה</b><small>${dLast?fds(dk(new Date(dLast.on)))+' · '+esc(dLast.method)+(dLast.ref?' · '+esc(dLast.ref):''):'עוד לא התקבלה'} · ${fmt(recSum(l,'dep'))} מתוך ${fmt(P?P.dep.amt:f.P.dep.amt)}</small></div>${st(depDone(l),'התקבלה','ממתין')}<button class="btn s" style="padding:6px 14px;font-size:.8rem" data-payrec="dep">רישום</button></div>
     <div class="row"><div class="tx"><b>שריון ביומן</b><small>${fdl(l.date)}</small></div>${st(bk,'סגור','זמני')}</div>
     <div class="acts"><button class="btn" data-evedit="ct">עריכת חוזה ושעות</button><button class="btn s" data-evdate>שינוי מועד</button><button class="btn d" data-evcancel>ביטול אירוע</button></div></div>
@@ -1243,13 +1244,98 @@ function payForm(l,key,recId){ const L=payLines(l), ln=L.find(x=>x.key===key)||L
   ask(ex?'עריכת תקבול':'רישום תשלום: '+ln.n,[{l:'סכום שהתקבל',t:'number',v:ex?ex.amt:rem,req:1,min:1},{l:'תאריך',t:'date',v:ex?dk(new Date(ex.on)):dk(T0),req:1},{l:'אמצעי תשלום',t:'select',o:PAY_METHODS,v:ex?ex.method:PAY_METHODS[0]},{l:'אסמכתה (מספר העברה, שובר...)',v:ex?ex.ref:''}],a=>{
     const on=+new Date(a[1]+'T12:00:00'); if(ex){ ex.amt=a[0]; ex.on=on; ex.method=a[2]; ex.ref=a[3] } else { l.pay.rec.push({id:uid(),key:ln.key,amt:a[0],on,method:a[2],ref:a[3]}) }
     normPay(l); syncTasks(l); touch(l,'נרשם תשלום '+fmt(a[0])+' ('+ln.n+')'); save(); render(); toast('✓ התשלום נרשם') },ex?{del:()=>{ l.pay.rec=l.pay.rec.filter(r=>r.id!==recId); normPay(l); syncTasks(l); save(); render() },note:'שינוי או מחיקה של תקבול משנה את היתרה.'}:{note:ln.amt-ln.paid>0?'נשאר לשלם בשורה הזו: '+fmt(ln.amt-ln.paid)+'. אפשר לרשום תשלום חלקי.':''}) }
+/* ---------- חתימה דיגיטלית על החוזה (sign.html באתר של הזוג, נשמר בענן) ---------- */
+const CONTRACT_TPL=`הסכם להזמנת אירוע
+
+נחתם ביום {היום}
+בין: {אולם} (להלן "האולם")
+לבין: {שמות}, טלפון {טלפון} (להלן "המזמינים")
+
+1. האירוע
+סוג האירוע: {סוג_אירוע}
+תאריך: {תאריך}
+מקום: {חלל}
+שעות האירוע: {שעות}. הקמה מ-{הקמה}, פירוק עד {פירוק}.
+
+2. מוזמנים
+המזמינים מתחייבים ל-{מוזמנים} מוזמנים לפחות. מינימום לחיוב: {מינימום} מנות.
+את הכמות הסופית מוסרים עד {כמות_סופית_עד}. החיוב הוא לפי הגבוה מבין הכמות הסופית, הכמות בפועל והמינימום.
+
+3. מחיר ותשלום
+המחיר הכולל לפי ההצעה שאושרה: {מחיר}.
+מקדמה: {מקדמה}. יתרה: {יתרה}, לתשלום עד {מועד_יתרה}.
+תנאי תשלום: {תנאי_תשלום}.
+
+4. שינויים וביטול
+כל שינוי בהזמנה נעשה בכתב ובהסכמת שני הצדדים.
+ביטול על ידי המזמינים: לפי תנאי הביטול של האולם, כפי שנמסרו למזמינים לפני החתימה.
+
+5. כללי
+ההצעה שאושרה היא חלק מההסכם הזה.
+המזמינים מאשרים שקראו את ההסכם ושהחתימה הדיגיטלית עליו מחייבת כמו חתימה בכתב יד.`;
+const ES_KEYS=['היום','אולם','שמות','טלפון','סוג_אירוע','תאריך','חלל','שעות','הקמה','פירוק','מוזמנים','מינימום','כמות_סופית_עד','מחיר','מקדמה','יתרה','מועד_יתרה','תנאי_תשלום'];
+const signBase=()=>(VENUE.coupleUrl||location.href.replace(/[^\/]*$/,'')).replace(/\/+$/,'');
+const signLink=id=>signBase()+'/sign.html#'+id;
+function esVals(l){ const e=l.ev,c=e.contract,g=gN(l),f=fN(l),P=l.pay||{dep:{},fin:{}}, nz=v=>v?String(v):'—', dd=k=>/^\d{4}-\d\d-\d\d$/.test(k||'')?pd(k).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'}):'—';
+  return {'היום':T0.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'}),'אולם':VENUE.name||'האולם','שמות':l.names||'','טלפון':nz(l.phone),'סוג_אירוע':nz(e.type),'תאריך':fdl(l.date),'חלל':nz(e.hall),'שעות':'מ-'+c.start+' עד '+c.end,'הקמה':nz(c.setup),'פירוק':nz(c.teardown),
+    'מוזמנים':nz(g.commit),'מינימום':nz(g.minC),'כמות_סופית_עד':dd(dk(addD(pd(l.date),-10))),'מחיר':fmt(f.base),'מקדמה':fmt(P.dep.amt||0),'יתרה':fmt(P.fin.amt||0),'מועד_יתרה':dd(P.fin.due),'תנאי_תשלום':nz(c.terms)} }
+const esFill=(tpl,v)=>tpl.replace(/\{([\u05D0-\u05EA_]+)\}/g,(m,k)=>k in v?v[k]:m);
+function esSendSheet(l){ const tpl=D.contractTpl||CONTRACT_TPL;
+  sheet(`<h3>שליחת החוזה לחתימה</h3><p class="lead2">הזוג מקבל קישור, קורא את החוזה בטלפון וחותם באצבע. כשהם חותמים, החוזה מסומן כאן כחתום, לבד.</p>
+   ${D.contractTpl?'':'<p class="hint" style="background:#FFF4DC;padding:10px 12px;border-radius:10px">זה נוסח לדוגמה. לפני שימוש עם זוג אמיתי, עורך דין צריך לאשר אותו. אפשר להדביק כאן את החוזה שלכם.</p>'}
+   <label class="fld"><span>כותרת</span><input id="es_t" value="${esc('חוזה '+(l.ev.type||'אירוע')+': '+l.names)}"></label>
+   <label class="fld"><span>נוסח החוזה</span><textarea id="es_x" rows="14" style="font-size:.9rem;line-height:1.6">${esc(tpl)}</textarea><small class="hint" style="display:block;margin-top:6px">מילים בסוגריים מסולסלים מתמלאות לבד: ${ES_KEYS.map(k=>'{'+k+'}').join(' ')}</small><small class="ferr" id="es_e"></small></label>
+   <label class="fld"><span>מי חותם</span><select id="es_n"><option value="2">שניהם (שתי חתימות)</option><option value="1">אחד מספיק</option></select></label>
+   <label class="chk"><input type="checkbox" id="es_s" ${D.contractTpl?'':'checked'}><span>לשמור את הנוסח הזה לכל האירועים הבאים</span></label>
+   <div class="acts"><button class="btn" data-esgo>תצוגה מקדימה</button><button class="btn s" data-close>ביטול</button></div>`) }
+function esPreview(l){ const t=$('es_t').value.trim()||'חוזה', x=$('es_x').value, n=+$('es_n').value, keep=$('es_s').checked;
+  if(x.trim().length<40){ $('es_e').textContent='הנוסח קצר מדי'; return }
+  const text=esFill(x,esVals(l)).trim(), miss=(text.match(/\{[\u05D0-\u05EA_]+\}/g)||[]);
+  ES_DRAFT={l:l.id,t,x,n,keep,text};
+  sheet(`<h3>ככה הזוג יראה את החוזה</h3>${miss.length?`<p class="hint" style="background:#FFF4DC;padding:10px 12px;border-radius:10px">לא הצלחתי למלא: ${esc(miss.join(' '))}. בדקו את האיות.</p>`:''}
+   <div style="white-space:pre-wrap;max-height:50vh;overflow:auto;border:1px solid var(--line,#e5e0d6);border-radius:12px;padding:14px;font-size:.9rem;line-height:1.7">${esc(text)}</div>
+   <p class="lead2" style="margin-top:12px">אחרי השליחה אי אפשר לשנות את הנוסח. אם צריך לשנות, מבטלים ושולחים חוזה חדש.</p>
+   <div class="acts"><button class="btn" data-essend>שליחה לחתימה</button><button class="btn s" data-esback>חזרה לעריכה</button></div>`) }
+let ES_DRAFT=null;
+async function esCreate(){ const d=ES_DRAFT, l=d&&lead(d.l); if(!l||!l.ev) return; const btn=document.querySelector('[data-essend]'); if(btn){ btn.disabled=true; btn.textContent='שולחים…' }
+  try{ const r=await Cloud.sig.create({ver:1,t:d.t,venue:VENUE.name||'',names:l.names,date:l.date,text:d.text,made:Date.now()},d.n);
+    if(d.keep) D.contractTpl=d.x;
+    const c=l.ev.contract; c.esig={id:r.id,h:r.h,n:d.n,at:Date.now(),t:d.t,got:0}; hist(l,'החוזה נשלח לחתימה דיגיטלית'); save(); render(); esShare(l) }
+  catch(e){ if(btn){ btn.disabled=false; btn.textContent='שליחה לחתימה' } toast(e&&e.code==='permission-denied'?'אין הרשאה. התחברו מחדש ונסו שוב':'השליחה לא הצליחה. בדקו את האינטרנט ונסו שוב') } }
+function esShare(l){ const s=l.ev.contract.esig, u=signLink(s.id), msg='שלום '+l.names+', מצורף החוזה מ'+(VENUE.name||'האולם')+' לחתימה. פותחים, קוראים וחותמים באצבע'+(s.n>1?' (שניכם, אחד אחרי השני)':'')+': '+u;
+  sheet(`<h3>החוזה מוכן לחתימה</h3><p class="lead2">שלחו לזוג את הקישור. כשהם חותמים, תראו את זה כאן.</p>
+   <label class="fld"><span>הקישור לחתימה</span><input readonly value="${esc(u)}" onclick="this.select()"></label>
+   <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a><button class="btn s" data-copy="${esc(u)}">העתקת הקישור</button><button class="btn s" data-close>סגירה</button></div>`) }
+/* מעקב אחרי חוזים שנשלחו: כשכל החותמים חתמו, החוזה מסומן כחתום */
+const ES_W={};
+function esWatch(){ if(!window.Cloud||!Cloud.sig||!D) return; const want=new Set();
+  D.leads.forEach(l=>{ const s=l.ev&&l.ev.contract&&l.ev.contract.esig; if(!s||s.void||s.done||l.stage==='lost') return; want.add(s.id);
+    if(ES_W[s.id]) return; ES_W[s.id]=Cloud.sig.watch(s.id,list=>{ const L=D.leads.find(x=>x.ev&&x.ev.contract&&x.ev.contract.esig&&x.ev.contract.esig.id===s.id); if(!L) return; const S=L.ev.contract.esig, c=L.ev.contract;
+      const got=list.length; if(got===S.got&&!(got>=S.n)) return; const nw=list.filter(x=>!(S.who||[]).some(w=>w.n===x.n)); S.got=got; S.who=list.map(x=>({n:x.n,name:String(x.p&&x.p.name||'').slice(0,80),at:x.at}));
+      nw.forEach(x=>hist(L,'חתם/ה על החוזה: '+String(x.p&&x.p.name||'').slice(0,80)));
+      if(got>=S.n){ S.done=1; c.signed=1; c.signedAt=Math.max(...list.map(x=>x.at||0))||Date.now(); c.signRef='חתימה דיגיטלית'; syncTasks(L); toast('✓ '+L.names+' חתמו על החוזה') } else if(nw.length) toast(L.names+': חתימה '+got+' מתוך '+S.n);
+      save(); render() }) });
+  Object.keys(ES_W).forEach(k=>{ if(!want.has(k)){ try{ ES_W[k]() }catch(e){} delete ES_W[k] } }) }
+function esRow(l){ const c=l.ev.contract, s=c.esig, B='class="btn s" style="padding:6px 14px;font-size:.8rem"';
+  if(!window.Cloud||!Cloud.sig) return '';
+  if(!s||s.void) return c.signed?'':`<div class="row"><div class="tx"><b>חתימה דיגיטלית</b><small>הזוג חותם באצבע מהטלפון, והחוזה מסומן כאן לבד</small></div><button class="btn" style="padding:6px 14px;font-size:.8rem" data-essheet>שליחה לחתימה</button></div>`;
+  const who=(s.who||[]).map(w=>esc(w.name)).join(', ');
+  return `<div class="row"><div class="tx"><b>חתימה דיגיטלית</b><small>${s.done?'נחתם: '+who:'נשלח '+fds(dk(new Date(s.at)))+' · חתמו '+(s.got||0)+' מתוך '+s.n+(who?' ('+who+')':'')}</small></div>${s.done?'<span class="tag o">חתום</span>':'<span class="tag w">ממתין</span>'}
+    <a ${B} target="_blank" rel="noopener" href="${esc(signLink(s.id))}">${s.done?'צפייה והדפסה':'צפייה'}</a>${s.done?'':`<button ${B} data-esshare>שליחה שוב</button><button ${B} data-esvoid>ביטול</button>`}</div>` }
 function evAction(t){
   const l=lead(coupleId); const get=a=>t.closest('['+a+']');
   if(!l||!l.ev){ return false }
   const e=l.ev; let x;
   if((x=get('data-evtab'))){ evTab=x.dataset.evtab; render(); return true }
   if(get('data-evnext')){ if(!stageChecks(l).every(c=>c[1])){ toast('עוד לא הכול מוכן'); return true } e.stage=Math.min(5,e.stage+1); hist(l,'שלב התיק: '+EV_STAGES[e.stage]); touch(l,'שלב התיק: '+EV_STAGES[e.stage]); save(); render(); toast('✓ התיק עבר ל: '+EV_STAGES[e.stage]); return true }
-  if(get('data-evsign')){ if(e.contract.signed){ e.contract.signed=0 } else { ask('חוזה נחתם',[{l:'תאריך חתימה',t:'date',v:dk(T0),req:1},{l:'אסמכתה (מספר חוזה)',v:''}],a=>{ e.contract.signed=1; e.contract.signedAt=+new Date(a[0]+'T12:00:00'); e.contract.signRef=a[1]; syncTasks(l); save(); render() }); return true } syncTasks(l); save(); render(); return true }
+  if(get('data-essheet')){ esSendSheet(l); return true }
+  if(get('data-esgo')){ esPreview(l); return true }
+  if(get('data-esback')){ const d=ES_DRAFT; esSendSheet(l); if(d){ $('es_t').value=d.t; $('es_x').value=d.x; $('es_n').value=String(d.n); $('es_s').checked=d.keep } return true }
+  if(get('data-essend')){ esCreate(); return true }
+  if(get('data-esshare')){ esShare(l); return true }
+  if(get('data-esvoid')){ sheet(`<h3>לבטל את החוזה שנשלח?</h3><p class="lead2">הקישור שהזוג קיבל יפסיק לעבוד, וחתימות שכבר נעשו יישארו בתיעוד. אחר כך אפשר לשלוח חוזה חדש.</p><div class="acts"><button class="btn d" data-esvoidgo>ביטול החוזה</button><button class="btn s" data-close>לא, להשאיר</button></div>`); return true }
+  if(get('data-esvoidgo')){ const s=e.contract.esig; Cloud.sig.void(s.id).then(()=>{ s.void=1; hist(l,'החוזה שנשלח לחתימה בוטל'); save(); closeSheet(); render(); toast('החוזה בוטל') },()=>toast('הביטול לא הצליח. בדקו את האינטרנט ונסו שוב')); return true }
+  if(get('data-evsign')){ if(e.contract.signed){ e.contract.signed=0; if(e.contract.esig&&e.contract.esig.done){ e.contract.esig.void=1; hist(l,'סימון החתימה בוטל') } } else { ask('חוזה נחתם',[{l:'תאריך חתימה',t:'date',v:dk(T0),req:1},{l:'אסמכתה (מספר חוזה)',v:''}],a=>{ e.contract.signed=1; e.contract.signedAt=+new Date(a[0]+'T12:00:00'); e.contract.signRef=a[1]; syncTasks(l); save(); render() }); return true } syncTasks(l); save(); render(); return true }
   if(get('data-evsettle')){ if(e.settled){ e.settled=0; save(); render(); return true } const st=settleCalc(l); if(!st){ toast('קודם מזינים כמות בפועל'); return true }
     ask('הסדרת גמר חשבון',[{l:st.diff>0?'איך נגבה הסכום שנשאר? ('+fmt(st.diff)+')':st.diff<0?'איך מוחזר הסכום? ('+fmt(-st.diff)+')':'הערה (לא חובה)',v:'',req:st.diff!==0}],a=>{ e.settled=1; e.settleNote=a[0]; hist(l,'גמר חשבון הוסדר'+(a[0]?': '+a[0]:'')); save(); render() },{note:'ההסדר נשמר בתיק.'}); return true }
   if(get('data-evprint')){ window.print(); return true }
@@ -1594,7 +1680,7 @@ function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.fin
 function syncBanner(){ let b=document.getElementById('syncwarn'); const H=CoupleSync.health||{}, bad=H.n>=2&&H.fail>H.ok;
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
-function venueTick(){ if(!D) return; venueListen(); syncBanner(); let chg=false;
+function venueTick(){ if(!D) return; venueListen(); syncBanner(); esWatch(); let chg=false;
   D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
     /* קושרים את הערוץ של הזוג למפתח של האולם, כדי שאף אחד אחר לא יוכל לשלוח בשם האולם */
@@ -1621,6 +1707,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612201440"></script>
+<script src="pro-office.js?v=202612211101"></script>
 </body>
 </html>
