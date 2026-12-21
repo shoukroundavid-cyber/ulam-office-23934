@@ -446,6 +446,21 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .pg>.hero h1{font-weight:300;text-shadow:0 2px 22px rgba(0,0,0,.35)}
 .pg>.hero small{color:#E6DCC8}
 @media print{.pg>.hero{background:none}}
+/* דוח חודשי */
+.rep .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.rp-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rp-m b{min-width:120px;text-align:center}.rp-m .btn[disabled]{opacity:.4}
+.rep .rp-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.rep .rp-k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.rep .rp-k .fact b{white-space:nowrap;font-size:clamp(1.15rem,2vw,1.6rem)}
+@media(max-width:1100px){.rep .rp-k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rep .rp-k,.rep .rp-k6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rp-d{display:block;font-size:.78rem;color:var(--muted);margin-top:4px;font-weight:500}.rp-d.up{color:#2E7D5B}.rp-d.dn{color:#A34A3A}
+.rp-bar{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--line);margin-inline-end:8px;vertical-align:middle;overflow:hidden}.rp-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.rp-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,120px) 28px;gap:10px;align-items:center;padding:6px 0;font-size:.9rem}.rp-r .rp-bar{width:100%;margin:0}.rp-r b{text-align:left}
+.rp-ins{display:grid;gap:6px;margin:0 0 12px;padding:10px 14px;border-radius:8px;background:var(--accent-soft,#f3f1ec);font-size:.9rem}
+.rp-t td,.rp-t th{white-space:nowrap}.rp-tot td{border-top:2px solid var(--line);font-weight:700}.rp-on td{background:var(--accent-soft,#f3f1ec)}
+.rp-h{font-size:.95rem;margin:0 0 8px}
+@media print{.rep .card{break-inside:avoid}}
+
 
 /* ===== לוח הודעות מהזוגות ===== */
 .h-msgs{margin-top:14px}
@@ -492,17 +507,17 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612211101"></script>
-<script src="offer.js?v=202612211101"></script>
-<script src="firebase.config.js?v=202612211101"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612211101"></script><script src="cloud.js?v=202612211101"></script>
+<script src="venue.config.js?v=202612211605"></script>
+<script src="offer.js?v=202612211605"></script>
+<script src="firebase.config.js?v=202612211605"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612211605"></script><script src="cloud.js?v=202612211605"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612211101">
+<link rel="stylesheet" href="skin-office.css?v=202612211605">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612211101">
+<link rel="stylesheet" href="skin-lux.css?v=202612211605">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612211101">
+<link rel="stylesheet" href="pro.css?v=202612211605">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -540,7 +555,8 @@ const IC={
  leads:'<path d="M4 5h16l-6 8v6l-4-2v-4Z"/>',
  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
  couples:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
- tours:'<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>'
+ tours:'<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+ rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
 const DEMO=/[?&]demo/.test(location.search)||VENUE.demo===true;
 const KEY='officeData4';
@@ -582,11 +598,17 @@ function seed(){
   cal[dateFor(150,5)]={type:'blocked',label:'אירוע פרטי'};
   const tdate=off=>{ let d=addD(T0,off); while(d.getDay()>=5) d=addD(d,1); return dk(d) };
   const tours=[{id:1,lead:3,date:tdate(2),time:'16:00',note:'רוצים לראות את האולם בערב',done:0},{id:2,lead:1,date:tdate(1),time:'11:30',note:'',done:0},{id:3,lead:2,date:tdate(3),time:'10:00',note:'מגיעים עם ההורים',done:0},{id:4,lead:4,date:dk(addD(T0,-8)),time:'13:00',note:'',done:1}];
-  return {leads,cal,nid:id,tours,tid:5};
+  leads.forEach((l,i)=>{ l.at=now-(Math.max(2,(now-l.last)/DAY)+4+i*9)*DAY; if(l.stage==='closed'&&!l.closedAt) l.closedAt=Math.min(now-DAY,l.at+14*DAY) });
+  const m0=mKey(T0), ads={}; ads[m0]={'אינסטגרם':2500,'תערוכת חתונות':4000,'אתר':800}; ads[mAdd(m0,-1)]={'אינסטגרם':2200,'אתר':800}; ads[mAdd(m0,-2)]={'אינסטגרם':1800,'תערוכת חתונות':3500};
+  return {leads,cal,nid:id,tours,tid:5,ads};
 }
 const newId=k=>window.Cloud?Cloud.newId():D[k]++;
 function load(d){ if(d) D=d; else { try{ D=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){ D=null } if(!D) D=seed() }
-  Object.keys(D.cal).forEach(k=>{ const c=D.cal[k]; if(c.type==='hold'&&c.exp&&diff(c.exp)<0){ delete D.cal[k]; const l=lead(c.lead); if(l) l.hold=false } }); }
+  Object.keys(D.cal).forEach(k=>{ const c=D.cal[k]; if(c.type==='hold'&&c.exp&&diff(c.exp)<0){ delete D.cal[k]; const l=lead(c.lead); if(l) l.hold=false } });
+  /* תאריך ישן שנשאר תפוס לזוג שכבר עבר לתאריך אחר */
+  let fx=0; Object.keys(D.cal).forEach(k=>{ const c=D.cal[k], l=c&&c.type!=='blocked'&&c.lead?lead(c.lead):null; if(l&&l.date!==k){ delete D.cal[k]; fx++ } }); if(fx&&window.Cloud) setTimeout(save,0) }
+/* לכל זוג יש ביומן רק תאריך אחד: שמירה או סגירה ישנה שלו בתאריך אחר משתחררת */
+function freeOld(l,keep){ let n=[]; Object.keys(D.cal).forEach(k=>{ const c=D.cal[k]; if(k!==keep&&c&&c.lead===l.id&&c.type!=='blocked'){ delete D.cal[k]; n.push(k) } }); if(n.length) hist(l,'שוחרר ביומן: '+n.map(fds).join(', ')); return n.length }
 function save(){ if(window.Cloud) Cloud.dirty(); try{ localStorage.setItem(KEY,JSON.stringify(D)) }catch(e){} }
 const lead=id=>D.leads.find(l=>l.id===id);
 /* סיור או תאריך שהליד שלהם עוד לא הגיע מהענן */
@@ -619,7 +641,7 @@ function setStage(id,st,force){
   if(st==='closed'){
     if(!l.date){ toast('הוסיפו תאריך אירוע לפני הסגירה'); openLead(id); return }
     const u=canUse(l,l.date); if(!u.ok){ closeSheet(); conflictSheet(l,u); return }
-    l.hold=false; D.cal[l.date]={type:'booked',lead:id}; mkPay(l); l.closedAt=Date.now(); ensureEv(l); l.ev.stage=1; l.next=null; touch(l,'נסגר: נשמר התאריך '+fds(l.date)); toast('נסגר! נוצר תיק זוג ותאריך '+fds(l.date)+' נשמר ביומן');
+    l.hold=false; freeOld(l,l.date); D.cal[l.date]={type:'booked',lead:id}; mkPay(l); l.closedAt=Date.now(); ensureEv(l); l.ev.stage=1; l.next=null; touch(l,'נסגר: נשמר התאריך '+fds(l.date)); toast('נסגר! נוצר תיק זוג ותאריך '+fds(l.date)+' נשמר ביומן');
   } else if(l.stage==='closed'){
     if(l.pay&&l.pay.dep.paid){ toast('שולמה מקדמה. לא ניתן להחזיר שלב'); return }
     if(D.cal[l.date]&&D.cal[l.date].lead===id) delete D.cal[l.date]; delete l.pay; l.total=0;
@@ -627,13 +649,13 @@ function setStage(id,st,force){
   l.stage=st; if(st==='lost'&&!l.lost) l.lost='לא צוין'; if(st!=='lost') l.lost=''; touch(l); save(); render(); if($('sheet').classList.contains('on')) closeSheet(); if(st==='closed') setTimeout(()=>afterClose(id),60);
 }
 function setHold(id,days){ const l=lead(id); if(!l.date){ toast('הוסיפו תאריך אירוע'); return false } const c=D.cal[l.date]; if(c&&c.lead!==id&&c.type!=='hold'){ toast('התאריך לא פנוי'); return false } if(c&&c.type==='hold'&&c.lead!==id){ toast('התאריך שמור לזוג אחר'); return false }
-  D.cal[l.date]={type:'hold',lead:id,exp:dk(addD(T0,days))}; l.hold=true; l.holdExp=dk(addD(T0,days)); touch(l,'התאריך נשמר ל-'+days+' ימים'); save(); return true }
+  freeOld(l,l.date); D.cal[l.date]={type:'hold',lead:id,exp:dk(addD(T0,days))}; l.hold=true; l.holdExp=dk(addD(T0,days)); touch(l,'התאריך נשמר ל-'+days+' ימים'); save(); return true }
 function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(c.lead); if(l){ l.hold=false } delete D.cal[k]; save() } }
 
 /* ---------- ניווט ---------- */
 function nav(){
   const bg={dash:openMsgs().length,leads:D.leads.filter(l=>l.stage==='new').length,couples:events().filter(l=>l.stage==='closed'&&cState(l).k!=='ok'||(l.ev&&l.ev.tasks.some(tOver))).length}, bgT={dash:'הודעות מזוגות שעוד לא טופלו',leads:'פניות חדשות שעוד לא טופלו',couples:'אירועים שדורשים טיפול'};
-  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['rep','דוחות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('');
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
 
@@ -867,11 +889,11 @@ function saveLead(id){
   const patch={names:n,phone:$('f_p').value.trim(),src:$('f_s').value,date:$('f_d').value,guests:+$('f_g').value||0};
   if(l){ const old=l.date; Object.assign(l,patch);
     if(l.stage==='closed'&&old!==l.date){ toast('כדי להזיז תאריך של אירוע שנסגר: בתיק האירוע, לשונית חוזה, שינוי מועד'); l.date=old }
-    else if(old!==l.date){ const oc=D.cal[old]; if(oc&&oc.lead===l.id&&oc.type==='hold'){ delete D.cal[old]; l.hold=false; if(l.date){ const uu=canUse(l,l.date); if(uu.ok){ D.cal[l.date]={type:'hold',lead:l.id,exp:oc.exp}; l.hold=true; toast('השמירה עברה לתאריך החדש') } else toast('התאריך החדש לא פנוי ('+uu.msg+'). השמירה שוחררה') } } if(l.q){ l.q.stale=true } hist(l,'שונה תאריך הליד: '+(old?fds(old):'—')+' ← '+(l.date?fds(l.date):'—')) }
+    else if(old!==l.date){ const oc=D.cal[old]; if(oc&&oc.lead===l.id&&oc.type==='hold'){ delete D.cal[old]; l.hold=false; if(l.date){ const uu=canUse(l,l.date); if(uu.ok){ D.cal[l.date]={type:'hold',lead:l.id,exp:oc.exp}; l.hold=true; toast('השמירה עברה לתאריך החדש') } else toast('התאריך החדש לא פנוי ('+uu.msg+'). השמירה שוחררה') } } freeOld(l,l.date); if(l.q){ l.q.stale=true } hist(l,'שונה תאריך הליד: '+(old?fds(old):'—')+' ← '+(l.date?fds(l.date):'—')) }
     if($('f_lost')) l.lost=$('f_lost').value;
     const nt=$('f_nt').value.trim(), nd=$('f_nd').value; l.next=nt?{txt:nt,due:nd||dk(T0)}:null;
     const note=$('f_note').value.trim(); if(note) l.notes.unshift({t:note,ts:Date.now()}); touch(l);
-  } else { D.leads.push(Object.assign({id:newId('nid'),stage:'new',last:Date.now(),next:{txt:'ליצור קשר',due:dk(T0)},notes:[],app:'none',hold:false},patch)); toast('הליד נוסף') }
+  } else { D.leads.push(Object.assign({id:newId('nid'),at:Date.now(),stage:'new',last:Date.now(),next:{txt:'ליצור קשר',due:dk(T0)},notes:[],app:'none',hold:false},patch)); toast('הליד נוסף') }
   save(); closeSheet(); render(); return true;
 }
 
@@ -1231,7 +1253,7 @@ function canUse(l,k){ const c=D.cal[k]; if(!c) return {ok:true}; if(c.lead===l.i
 function evDate(l){ const e=l.ev; ask('שינוי מועד',[{l:'תאריך חדש',t:'date',v:l.date,req:1},{l:'סיבה (לא חובה)',v:''}],a=>{ const nd=a[0]; if(nd===l.date) return; if(pd(nd)<T0){ toast('לא ניתן לבחור תאריך שעבר'); return }
     const u=canUse(l,nd); if(!u.ok){ sheet(`<h3>אי אפשר לעבור לתאריך הזה</h3><p class="lead2">${esc(u.msg)}. לא שיניתי כלום, והשריון הנוכחי נשאר.</p><div class="acts"><button class="btn s" data-close>הבנתי</button></div>`); return }
     const old=l.date, oc=D.cal[old]; D.cal[nd]=oc&&oc.lead===l.id?oc:{type:'booked',lead:l.id}; if(oc&&oc.lead===l.id) delete D.cal[old];
-    l.date=nd; if(l.pay){ l.pay.fin.due=dk(addD(pd(nd),-7)) } if(l.q){ l.q.finDate=dk(addD(pd(nd),-7)); l.q.dateChanged=Date.now() }
+    l.date=nd; freeOld(l,nd); if(l.pay){ l.pay.fin.due=dk(addD(pd(nd),-7)) } if(l.q){ l.q.finDate=dk(addD(pd(nd),-7)); l.q.dateChanged=Date.now() }
     e.tasks.forEach(k=>{ if(k.rel!=null&&k.status==='open') k.due=dk(addD(pd(nd),k.rel)) });
     hist(l,'שינוי מועד: '+fds(old)+' ← '+fds(nd)+(a[1]?' ('+a[1]+')':'')); touch(l,'שינוי מועד ל-'+fds(nd)); save(); render(); toast('✓ המועד עודכן, והשריון עבר ליום החדש') }) }
 function evCancel(l){ const months=diff(l.date)/30.44, rows=Offer.CANCEL||[], r=rows.find(x=>months>=x.from)||rows[rows.length-1]||{cancel:100,label:''}, f=fN(l), fee=Math.round(f.base*r.cancel/100), refund=f.paid-fee;
@@ -1431,7 +1453,7 @@ function doApprove(id){
   let P=[]; try{ P=JSON.parse(localStorage.getItem('officePending')||'[]') }catch(e){} if(!P.length) return false;
   P.forEach(r=>{ let l=r.lid?lead(r.lid):null; const dg=s=>String(s||'').replace(/\D/g,'');
     if(!l&&dg(r.phone)) l=D.leads.find(x=>dg(x.phone)===dg(r.phone));
-    if(!l){ l={id:newId('nid'),names:r.names,phone:r.phone,src:'פנייה במשרד',stage:'quote',date:r.date,guests:r.guests,last:Date.now(),next:null,notes:[],app:'none',hold:false}; D.leads.push(l) }
+    if(!l){ l={id:newId('nid'),at:Date.now(),names:r.names,phone:r.phone,src:'פנייה במשרד',stage:'quote',date:r.date,guests:r.guests,last:Date.now(),next:null,notes:[],app:'none',hold:false}; D.leads.push(l) }
     l.names=r.names||l.names; l.phone=r.phone||l.phone; l.date=r.date; l.guests=r.guests; if(l.stage==='new'||l.stage==='tour') l.stage='quote';
     l.q={state:'sent',sentAt:r.at,total:r.total,dep:r.dep,fin:r.fin,finDate:r.finDate,pack:r.pack}; if(r.cid) l.cid=r.cid;
     l.next={txt:'מעקב על ההצעה',due:dk(addD(T0,2))}; touch(l,'נוצרה הצעה: '+fmt(r.total));
@@ -1567,10 +1589,69 @@ function a11y(){ document.querySelectorAll('#view [data-open],#view [data-couple
   document.querySelectorAll('#view .tc.free').forEach(el=>{ if(!el.getAttribute('aria-label')){ const [k,tm]=(el.dataset.bk||'').split('|'); el.setAttribute('aria-label','קביעת סיור: '+(k?fdl(k):'')+' בשעה '+tm) } }) }
 document.addEventListener('keydown',e=>{ const el=e.target; if((e.key==='Enter'||e.key===' ')&&el.getAttribute&&el.getAttribute('role')==='button'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){ e.preventDefault(); el.click() } });
 let lastView='', lastCp=null;
+/* ---------- דוחות: כדאיות הפרסום ונתונים חודשיים ---------- */
+let repM=null;
+const mKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const mAdd=(m,n)=>mKey(new Date(+m.slice(0,4),+m.slice(5)-1+n,1));
+const mLbl=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+const mShort=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('he-IL',{month:'short'});
+/* מתי הליד נכנס: שדה at בלידים חדשים. בלידים ישנים: לפי המזהה או ההיסטוריה */
+const leadAt=l=>l.at||(l.id>1e12?Math.floor(l.id/1000):0)||((l.hist&&l.hist.length)?Math.min(...l.hist.map(h=>h.ts||Infinity)):0)||l.last||0;
+const inM=(t,m)=>!!t&&mKey(new Date(t))===m;
+const dealOf=l=>(l.q&&l.q.total)||l.total||0;
+const wonAt=l=>l.closedAt||leadAt(l);
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const money0=n=>n?fmt(n):'—';
+function repMonth(m){ const L=D.leads, nw=L.filter(l=>inM(leadAt(l),m)), won=L.filter(l=>l.stage==='closed'&&inM(wonAt(l),m));
+  return {nw,won,tours:D.tours.filter(t=>t.done&&String(t.date||'').slice(0,7)===m).length,quotes:L.filter(l=>l.q&&inM(l.q.sentAt,m)).length,
+    rev:won.reduce((s,l)=>s+dealOf(l),0),lost:L.filter(l=>l.stage==='lost'&&inM(l.last,m)),spend:Object.values((D.ads||{})[m]||{}).reduce((s,v)=>s+(+v||0),0)} }
+function repSources(m){ const ads=(D.ads||{})[m]||{}, nw=D.leads.filter(l=>inM(leadAt(l),m));
+  const names=[...new Set(SRC.concat(nw.map(l=>l.src||'לא ידוע')).concat(Object.keys(ads)))];
+  return names.map(s=>{ const ls=nw.filter(l=>(l.src||'לא ידוע')===s), won=ls.filter(l=>l.stage==='closed'), rev=won.reduce((a,l)=>a+dealOf(l),0), sp=+ads[s]||0;
+    return {s,n:ls.length,tour:ls.filter(l=>l.stage!=='new').length,won:won.length,rev,sp} }).filter(r=>r.n||r.sp) }
+function repView(){ const cur=mKey(T0); if(!repM) repM=cur; const m=repM, S=repMonth(m), P=repMonth(mAdd(m,-1)), src=repSources(m);
+  const dl=(a,b,money)=>{ if(!b&&!a) return ''; const d=a-b; if(!d) return '<small class="rp-d">כמו בחודש הקודם</small>'; return `<small class="rp-d ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${money?fmt(Math.abs(d)):Math.abs(d)} מהחודש הקודם</small>` };
+  const kpi=(t,v,d)=>`<div class="fact"><small>${t}</small><b>${v}</b>${d||''}</div>`;
+  const tot=src.reduce((a,r)=>({n:a.n+r.n,tour:a.tour+r.tour,won:a.won+r.won,rev:a.rev+r.rev,sp:a.sp+r.sp}),{n:0,tour:0,won:0,rev:0,sp:0});
+  const best=src.filter(r=>r.sp&&r.won).sort((a,b)=>a.sp/a.won-b.sp/b.won)[0], worst=src.filter(r=>r.sp>0&&!r.won).sort((a,b)=>b.sp-a.sp)[0];
+  const roi=(rv,sp)=>sp?(rv?'פי '+(rv/sp).toFixed(1):'0'):'—';
+  const row=r=>`<tr><td><b>${esc(r.s)}</b></td><td>${r.n}</td><td>${r.won}</td><td>${r.sp?fmt(r.sp):'<span class="tag w">לא הוזן</span>'}</td><td>${r.sp&&r.won?fmt(r.sp/r.won):r.sp?'<span class="tag b">אין סגירות</span>':'—'}</td><td>${roi(r.rev,r.sp)}</td><td>${money0(r.rev)}</td><td>${r.sp&&r.n?fmt(r.sp/r.n):'—'}</td><td>${r.tour}</td><td>${pct(r.won,r.n)}</td></tr>`;
+  /* שישה חודשים אחורה */
+  const ms=Array.from({length:6},(_,i)=>mAdd(m,i-5)), tr=ms.map(x=>Object.assign({m:x},repMonth(x))), mx=Math.max(1,...tr.map(t=>t.nw.length));
+  /* תפוסה: שישה חודשים קדימה */
+  const occ=Array.from({length:6},(_,i)=>{ const x=mAdd(cur,i), y=+x.slice(0,4), mo=+x.slice(5)-1, n=new Date(y,mo+1,0).getDate(); let bk=0, thu=0, thuF=0;
+    for(let d=1;d<=n;d++){ const dt=new Date(y,mo,d), k=dk(dt), c=D.cal[k]; if(c&&c.type==='booked') bk++; if(dt.getDay()===4&&dt>=T0){ thu++; if(!c) thuF++ } } return {x,bk,n,thu,thuF} });
+  /* נתונים כלליים, 12 חודשים אחרונים */
+  const yr=D.leads.filter(l=>leadAt(l)>=+addD(T0,-365)), wonY=D.leads.filter(l=>l.stage==='closed'&&wonAt(l)>=+addD(T0,-365));
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+  const toClose=wonY.filter(l=>l.closedAt&&leadAt(l)&&l.closedAt>=leadAt(l)).map(l=>(l.closedAt-leadAt(l))/864e5), ahead=wonY.filter(l=>l.date).map(l=>(+pd(l.date)-wonAt(l))/864e5/30.44).filter(v=>v>0);
+  const owed=closed().filter(l=>diff(l.date)>=-60).reduce((s,l)=>{ try{ return s+Math.max(0,fN(l).balance) }catch(e){ return s } },0);
+  const opened=yr.filter(l=>l.q), seen=opened.filter(l=>l.opens&&l.opens.n), inApp=closed().filter(l=>diff(l.date)>=0), app=inApp.filter(l=>l.app==='prep');
+  const lostR={}; D.leads.filter(l=>l.stage==='lost'&&leadAt(l)>=+addD(T0,-365)).forEach(l=>{ const k=(l.lost||'לא צוין').slice(0,40); lostR[k]=(lostR[k]||0)+1 }); const lr=Object.entries(lostR).sort((a,b)=>b[1]-a[1]), lmx=Math.max(1,...lr.map(x=>x[1]));
+  const dow={}; yr.filter(l=>l.date).forEach(l=>{ const d=pd(l.date).getDay(); dow[d]=(dow[d]||0)+1 }); const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','מוצ״ש'], dmx=Math.max(1,...Object.values(dow));
+  return `<div class="pg rep"><div class="top"><div><h1>דוח חודשי</h1><p class="sub">מה הביא פניות, מה נסגר, וכמה עלה כל אירוע בפרסום.</p></div>
+   <div class="rp-m noprint"><button class="btn s" data-repm="-1" aria-label="חודש קודם">→</button><b>${mLbl(m)}</b><button class="btn s" data-repm="1" aria-label="חודש הבא" ${m>=cur?'disabled':''}>←</button><button class="btn s" data-repprint>הדפסה</button></div></div>
+  <div class="facts rp-k rp-k6">${kpi('פניות חדשות',S.nw.length,dl(S.nw.length,P.nw.length))}${kpi('סיורים שהתקיימו',S.tours,dl(S.tours,P.tours))}${kpi('הצעות שנשלחו',S.quotes,dl(S.quotes,P.quotes))}${kpi('אירועים שנסגרו',S.won.length,dl(S.won.length,P.won.length))}${kpi('סכום הסגירות',money0(S.rev),dl(S.rev,P.rev,1))}${kpi('הוצאות פרסום',S.spend?fmt(S.spend):'לא הוזן',S.spend&&S.won.length?'<small class="rp-d">'+fmt(S.spend/S.won.length)+' לאירוע שנסגר</small>':'')}</div>
+  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>כדאיות הפרסום: ${mLbl(m)}</h2><button class="btn s" data-repads>עריכת הוצאות הפרסום</button></div>
+   <p class="hint" style="margin:0 0 10px">לפי הפניות שנכנסו החודש, גם אם נסגרו אחר כך. "החזר" הוא סכום הסגירות חלקי ההוצאה: "פי 10" אומר שכל שקל בפרסום הביא 10 שקלים באירועים.</p>
+   ${best||worst?`<div class="rp-ins">${best?`<div><b>הכי משתלם:</b> ${esc(best.s)}. אירוע שנסגר עלה ${fmt(best.sp/best.won)} בפרסום.</div>`:''}${worst?`<div><b>לבדוק:</b> ${esc(worst.s)}. הוצאתם ${fmt(worst.sp)} ועוד אין סגירות${worst.n?' מ-'+worst.n+' פניות':''}.</div>`:''}</div>`:''}
+   ${src.length?`<div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>מקור</th><th>פניות</th><th>נסגרו</th><th>הוצאה</th><th>עלות לאירוע</th><th>החזר</th><th>סכום סגירות</th><th>עלות לפנייה</th><th>הגיעו לסיור</th><th>אחוז סגירה</th></tr>${src.map(row).join('')}
+     <tr class="rp-tot"><td><b>סך הכול</b></td><td>${tot.n}</td><td>${tot.won}</td><td>${tot.sp?fmt(tot.sp):'—'}</td><td>${tot.sp&&tot.won?fmt(tot.sp/tot.won):'—'}</td><td>${roi(tot.rev,tot.sp)}</td><td>${money0(tot.rev)}</td><td>${tot.sp&&tot.n?fmt(tot.sp/tot.n):'—'}</td><td>${tot.tour}</td><td>${pct(tot.won,tot.n)}</td></tr></table></div>`:'<div class="empty">לא נכנסו פניות בחודש הזה.</div>'}</div>
+  <div class="two" style="margin-top:16px">
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>שישה חודשים אחרונים</h2></div><div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>חודש</th><th>פניות</th><th>נסגרו</th><th>סכום</th><th>פרסום</th></tr>${tr.map(t=>`<tr${t.m===m?' class="rp-on"':''}><td>${mShort(t.m)}</td><td><span class="rp-bar"><i style="width:${Math.round(t.nw.length/mx*100)}%"></i></span>${t.nw.length}</td><td>${t.won.length}</td><td>${money0(t.rev)}</td><td>${t.spend?fmt(t.spend):'—'}</td></tr>`).join('')}</table></div></div>
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>תפוסה בחודשים הקרובים</h2></div><div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>חודש</th><th>אירועים סגורים</th><th>ימי חמישי פנויים</th></tr>${occ.map(o=>`<tr><td>${mShort(o.x)}</td><td><span class="rp-bar"><i style="width:${Math.min(100,Math.round(o.bk/Math.max(1,o.n)*300))}%"></i></span>${o.bk}</td><td>${o.thu?o.thuF+' מתוך '+o.thu:'—'}</td></tr>`).join('')}</table></div><p class="hint" style="margin:10px 0 0">ימי חמישי פנויים הם התאריכים שכדאי לקדם במבצע.</p></div></div>
+  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>נתונים כלליים, 12 חודשים אחרונים</h2></div><div class="facts rp-k">
+   ${kpi('אחוז סגירה',pct(wonY.length,yr.length),'<small class="rp-d">'+wonY.length+' מתוך '+yr.length+' פניות</small>')}${kpi('עסקה ממוצעת',money0(avg(wonY.map(dealOf))))}${kpi('מוזמנים בממוצע',wonY.length?Math.round(avg(wonY.map(l=>+l.guests||0))):'—')}
+   ${kpi('מפנייה לסגירה',toClose.length?Math.round(avg(toClose))+' ימים':'—','<small class="rp-d">בממוצע</small>')}${kpi('סוגרים מראש',ahead.length?avg(ahead).toFixed(1)+' חודשים':'—','<small class="rp-d">לפני האירוע</small>')}${kpi('יתרות פתוחות',money0(owed),'<small class="rp-d">באירועים שנסגרו</small>')}
+   ${kpi('הצעות שהזוג פתח',opened.length?pct(seen.length,opened.length):'—','<small class="rp-d">'+seen.length+' מתוך '+opened.length+'</small>')}${kpi('זוגות באפליקציה',inApp.length?pct(app.length,inApp.length):'—','<small class="rp-d">מהאירועים הקרובים</small>')}</div>
+   <div class="two" style="margin-top:14px"><div><h3 class="rp-h">למה לא נסגר</h3>${lr.length?lr.slice(0,6).map(([k,v])=>`<div class="rp-r"><span>${esc(k)}</span><span class="rp-bar"><i style="width:${Math.round(v/lmx*100)}%"></i></span><b>${v}</b></div>`).join(''):'<div class="empty">אין לידים שלא נסגרו.</div>'}</div>
+    <div><h3 class="rp-h">באיזה יום מבקשים</h3>${Object.keys(dow).length?[4,3,2,1,0,5,6].filter(d=>dow[d]).map(d=>`<div class="rp-r"><span>${DN[d]}</span><span class="rp-bar"><i style="width:${Math.round(dow[d]/dmx*100)}%"></i></span><b>${dow[d]}</b></div>`).join(''):'<div class="empty">אין עדיין נתונים.</div>'}</div></div></div></div>` }
+function repAds(){ const m=repM, a=(D.ads||{})[m]||{}, names=[...new Set(SRC.concat(Object.keys(a)))].filter(s=>!/פה לאוזן|ביקור ללא תיאום/.test(s)||a[s]);
+  ask('הוצאות פרסום: '+mLbl(m),names.map(s=>({l:s+' (₪)',t:'number',v:a[s]||'',ph:'0'})),v=>{ D.ads=D.ads||{}; const o={}; names.forEach((s,i)=>{ const n=+v[i]; if(n>0) o[s]=Math.round(n) }); D.ads[m]=o; save(); render(); toast('✓ הוצאות הפרסום נשמרו') },{note:'כמה שילמתם החודש על כל ערוץ (אינסטגרם, תערוכה, אתר וכו׳). ריק או 0 = לא שילמתם.'}) }
 function render(){
   const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
   document.body.dataset.view=view; D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
-  $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():coupleView(); a11y();
+  $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():view==='rep'?repView():coupleView(); a11y();
   moveInd($('nav'),'.nv.on','nav');
   if(changed){ const v=$('view'); [...v.querySelectorAll('.pg:not(.halo) > *')].slice(0,14).forEach((el,i)=>{ el.classList.add('in'); el.style.setProperty('--i',i) }); v.classList.remove('anim'); void v.offsetWidth; v.classList.add('anim'); clearTimeout(render.at); render.at=setTimeout(()=>v.classList.remove('anim'),1600); countUp(v) }
 }
@@ -1578,6 +1659,9 @@ document.addEventListener('click',e=>{
   const t=e.target;
   const rg=t.closest('[data-rng]'); if(rg){ RNG=+rg.dataset.rng; updChart(); return }
   const v=t.closest('[data-v]'); if(v){ go(v.dataset.v); return }
+  const rpm=t.closest('[data-repm]'); if(rpm){ const n=mAdd(repM||mKey(T0),+rpm.dataset.repm); if(n<=mKey(T0)){ repM=n; render() } return }
+  if(t.closest('[data-repads]')){ repAds(); return }
+  if(t.closest('[data-repprint]')){ window.print(); return }
   if(t.closest('[data-close]')){ closeSheet(); return }
   if(t.closest('#sheet')===$('sheet')&&t===$('sheet')){ closeSheet(); return }
   if(t.closest('[data-newlead]')){ newLead(); return }
@@ -1592,7 +1676,7 @@ document.addEventListener('click',e=>{
   const hd=t.closest('[data-hold]'); if(hd){ const [id,n]=hd.dataset.hold.split('|'); if(setHold(+id,+n)){ closeSheet(); render(); toast('התאריך נשמר ל-'+n+' ימים') } return }
   const rl=t.closest('[data-release]'); if(rl){ releaseHold(rl.dataset.release); delete D.cal[rl.dataset.release]; save(); closeSheet(); render(); toast('שוחרר'); return }
   const bl=t.closest('[data-block]'); if(bl){ D.cal[bl.dataset.block]={type:'blocked',label:'חסום'}; save(); closeSheet(); render(); return }
-  const dh=t.closest('[data-dayhold]'); if(dh){ const l=lead(+$('d_l').value); l.date=dh.dataset.dayhold; if(setHold(l.id,7)){ closeSheet(); render(); toast('התאריך נשמר ל-'+l.names) } return }
+  const dh=t.closest('[data-dayhold]'); if(dh){ const l=lead(+$('d_l').value), old=l.date; l.date=dh.dataset.dayhold; if(setHold(l.id,7)){ if(old&&old!==l.date&&l.q) l.q.stale=true; closeSheet(); render(); toast('התאריך נשמר ל-'+l.names+(old&&old!==l.date?'. התאריך הקודם ('+fds(old)+') שוחרר':'')) } else l.date=old; return }
   const dc=t.closest('[data-dayclose]'); if(dc){ const l=lead(+$('d_l').value); l.date=dc.dataset.dayclose; setStage(l.id,'closed'); return }
   const cm=t.closest('[data-cm]'); if(cm){ calM=new Date(calM.getFullYear(),calM.getMonth()+(+cm.dataset.cm),1); render(); return }
   const dy=t.closest('[data-day]'); if(dy){ openDay(dy.dataset.day); return }
@@ -1707,6 +1791,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612211101"></script>
+<script src="pro-office.js?v=202612211605"></script>
 </body>
 </html>
