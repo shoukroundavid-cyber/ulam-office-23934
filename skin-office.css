@@ -119,8 +119,13 @@ html:root{--muted:#4A5659!important}
 #acct{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 10px;background:none;border:0;border-radius:6px;color:#fff;font:inherit;font-size:.95rem;white-space:nowrap;cursor:pointer}
 #acct:hover{background:#ffffff1f}#acct:focus-visible{outline:3px solid #8FD0D0;outline-offset:-3px}
 #acct .ai{position:relative;display:block;width:22px;height:22px}#acct svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#acct i{position:absolute;bottom:-2px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#9AA39F;box-shadow:0 0 0 2px #0C3A42}#acct i.ok{background:#4CC38F}#acct i.save{background:#E3B04B}#acct i.off,#acct i.denied{background:#F0715A}
+#acct i{position:absolute;bottom:-2px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#9AA39F;box-shadow:0 0 0 2px #0C3A42}#acct i.ok{background:#4CC38F}#acct i.save,#acct i.wait{background:#E3B04B}#acct i.off,#acct i.denied{background:#F0715A}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){#acct{flex-direction:column;justify-content:center;gap:4px;padding:6px 4px;color:#4B5350;font-size:.75rem;white-space:normal;text-align:center}#acct i{box-shadow:0 0 0 2px #fff}}
 .bkl{list-style:none;margin:0 0 16px;padding:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px}.bkl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px}.bkl li+li{border-top:1px solid var(--line)}
 @media(min-width:901px) and (max-width:1250px){.app>aside{gap:10px!important;padding:0 14px!important}aside .nv{padding:8px 8px!important}#acct .at{display:none}aside .brand b{font-size:1.1rem!important}aside .newq{padding:8px 12px!important}}
+
+/* כפתור × אחיד בכל החלוניות */
+#box{position:relative}
+.sx{position:absolute;top:10px;inset-inline-start:10px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted,#7C8189);font:300 1.5rem/1 var(--sans,system-ui);cursor:pointer;display:grid;place-items:center;padding:0}
+.sx:hover{background:rgba(35,38,43,.08)}

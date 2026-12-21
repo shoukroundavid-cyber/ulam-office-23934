@@ -65,11 +65,14 @@
     if(k[0]==='l'||k[0]==='t'){ const a=k[0]==='l'?D.leads:D.tours, i=a.findIndex(x=>String(x.id)===id); if(v===undefined){ if(i>=0) a.splice(i,1) } else if(i>=0) patch(a[i],v); else { let n=a.length; while(n&&a[n-1].id>v.id) n--; a.splice(n,0,v) } }
     else { const o=k[0]==='c'?D.cal:D; if(v===undefined) delete o[id]; else if(isO(o[id])&&isO(v)) patch(o[id],v); else o[id]=v } }
   /* מיזוג כששני מחשבים שינו את אותה רשומה: כל שינוי נשמר, ורק באותו שדה בדיוק המחשב הזה קובע */
-  function m3(b,l,r){ if(eq(l,b)||eq(l,r)) return r; if(eq(r,b)) return l;
-    if(isO(l)&&isO(r)){ const B=isO(b)?b:{}, o={}; new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{ const v=m3(B[k],l[k],r[k]); if(v!==undefined) o[k]=v }); return o }
+  /* כששני עובדים שינו את אותו שדה לערכים שונים, המחשב הזה קובע (כמו קודם), אבל השדה נרשם ב-CONF והעובד רואה את שתי הגרסאות ויכול להחליט */
+  const CONF=[]; let confT=null;
+  function m3(b,l,r,P,K){ if(eq(l,b)||eq(l,r)) return r; if(eq(r,b)) return l;
+    if(isO(l)&&isO(r)){ const B=isO(b)?b:{}, o={}; new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{ const v=m3(B[k],l[k],r[k],P===undefined?undefined:P.concat([k]),K); if(v!==undefined) o[k]=v }); return o }
     if(Array.isArray(l)&&Array.isArray(r)){ const id=x=>x&&typeof x==='object'&&x.id!==undefined?'#'+x.id:JSON.stringify(x), mp=a=>new Map((Array.isArray(a)?a:[]).map(x=>[id(x),x])), B=mp(b), L=mp(l), R=mp(r), o=[];
       l.forEach(x=>{ const k=id(x); if(R.has(k)) o.push(m3(B.get(k),x,R.get(k))); else if(!B.has(k)||!eq(B.get(k),x)) o.push(x) }); r.forEach(x=>{ const k=id(x); if(!L.has(k)&&!B.has(k)) o.push(x) });
       if(o.length&&o.every(x=>x&&x.ts)) o.sort((x,y)=>y.ts-x.ts); return o }
+    if(K&&P&&P.length&&!eq(l,r)&&!eq(b,l)&&!eq(b,r)&&typeof l!=='object'&&typeof r!=='object'&&!CONF.some(c=>c.k===K&&c.p.join('.')===P.join('.'))) CONF.push({k:K,p:P,mine:l,theirs:r});
     return l }
 
   /* ---------- שמירה בענן ---------- */
@@ -78,7 +81,7 @@
   const setState=(s,e)=>{ ST.state=s; ST.err=e||''; const b=document.getElementById('acct'); if(b){ b.innerHTML=acctBtn(); b.title=SAY[s] } };
   const keepLocal=()=>{ clearTimeout(lT); lT=setTimeout(()=>{ lT=null; kv('readwrite',s=>s.put({uid:USER.uid,vid:VID,D:JSON.parse(JSON.stringify(D)),base:ST.base,last:ST.last},'office')) },400) };
   const dirtyKeys=()=>{ const f=flat(D), ks=[]; Object.keys(f).forEach(k=>{ if(f[k]!==ST.base[k]) ks.push(k) }); Object.keys(ST.base).forEach(k=>{ if(!(k in f)) ks.push(k) }); return {f,ks} };
-  function dirty(){ if(!D) return; D._t=Date.now(); keepLocal(); clearTimeout(pT); pT=setTimeout(push,700) }
+  function dirty(){ if(!D) return; D._t=Date.now(); keepLocal(); if(ST.state==='ok'||ST.state==='wait') setState('wait'); clearTimeout(pT); pT=setTimeout(push,700) }
   const dateHe=k=>k.split('-').reverse().join('.');
   async function push(){ if(ST.busy){ ST.again=true; return } const {f,ks}=dirtyKeys(); if(!ks.length){ if(ST.state!=='off') setState('ok'); return }
     ST.busy=true; setState('save'); let clash=[];
@@ -87,20 +90,20 @@
           ds.forEach((d,n)=>{ const k=part[n], mine=f[k], b=ST.base[k], srv=d.exists&&!d.data().del?d.data().j:undefined; let v=mine;
             if(srv!==b&&srv!==mine){ /* מחשב אחר שינה בינתיים */
               if(k[0]==='c'&&srv!==undefined){ done.push({k,v:srv,mine,clash:JSON.parse(srv).lead!==(mine?JSON.parse(mine).lead:undefined)}); return }
-              if(mine===undefined) v=srv; else if(srv!==undefined) v=JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(srv))) }
+              if(mine===undefined) v=srv; else if(srv!==undefined) v=JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(srv),[],k)) }
             if(v!==srv) t.set(d.ref,{j:v===undefined?'':v,del:v===undefined,at:now()}); done.push({k,v,mine}) }) });
         const cur=flat(D); done.forEach(x=>{ if(x.v===undefined) delete ST.base[x.k]; else ST.base[x.k]=x.v;
-          if(x.v!==x.mine){ const c=cur[x.k]; if(c===x.mine) put(D,x.k,x.v); else if(c!==undefined&&x.v!==undefined) put(D,x.k,JSON.stringify(m3(x.mine&&JSON.parse(x.mine),JSON.parse(c),JSON.parse(x.v)))); APP.changed() }
+          if(x.v!==x.mine){ const c=cur[x.k]; if(c===x.mine) put(D,x.k,x.v); else if(c!==undefined&&x.v!==undefined) put(D,x.k,JSON.stringify(m3(x.mine&&JSON.parse(x.mine),JSON.parse(c),JSON.parse(x.v),[],x.k))); APP.changed() }
           if(x.clash&&x.mine!==undefined) clash.push(dateHe(x.k.slice(1))) }) }
-      ST.tries=0; setState('ok') }
+      ST.tries=0; setState(ST.again?'wait':'ok'); showConf() }
     catch(e){ ST.tries++; setState(e.code==='permission-denied'?'denied':'off',e.code||e.message); clearTimeout(pT); pT=setTimeout(push,Math.min(60000,3000*ST.tries)) }
     ST.busy=false; keepLocal(); if(ST.again){ ST.again=false; clearTimeout(pT); pT=setTimeout(push,100) }
     if(clash.length) APP.sheet('<h3>התאריך כבר נתפס</h3><p class="lead2">במחשב אחר של האולם כבר תפסו את '+clash.join(', ')+'. היומן מציג את הרישום הראשון. כדאי לבדוק את הליד ולתאם מועד אחר.</p><div class="acts"><button class="btn" data-close>הבנתי</button></div>') }
   function pull(){ return new Promise((ok,no)=>{ let first=true; let q=recs().orderBy('at'); if(ST.last) q=q.where('at','>',TS.fromMillis(ST.last-120000));
     un=q.onSnapshot({includeMetadataChanges:true},s=>{ if(s.metadata.fromCache){ return } let ch=false; const cur=flat(D);
       s.docChanges().forEach(c=>{ if(c.type==='removed') return; const d=c.doc.data(), k=c.doc.id, v=d.del?undefined:d.j, b=ST.base[k], mine=cur[k]; ST.last=Math.max(ST.last,ms(d.at)); if(v===b) return; ST.base[k]=v; if(v===undefined) delete ST.base[k];
-        if(mine===v) return; ch=true; if(mine===b) put(D,k,v); else if(k[0]==='c') put(D,k,v); else if(mine!==undefined&&v!==undefined) put(D,k,JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(v)))) });
-      keepLocal(); if(first){ first=false; ok() } else if(ch) APP.changed(); if(ST.state==='off'||ST.state==='load') setState('ok') },
+        if(mine===v) return; ch=true; if(mine===b) put(D,k,v); else if(k[0]==='c') put(D,k,v); else if(mine!==undefined&&v!==undefined) put(D,k,JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(v),[],k))) });
+      keepLocal(); if(first){ first=false; ok() } else if(ch){ APP.changed(); showConf() } if(ST.state==='off'||ST.state==='load') setState('ok') },
       e=>{ setState(e.code==='permission-denied'?'denied':'off',e.code); if(first) no(e); else setTimeout(()=>pull().catch(()=>{}),30000) }) }) }
 
   /* ---------- גיבוי יומי בענן. נשמר 30 יום, ואי אפשר לשנות אותו ---------- */
@@ -109,8 +112,8 @@
     if(why==='day'&&(await baks().where(F,'>=',day).where(F,'<=',day+'-999999').get()).docs.some(x=>x.data().why==='day')) return; const c=JSON.parse(JSON.stringify(D)); delete c._t; const s=JSON.stringify(c), P=[]; for(let i=0;i<s.length;i+=250000) P.push(s.slice(i,i+250000));
     const all=P.map((j,i)=>[ref.collection('parts').doc(String(i)),{j,at:now()}]); /* קודם החלקים, ובסוף הרשומה הראשית: גיבוי שנקטע לא מופיע ברשימה */
     for(const [r,o] of all) await write(r,o); await write(ref,{at:now(),parts:P.length,leads:D.leads.length,why}) }
-  async function daily(){ try{ if(D.leads.length) await backup('day'); const old=await baks().where('at','<',TS.fromMillis(Date.now()-31*864e5)).limit(10).get();
-      for(const x of old.docs){ const ps=await x.ref.collection('parts').get(); const b=db.batch(); ps.forEach(y=>b.delete(y.ref)); b.delete(x.ref); await b.commit() } }catch(e){ console.warn('backup',e.code||e.message) } }
+  async function daily(){ try{ if(D.leads.length) await backup('day'); ST.bakErr=''; ST.bakOk=Date.now(); const old=await baks().where('at','<',TS.fromMillis(Date.now()-31*864e5)).limit(10).get();
+      for(const x of old.docs){ const ps=await x.ref.collection('parts').get(); const b=db.batch(); ps.forEach(y=>b.delete(y.ref)); b.delete(x.ref); await b.commit() } }catch(e){ ST.bakErr=e.code||e.message||'שגיאה'; console.warn('backup',e.code||e.message) } }
   async function restore(id){ const m=await baks().doc(id).get(); let s=''; for(let i=0;i<m.data().parts;i++) s+=(await baks().doc(id).collection('parts').doc(String(i)).get()).data().j; const R=JSON.parse(s);
     await backup('restore'); const a=flat(D), b=flat(R); Object.keys(a).forEach(k=>{ if(!(k in b)) put(D,k,undefined) }); Object.keys(b).forEach(k=>{ if(a[k]!==b[k]) put(D,k,b[k]) }); APP.changed(); dirty() }
 
@@ -128,11 +131,19 @@
   async function logout(force){ await push(); if(!force&&dirtyKeys().ks.length){ APP.sheet('<h3>יש שינויים שעוד לא נשמרו בענן</h3><p class="lead2">אין כרגע חיבור. אם תצאו עכשיו, השינויים האחרונים יימחקו מהמחשב הזה.</p><div class="acts"><button class="btn" data-close>להישאר</button><button class="btn s" data-acct="force">לצאת בכל זאת</button></div>'); return } D=null; await wipe(); await auth.signOut(); location.reload() }
 
   /* ---------- חשבון, מצב שמירה וגיבויים ---------- */
-  const SAY={load:'טוען…',save:'שומר…',ok:'נשמר בענן',off:'אין חיבור. נשמר במחשב',denied:'השמירה בענן נחסמה'};
+  const SAY={load:'טוען…',wait:'ממתין לשמירה',save:'שומר…',ok:'נשמר בענן',off:'אין חיבור. נשמר במחשב',denied:'השמירה בענן נחסמה'};
   const acctBtn=()=>'<span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><i class="'+ST.state+'"></i></span><span class="at">'+(ST.state==='off'||ST.state==='denied'?'לא נשמר בענן':'חשבון')+'</span><span class="sr">, '+SAY[ST.state]+'</span>';
-  async function acctSheet(){ APP.sheet('<h3>חשבון וגיבוי</h3><p class="lead2">מחוברים בתור <bdi>'+H(USER.email)+'</bdi><br>'+SAY[ST.state]+'</p><div id="bk"><p class="lead2">טוען את רשימת הגיבויים…</p></div><div class="acts"><button class="btn" data-acct="file">הורדת גיבוי למחשב</button><button class="btn s" data-acct="pass">החלפת סיסמה</button><button class="btn s" data-acct="out">יציאה</button></div>');
-    let h='<p class="lead2">אין חיבור, אי אפשר להציג גיבויים כרגע.</p>'; try{ const s=await baks().orderBy('at','desc').limit(40).get({source:'server'}); h=s.empty?'<p class="lead2">הגיבוי הראשון ייווצר אחרי שיהיו לידים.</p>':'<p class="lead2">גיבוי אוטומטי כל יום, נשמר 30 יום.</p><ul class="bkl">'+s.docs.map(x=>{ const d=x.data(), t=new Date(ms(d.at)); return '<li><span>'+t.toLocaleDateString('he-IL')+' '+two(t.getHours())+':'+two(t.getMinutes())+' · '+(+d.leads||0)+' לידים'+(d.why==='restore'?' · לפני שחזור':'')+'</span><button class="btn s" data-acct="ask" data-id="'+H(x.id)+'">שחזור</button></li>' }).join('')+'</ul>' }catch(e){}
+  async function acctSheet(){ APP.sheet('<h3>חשבון וגיבוי</h3><p class="lead2">מחוברים בתור <bdi>'+H(USER.email)+'</bdi><br>'+SAY[ST.state]+(ST.bakErr?'<br><b style="color:#9A3B2C">הגיבוי האוטומטי האחרון נכשל ('+H(ST.bakErr)+'). שמרו גיבוי ידני.</b>':'')+'</p><div id="bk"><p class="lead2">טוען את רשימת הגיבויים…</p></div><div class="acts"><button class="btn" data-acct="file">הורדת גיבוי למחשב</button><button class="btn s" data-acct="pass">החלפת סיסמה</button><button class="btn s" data-acct="out">יציאה</button></div>');
+    let h='<p class="lead2">אין חיבור, אי אפשר להציג גיבויים כרגע.</p>'; try{ const s=await baks().orderBy('at','desc').limit(40).get({source:'server'}); h=s.empty?'<p class="lead2">הגיבוי הראשון ייווצר אחרי שיהיו לידים.</p>':'<p class="lead2">הגיבוי המוצלח האחרון: '+(()=>{ const t=new Date(ms(s.docs[0].data().at)); return t.toLocaleDateString('he-IL')+' '+two(t.getHours())+':'+two(t.getMinutes()) })()+'. גיבוי אוטומטי כל יום, נשמר 30 יום.</p><ul class="bkl">'+s.docs.map(x=>{ const d=x.data(), t=new Date(ms(d.at)); return '<li><span>'+t.toLocaleDateString('he-IL')+' '+two(t.getHours())+':'+two(t.getMinutes())+' · '+(+d.leads||0)+' לידים'+(d.why==='restore'?' · לפני שחזור':'')+'</span><button class="btn s" data-acct="ask" data-id="'+H(x.id)+'">שחזור</button></li>' }).join('')+'</ul>' }catch(e){}
     const b=document.getElementById('bk'); if(b) b.innerHTML=h }
+  /* שני עובדים שינו את אותו שדה: מציגים את שתי הגרסאות. הגרסה של המחשב הזה נשמרה, ואפשר להחזיר את השנייה */
+  let CONF_SHOWN=[];
+  function showConf(){ if(!CONF.length||!APP||!D) return; clearTimeout(confT); confT=setTimeout(()=>{ const L=CONF.splice(0).slice(0,8); CONF_SHOWN=L;
+      const nm=c=>{ const id=c.k.slice(1), l=c.k[0]==='l'?(D.leads||[]).find(x=>String(x.id)===id):null; return l?l.names:(c.k[0]==='c'?'יומן '+id:c.k) }, fv=v=>H(v===undefined||v===''?'ריק':String(v));
+      APP.sheet('<h3>שני עובדים שינו את אותו פרט</h3><p class="lead2">נשמרה הגרסה מהמחשב הזה. אפשר להחזיר את הגרסה השנייה בכל שורה.</p>'+L.map((c,i)=>'<div class="row"><div class="tx"><b>'+H(nm(c))+' · '+H(c.p.join(' › '))+'</b><small>הגרסה שלכם: '+fv(c.mine)+'</small><small>הגרסה השנייה: '+fv(c.theirs)+'</small></div><button class="btn s" data-conf="'+i+'">להחזיר את השנייה</button></div>').join('')+'<div class="acts"><button class="btn" data-close>הבנתי</button></div>') },400) }
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-conf]'); if(!t||!D) return; const c=CONF_SHOWN[+t.dataset.conf]; if(!c) return;
+    const id=c.k.slice(1), rec=c.k[0]==='l'?(D.leads||[]).find(x=>String(x.id)===id):c.k[0]==='t'?(D.tours||[]).find(x=>String(x.id)===id):c.k[0]==='c'?D.cal[id]:null; if(!rec) return;
+    let o=rec; c.p.slice(0,-1).forEach(k=>{ o=o&&o[k] }); if(!o) return; o[c.p[c.p.length-1]]=c.theirs; t.disabled=true; t.textContent='הוחזרה'; APP.changed(); dirty() });
   document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-acct]'); if(!t||!D) return; const a=t.dataset.acct, id=t.dataset.id;
     if(a==='open') acctSheet(); else if(a==='out') logout(); else if(a==='force') logout(true);
     else if(a==='pass'){ try{ auth.languageCode='he'; await auth.sendPasswordResetEmail(USER.email); APP.toast('נשלח אליכם מייל עם קישור להחלפת סיסמה') }catch(x){ APP.toast(ERR[x.code]||'השליחה לא הצליחה') } }
@@ -155,7 +166,7 @@
       break }
     const b=document.createElement('button'); b.id='acct'; b.type='button'; b.dataset.acct='open'; b.innerHTML=acctBtn(); document.querySelector('aside').appendChild(b);
     document.getElementById('gate').remove(); APP.start(D); dirty(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300) });
-    addEventListener('beforeunload',e=>{ if(D&&ST.state==='save') e.preventDefault() }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
+    addEventListener('beforeunload',e=>{ if(D&&(ST.state==='save'||ST.state==='wait')) e.preventDefault() }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&D&&(ST.state==='wait'||ST.state==='off')){ clearTimeout(pT); push() } }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
 
-  window.Cloud={ ch:CH, sig:SIG, office, dirty, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
+  window.Cloud={ ch:CH, sig:SIG, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
 })();

@@ -21,6 +21,7 @@
     return card('src','מאיפה מגיעים הלידים','כל הלידים במערכת',donut(parts,D.leads.length,'לידים'));
   }
 
+  window.proSources=sources;
   function enhance(){
     const nav=document.querySelector('aside'), gs=document.getElementById('gsw');
     if(gs&&nav&&innerWidth>900&&!nav.contains(gs)) nav.insertBefore(gs,nav.querySelector('.newq'));
@@ -29,7 +30,7 @@
     if(pg&&!pg.querySelector('.charts')){
       const rev=pg.querySelector('.h-chart'), fun=pg.querySelector('.fun');
       const box=document.createElement('div'); box.className='charts';
-      box.insertAdjacentHTML('beforeend',sources());
+      box.insertAdjacentHTML('beforeend','<div class="card ch src"><div class="sec-h"><div><h2>מקורות הלידים</h2><small>הפירוט המלא, לפי חודש ולפי כל התקופה, נמצא בדוחות</small></div></div><div class="acts" style="margin-top:6px"><button class="btn s" data-v="rep">לדוחות</button></div></div>');
       if(rev){ rev.style.marginTop=''; box.prepend(rev) }
       if(fun) fun.closest('.card').remove();
       pg.querySelector('.cols').before(box);
@@ -43,7 +44,7 @@
       const l=D.leads.find(x=>String(x.id)===row.dataset.couple); if(!l||!l.ev) return;
       const n=EV_STAGES.length-1; let s='';
       for(let i=1;i<=n;i++) s+='<i class="'+(i<=l.ev.stage?'on':'')+'"></i>';
-      row.insertAdjacentHTML('beforeend','<span class="stp" title="'+esc(EV_STAGES[l.ev.stage])+'">'+s+'<small>'+esc(EV_STAGES[l.ev.stage])+'</small></span>');
+      row.insertAdjacentHTML('beforeend','<span class="stp" role="img" aria-label="שלב '+l.ev.stage+' מתוך '+n+': '+esc(EV_STAGES[l.ev.stage])+'" title="'+esc(EV_STAGES[l.ev.stage])+'">'+s+'<small>'+esc(EV_STAGES[l.ev.stage])+'</small></span>');
     });
   }
 
