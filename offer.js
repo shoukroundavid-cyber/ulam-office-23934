@@ -115,7 +115,7 @@ window.Offer = (function(){
     if(extraH&&h.extraMode) adj.push({id:'hours',group:'שעות',name:extraH===1?'שעה נוספת':extraH+' שעות נוספות',sub:'סיום ב-'+h.end,value:extraH*HOUR_PRICE,mode:h.extraMode});
     OPTS.forEach(o=>{ const m=S.opts[o.id]; if(m) adj.push({id:'o_'+o.id,group:'אפשרויות',name:o.name,sub:'תוספת לערב',value:o.price,mode:m}); });
     UPS.forEach(u=>{ if(S.ups.indexOf(u.id)>=0) adj.push({id:'u_'+u.id,group:'שדרוגים',name:u.name,sub:u.tag,value:u.value,mode:'gift'}); });
-    const req=REQ.map(r=>{ const p=reqPack(r); return {id:'r_'+r.id,rid:r.id,group:'חובה',name:r.name,sub:p.name+(p.pp?' · '+fmt(p.pp)+' לאורח':''),value:p.pp?p.pp*billable:(p.price||0),mode:'paid',req:true,pack:p}; });
+    const req=REQ.map(r=>{ const p=reqPack(r); return {id:'r_'+r.id,rid:r.id,group:'חובה',name:r.name,sub:r.packs.length===1?'מחיר קבוע לאירוע':p.name+(p.pp?' · '+fmt(p.pp)+' לאורח':''),value:p.pp?p.pp*billable:(p.price||0),mode:'paid',req:true,pack:p}; });
     req.forEach(a=>adj.push(a));
     let paid=0,gift=0; adj.forEach(a=>{ if(a.mode==='paid') paid+=a.value; else gift+=a.value; });
     const total=food+paid, dep=Math.round(total*DEP_PCT/100);

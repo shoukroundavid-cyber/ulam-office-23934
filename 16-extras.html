@@ -130,10 +130,10 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
 .kc.r p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.55}
 @media (max-width:980px){.kcards.two{grid-template-columns:1fr}}
 </style>
-<script src="venue.config.js?v=202612211701"></script>
-<script src="offer.js?v=202612211701"></script>
+<script src="venue.config.js?v=202612211705"></script>
+<script src="offer.js?v=202612211705"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612211701">
+<link rel="stylesheet" href="pages-venue.css?v=202612211705">
 </head>
 <body>
 <header class="top">
@@ -181,6 +181,7 @@ const price = (p,bill) => p.pp ? p.pp*bill : (p.price||0);
 function draw(){
   const C = Offer.calc(), S = Offer.state(), bill = C.billable;
   $('groups').innerHTML = Offer.REQ.map(r=>{
+    if(r.packs.length===1){ const p=r.packs[0], v=price(p,bill); return `<section class="rgrp"><div class="rgrp-h"><h2>${r.name}</h2><span class="must">חובה בכל אירוע · מחיר קבוע</span></div><div class="kcards two"><div class="kc r on" style="cursor:default;transform:none"><div class="seal">${ICON[r.id]||DEF_IC}</div>${p.desc?`<p>${p.desc}</p>`:''}<div class="rule"></div><div><span class="lbl">מחיר לאירוע</span><div class="pp">${fmt(v)}</div></div></div></div></section>`; }
     const sel = (S.req||{})[r.id] || r.packs[0].id, low = Math.min(...r.packs.map(p=>price(p,bill)));
     return `<section class="rgrp"><div class="rgrp-h"><h2>${r.name}</h2><span class="must">חובה בכל אירוע</span></div>
     <div class="kcards two">${r.packs.map(p=>{ const v=price(p,bill), d=v-low;
@@ -199,7 +200,7 @@ function draw(){
 function summary(C){
   $('gcount').textContent = C.billable;
   $('lines').innerHTML = `<div><span>מחיר המנות (${fmt(C.ppFinal)} × ${C.billable})</span><b>${fmt(C.food)}</b></div>`+
-    C.adj.map(a=>`<div class="${a.mode==='gift'?'gift':''}${a.req?' new':''}"><span>${a.name}${a.req?' · '+a.pack.name:''}</span><b>${a.mode==='gift'?`<s>${fmt(a.value)}</s>מתנה`:fmt(a.value)}</b></div>`).join('');
+    C.adj.map(a=>`<div class="${a.mode==='gift'?'gift':''}${a.req?' new':''}"><span>${a.name}${a.req&&a.pack.name!==a.name?' · '+a.pack.name:''}</span><b>${a.mode==='gift'?`<s>${fmt(a.value)}</s>מתנה`:fmt(a.value)}</b></div>`).join('');
   tween($('tot'),C.total,fmt); $('pp').textContent = `${fmt(C.total/C.billable)} למוזמן, כולל הגברה ובר`;
 }
 $('groups').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b) return; Offer.set(s=>{ s.req=Object.assign({},s.req||{}); s.req[b.dataset.r]=b.dataset.p }); draw(); });
