@@ -152,7 +152,7 @@ h2{margin:0;font:400 1.3rem/1.2 var(--serif)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
-.pg{animation:fade .35s both}
+.anim .pg{animation:fade .35s both}
 .gs{position:relative;max-width:480px;margin-bottom:22px}
 .gs svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;pointer-events:none}
 .gs input{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:12px 44px 12px 18px;font:300 .98rem var(--sans);outline:0;transition:.2s}
@@ -511,7 +511,7 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 <script src="venue.config.js?v=202612221523"></script>
 <script src="offer.js?v=202612221523"></script>
 <script src="firebase.config.js?v=202612221523"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612221523"></script><script src="cloud.js?v=202612221523"></script>
+<script src="sync.js?v=202612221523"></script><script src="cloud.js?v=202612241600"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="skin-office.css?v=202612221523">
@@ -541,6 +541,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>'₪ '+Math.round(n).toLocaleString('he-IL');
 const DAY=864e5;
+/* אירוע שמגיע מהזוג מעובד בכל המחשבים של האולם. כולם רושמים את שעת האירוע עצמו, כדי שהתוצאה תהיה זהה ולא תיווצר כפילות */
+let EVT=0; const nowMs=()=>EVT||Date.now(), atEvt=(t,f)=>{ EVT=+t||0; try{ return f() } finally{ EVT=0 } };
 let T0=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
 /* כשהמסך נשאר פתוח: בחצות ובחזרה לחלון מתחדש התאריך, פוקעות שמירות ומתרעננים המסננים. לא מרעננים באמצע טופס פתוח */
 function refreshToday(){ const d=new Date(); d.setHours(0,0,0,0); if(+d===+T0) return; T0=d; if(typeof D==='undefined'||!D) return;
@@ -626,7 +628,7 @@ const active=()=>D.leads.filter(l=>['new','tour','quote'].includes(l.stage));
 const quiet=l=>Math.floor((Date.now()-l.prog.active)/DAY);
 function cState(l){ if(l.app!=='prep') return {k:'noapp',t:l.app==='invited'?'ממתינים שיצטרפו':'האפליקציה לא הופעלה',c:'w'};
   const p=l.prog; if(!p.synced) return {k:'wait',t:'ממתינים לנתונים מהאפליקציה',c:'w'}; if(quiet(l)>=10||p.late>0||(p.tot&&p.done/p.tot<.4&&p.urgent.length&&diff(l.date)<200)) return {k:'help',t:'זקוקים לעזרה',c:'b'}; return {k:'ok',t:'במסלול',c:'o'} }
-function initProg(l){ l.prog={done:0,tot:0,urgent:[],vendors:[],rsvp:{inv:0,yes:0,no:0},final:null,active:Date.now(),synced:0} }
+function initProg(l){ l.prog={done:0,tot:0,urgent:[],vendors:[],rsvp:{inv:0,yes:0,no:0},final:null,active:nowMs(),synced:0} }
 function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
 const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
 function newCode(){ const A='abcdefghjkmnpqrstuvwxyz23456789', a=new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a,x=>A[x%A.length]).join('') }
@@ -647,7 +649,7 @@ function revertDraftDates(){ DRAFT_DATES.clear() }
 function closeSheet(keep){ const s=$('sheet'); if(!s.classList.contains('on')) return; if(keep!==true){ revertDraftDates(); const r=window._ret; window._ret=null; if(r&&r.focus&&document.contains(r)) setTimeout(()=>{ try{ r.focus({preventScroll:true}) }catch(e){} },200) } s.classList.add('closing'); clearTimeout(window._sct); window._sct=setTimeout(()=>{ s.classList.remove('on','closing'); if(window._needRender){ window._needRender=0; try{ render() }catch(e){} } },170) }
 
 /* ---------- פעולות ---------- */
-function touch(l,txt){ l.last=Date.now(); if(txt) l.notes.unshift({t:txt,ts:Date.now()}) }
+function touch(l,txt){ l.last=Math.max(EVT?l.last||0:0,nowMs()); if(txt) l.notes.unshift({t:txt,ts:nowMs()}) }
 const LOST_R=['יקר מדי','בחרו אולם אחר','בוטל האירוע','לא ענו','התאריך לא התאים','לא ידוע'];
 /* מעבר ל"לא נסגר": מציעים סיבה קצרה ומציגים מה יושפע (שמירת תאריך, סיורים עתידיים) לפני אישור */
 function lostAsk(ids,skip){ const ls=ids.map(lead).filter(Boolean); if(!ls.length) return;
@@ -1080,7 +1082,7 @@ const sk=h=>(String(h)<'06:00'?'2':'1')+h;
 const addMin=(h,m)=>{ const p=String(h).split(':').map(Number), x=(p[0]*60+p[1]+m)%1440; return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0') };
 const nv=x=>x==null||x===''?'<span class="tag w">לא הוזן</span>':esc(x);
 const uid=()=>Math.random().toString(36).slice(2,9);
-function hist(l,t){ (l.hist=l.hist||[]).unshift({t,ts:Date.now()}) }
+function hist(l,t){ (l.hist=l.hist||[]).unshift({t,ts:nowMs()}) }
 
 /* ---------- כספים: תכנון מול תקבולים בפועל ---------- */
 function ensurePay(l){ if(l.pay) return l.pay; const T=(l.q&&l.q.total)||totalFor(l), dp=(l.q&&l.q.dep)||Math.round(T*Offer.DEP_PCT/100);
@@ -1161,7 +1163,7 @@ const menuStale=l=>{ const e=l.ev; return !!(e.menu.approved&&e.menu.approved.sn
 function autoCond(l,a){ const e=l.ev; switch(a){ case 'sign':return !!e.contract.signed&&(!!e.contract.signRef||!e.contract.unv); case 'dep':return depDone(l); case 'tast':return e.menu.tasting.state==='done'; case 'menu':return menuOk(l); case 'final':return !!gN(l).final; case 'fin':return finPaid(l); case 'dist':return distSigOk(l); case 'actual':return e.guests.actual!=null } return false }
 function syncTasks(l){ const e=l.ev; if(!e) return;
   e.tasks.forEach(k=>{ if(!k.auto||k.status==='na') return; const ok=autoCond(l,k.auto);
-    if(ok&&k.status!=='done'){ k.status='done'; k.at=Date.now(); k.byAuto=1; k.proof='נסגרה אוטומטית' }
+    if(ok&&k.status!=='done'){ k.status='done'; k.at=nowMs(); k.byAuto=1; k.proof='נסגרה אוטומטית' }
     else if(!ok&&k.status==='done'&&k.byAuto&&!(k.auto==='sign'&&e.contract.signed)){ k.status='open'; k.at=0; k.byAuto=0; k.proof='' } }) }
 const tOver=k=>k.status==='open'&&k.due<dk(T0);
 const openTasks=l=>l.ev.tasks.filter(k=>k.status==='open').sort((a,b)=>a.due<b.due?-1:1);
@@ -1453,8 +1455,8 @@ function esWatch(){ if(!window.Cloud||!Cloud.sig||!D) return; const want=new Set
   D.leads.forEach(l=>{ const s=l.ev&&l.ev.contract&&l.ev.contract.esig; if(!s||s.void||s.done||l.stage==='lost') return; want.add(s.id);
     if(ES_W[s.id]) return; ES_W[s.id]=Cloud.sig.watch(s.id,list=>{ const L=D.leads.find(x=>x.ev&&x.ev.contract&&x.ev.contract.esig&&x.ev.contract.esig.id===s.id); if(!L) return; const S=L.ev.contract.esig, c=L.ev.contract;
       const got=list.length; if(got===S.got&&!(got>=S.n)) return; const nw=list.filter(x=>!(S.who||[]).some(w=>w.n===x.n)); S.got=got; S.who=list.map(x=>({n:x.n,name:String(x.p&&x.p.name||'').slice(0,80),at:x.at}));
-      nw.forEach(x=>hist(L,'חתם/ה על החוזה: '+String(x.p&&x.p.name||'').slice(0,80)));
-      if(got>=S.n){ S.done=1; c.signed=1; c.unv=0; c.signedAt=Math.max(...list.map(x=>x.at||0))||Date.now(); c.signRef='חתימה דיגיטלית'; syncTasks(L); toast('✓ '+L.names+' חתמו על החוזה') } else if(nw.length) toast(L.names+': חתימה '+got+' מתוך '+S.n);
+      nw.forEach(x=>atEvt(x.at,()=>hist(L,'חתם/ה על החוזה: '+String(x.p&&x.p.name||'').slice(0,80))));
+      if(got>=S.n){ S.done=1; c.signed=1; c.unv=0; c.signedAt=Math.max(...list.map(x=>x.at||0))||Date.now(); c.signRef='חתימה דיגיטלית'; atEvt(c.signedAt,()=>syncTasks(L)); toast('✓ '+L.names+' חתמו על החוזה') } else if(nw.length) toast(L.names+': חתימה '+got+' מתוך '+S.n);
       save(); render() }) });
   Object.keys(ES_W).forEach(k=>{ if(!want.has(k)){ try{ ES_W[k]() }catch(e){} delete ES_W[k] } }) }
 function esRow(l){ const c=l.ev.contract, s=c.esig, B='class="btn s" style="padding:6px 14px;font-size:.8rem"';
@@ -1841,10 +1843,18 @@ function repView(){ const cur=mKey(T0); if(!repM) repM=cur; const m=repM, S=repM
     <div><h3 class="rp-h">באיזה יום מבקשים</h3>${Object.keys(dow).length?[4,3,2,1,0,5,6].filter(d=>dow[d]).map(d=>`<div class="rp-r"><span>${DN[d]}</span><span class="rp-bar"><i style="width:${Math.round(dow[d]/dmx*100)}%"></i></span><b>${dow[d]}</b></div>`).join(''):'<div class="empty">אין עדיין נתונים.</div>'}</div></div></div></div>` }
 function repAds(){ const m=repM, a=(D.ads||{})[m]||{}, names=[...new Set(SRC.concat(Object.keys(a)))].filter(s=>!/פה לאוזן|ביקור ללא תיאום/.test(s)||a[s]);
   ask('הוצאות פרסום: '+mLbl(m),names.map(s=>({l:s+' (₪)',t:'number',v:a[s]||'',ph:'0'})),v=>{ D.ads=D.ads||{}; const o={}; names.forEach((s,i)=>{ const n=+v[i]; if(n>0) o[s]=Math.round(n) }); D.ads[m]=o; save(); render(); toast('✓ הוצאות הפרסום נשמרו') },{note:'כמה שילמתם החודש על כל ערוץ (אינסטגרם, תערוכה, אתר וכו׳). ריק או 0 = לא שילמתם.'}) }
-function render(){
+let lastHtml='', KEEP=null;
+/* גלילה פנימית (לוח הלידים, טבלאות) והחלון נשארים במקום אחרי ציור מחדש */
+const scrollers=()=>[...document.querySelectorAll('#view *')].filter(e=>e.scrollLeft||e.scrollTop).map(e=>{ const c=(e.className||'').toString().split(' ')[0], s=e.tagName+(c?'.'+CSS.escape(c):''); return [s,[...document.querySelectorAll('#view '+s)].indexOf(e),e.scrollLeft,e.scrollTop] });
+function render(bg){ bg=bg===true;
   const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
   document.body.dataset.view=view; D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
-  $('view').innerHTML = view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():view==='rep'?repView():coupleView(); a11y();
+  const html=view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():view==='rep'?repView():coupleView();
+  if(bg&&!changed&&html===lastHtml){ moveInd($('nav'),'.nv.on','nav'); return } lastHtml=html;
+  const keep=changed?null:{y:scrollY,x:scrollX,s:scrollers()}, f=document.activeElement, fq=bg&&f&&f.id==='q'?[f.value,f.selectionStart,f.selectionEnd]:null;
+  $('view').innerHTML=html; a11y();
+  if(fq){ const i=$('q'); if(i){ i.value=fq[0]; i.focus({preventScroll:true}); try{ i.setSelectionRange(fq[1],fq[2]) }catch(e){} } }
+  if(keep) KEEP=()=>{ keep.s.forEach(([s,i,l,t])=>{ const e=document.querySelectorAll('#view '+s)[i]; if(e){ e.scrollLeft=l; e.scrollTop=t } }); if(scrollY!==keep.y||scrollX!==keep.x) scrollTo(keep.x,keep.y) }; else KEEP=null; if(KEEP) KEEP();
   moveInd($('nav'),'.nv.on','nav');
   if(changed){ const v=$('view'); [...v.querySelectorAll('.pg:not(.halo) > *')].slice(0,14).forEach((el,i)=>{ el.classList.add('in'); el.style.setProperty('--i',i) }); v.classList.remove('anim'); void v.offsetWidth; v.classList.add('anim'); clearTimeout(render.at); render.at=setTimeout(()=>v.classList.remove('anim'),1600); countUp(v) }
 }
@@ -1935,7 +1945,7 @@ document.addEventListener('click',e=>{
   const at=t.closest('[data-att]'); if(at){ ATT[+at.dataset.att].fn(); return }
   const op=t.closest('[data-open]'); if(op){ openLead(+op.dataset.open); return }
 });
-document.addEventListener('input',e=>{ if(e.target.id==='q'){ lpage=0; lsel.clear(); q=e.target.value.trim(); const p=e.target.selectionStart; render(); const i=$('q'); i.focus(); try{ i.setSelectionRange(p,p) }catch(x){} } });
+document.addEventListener('input',e=>{ if(e.target.id==='q'){ lpage=0; lsel.clear(); q=e.target.value.trim(); const p=e.target.selectionStart, raw=e.target.value; render(); const i=$('q'); i.value=raw; /* כולל רווח בסוף, אחרת אי אפשר להקליד שם של שתי מילים */ i.focus(); try{ i.setSelectionRange(p,p) }catch(x){} } });
 let dragId=null;
 document.addEventListener('dragstart',e=>{ const c=e.target.closest&&e.target.closest('.lead'); if(c){ dragId=+c.dataset.id; e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',String(dragId)) }catch(x){} } });
 document.addEventListener('dragover',e=>{ const c=e.target.closest&&e.target.closest('.col'); if(c){ e.preventDefault(); document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over')); c.classList.add('over') } });
@@ -1948,16 +1958,25 @@ CoupleSync.role('venue');
 let SUB=null, rT=null, rPend=false; const MTS0={}, INFO_BUSY=new Set(), RETRY={};
 /* אחרי כישלון שליחה: מחכים יותר ויותר (15 שניות, 30, 60... עד 5 דקות), כדי לא להעמיס על השרת */
 const canTry=k=>!RETRY[k]||Date.now()>=RETRY[k].at, failed=k=>{ const d=Math.min(300000,RETRY[k]?RETRY[k].d*2:15000); RETRY[k]={d,at:Date.now()+d} }, okd=k=>{ delete RETRY[k] };
-function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-30)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid).slice(0,28) }
-function venueListen(){ const c=liveCids(), k=c.slice().sort().join(','); if(SUB&&SUB.key===k) return; if(SUB) SUB.close(); SUB=c.length?CoupleSync.listen(c,onCoupleMsg):null }
-function changed(){ save(); clearTimeout(rT); rT=setTimeout(()=>{ const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='q'&&a.id!=='gs'){ rPend=true; return } render() },150) }
-document.addEventListener('focusout',()=>{ if(rPend){ rPend=false; setTimeout(()=>{ const a=document.activeElement; if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); else rPend=true },250) } });
-function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return; b.ts=Math.min(+b.ts||0,Date.now()+600000);
+function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-30)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid) }
+/* האזנה קבועה ל-60 הזוגות הפעילים ביותר. כל השאר נבדקים בתורות, זוג אחד בכל פעם, כך שאף הודעה לא הולכת לאיבוד */
+const LIVE=window.Cloud?60:28; let pollI=0, pollAt=0;
+function pollRest(){ if(!window.Cloud||!Cloud.ch.poll||Date.now()<pollAt) return; const r=liveCids().slice(LIVE); if(!r.length) return; const c=r[pollI++%r.length]; pollAt=Date.now()+Math.max(5000,Math.floor(600000/r.length)); Cloud.ch.poll(c,onCoupleMsg).catch(()=>{ pollAt=Date.now()+60000 }) }
+function venueListen(){ pollRest(); const c=liveCids().slice(0,LIVE), k=c.slice().sort().join(','); if(SUB&&SUB.key===k) return; if(SUB) SUB.close(); SUB=c.length?CoupleSync.listen(c,onCoupleMsg):null }
+/* עדכון שמגיע ממחשב אחר או מזוג: מציירים מחדש רק אם משהו באמת השתנה על המסך, ולא באמצע הקלדה, לחיצה או גרירה */
+let pDown=false, dT=null; ['pointerdown','pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{ clearTimeout(dT); if(n==='pointerdown') pDown=true; else dT=setTimeout(()=>{ pDown=false },60) },true));
+const typing=()=>{ const a=document.activeElement; return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!/^(checkbox|radio)$/.test(a.type)&&a.id!=='q'&&a.id!=='gs') };
+function bgRender(){ clearTimeout(rT); rT=setTimeout(()=>{ if(typing()){ rPend=true; return } if(pDown||dragId){ bgRender(); return } render(true) },150) }
+function changed(){ save(); bgRender() }
+addEventListener('dragend',()=>{ pDown=false; dragId=null });
+document.addEventListener('focusout',()=>{ if(rPend){ rPend=false; bgRender() } });
+function onCoupleMsg(c,b){ atEvt(Math.min(+(b&&b.ts)||0,Date.now()),()=>coupleMsg(c,b)) }
+function coupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return; b.ts=Math.min(+b.ts||0,Date.now()+600000);
   /* הודעות שכבר טופלו לפני טעינת הדף לא מטופלות שוב. הודעות חדשות מטופלות גם אם הגיעו בסדר הפוך */
   if(!(l.id in MTS0)) MTS0[l.id]=l.mts||0; if(b.ts&&b.ts<=MTS0[l.id]) return; l.mts=Math.max(l.mts||0,b.ts||0);
   if(l.prog&&b.ts) l.prog.active=Math.max(l.prog.active||0,b.ts);
   if(b.s==='proposal'&&b.joined&&(l.app==='none'||l.app==='invited'||!l.app)&&l.stage!=='closed'){ l.app='joined'; toast('✓ '+l.names+' פתחו את ההצעה באפליקציה') }
-  if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=Date.now(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); toast('✓ '+l.names+' אישרו את ההצעה') }
+  if(b.s==='approved'&&l.q&&l.q.state==='sent'){ l.q.state='approved'; l.q.approvedAt=nowMs(); ensureEv(l); l.next={txt:'לקבל מקדמה ולהפעיל את האפליקציה',due:dk(T0)}; touch(l,'הזוג אישר את ההצעה באפליקציה'); toast('✓ '+l.names+' אישרו את ההצעה') }
   if(b.evt==='menu_ok'){ if(l.ev&&!l.ev.menu.approved){ l.ev.menu.approved={by:l.names,at:dk(T0),items:'אושר באפליקציה',snap:menuSnap(l.ev)}; syncTasks(l); hist(l,'הזוג אישר את התפריט באפליקציה'); toast('✓ '+l.names+' אישרו את התפריט') } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'menu_ok'}) }
   if(b.evt==='final'&&+b.n>0&&+b.n<5000){ b.n=Math.round(+b.n); if(!b.meals||typeof b.meals!=='object') b.meals=null; else Object.keys(b.meals).forEach(k=>{ b.meals[k]=Math.max(0,Math.round(+b.meals[k])||0) }); if(!l.ev&&l.stage==='closed') ensureEv(l); if(l.ev&&l.ev.guests.final!==b.n){ l.ev.guests.final=b.n; syncTasks(l) } if(l.prog) l.prog.final=b.n; l.askFinal=0; if(b.meals&&l.ev){ const MN={veg:'צמחוני',vgn:'טבעוני',glu:'ללא גלוטן'}; l.ev.menu.special=(l.ev.menu.special||[]).filter(s=>!s.app).concat(Object.keys(b.meals).filter(k=>MN[k]&&b.meals[k]>0).map(k=>({n:MN[k],c:+b.meals[k],app:1}))) } hist(l,'הזוג מסר כמות סופית: '+b.n+(b.meals?' ('+Object.keys(b.meals).filter(k=>k!=='reg'&&b.meals[k]).map(k=>({veg:'צמחוני',vgn:'טבעוני',glu:'ללא גלוטן'})[k]+' '+b.meals[k]).join(', ')+')':'')); toast('✓ '+l.names+' מסרו כמות סופית: '+b.n); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'final'}) }
   if(b.evt==='vendors'&&Array.isArray(b.list)){ b.list=b.list.filter(v=>v&&typeof v==='object').slice(0,40); if(!l.prog) initProg(l); if(!l.ev&&l.stage==='closed') ensureEv(l);
@@ -1967,10 +1986,10 @@ function onCoupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.fin
         const add=[]; b.list.forEach(v=>{ const o=old.find(x=>x.k===v.k&&x.n===v.n); if(o){ add.push(o); return } const same=loc.find(x=>x.n===v.n&&x.c===v.c); if(same){ same.k=v.k; return } const nm=loc.find(x=>x.n===v.n); if(nm) nm.chk=1; add.push({c:v.c,n:v.n,phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0,src:'app',k:v.k,chk:nm?1:0}) });
         l.ev.vendors=loc.concat(add) }
       hist(l,'עדכון ספקים באפליקציה: '+(b.list.map(v=>v.n).join(', ')||'אין ספקים')); if(b.list.length>had) toast('✓ '+l.names+' סגרו ספק: '+b.list[b.list.length-1].n); else if(b.list.length<had) toast(l.names+' פתחו מחדש ספק באפליקציה') } }
-  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{late:+b.p.late||0,done:+b.p.done||0,tot:+b.p.tot||0,urgent:(Array.isArray(b.p.urgent)?b.p.urgent:[]).slice(0,3).map(String),rsvp:b.p.rsvp?{inv:+b.p.rsvp.inv||0,yes:+b.p.rsvp.yes||0,no:+b.p.rsvp.no||0}:l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||Date.now()) }
-  if(b.evt==='msg'&&b.t&&b.id){ l.msgs=l.msgs||[]; if(!l.msgs.find(m=>String(m.id)===String(b.id))){ l.msgs.push({id:b.id,t:String(b.t).slice(0,600),at:b.ts||Date.now(),done:0}); hist(l,'הודעה מהזוג: '+String(b.t).slice(0,80)); toast('הודעה חדשה מ'+l.names) } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'msg_'+b.id}) }
-  if(b.evt==='seating'&&Array.isArray(b.t)){ l.seat={t:b.t.filter(Array.isArray).slice(0,60),seated:+b.seated||0,yes:+b.yes||0,at:b.ts||Date.now()}; hist(l,'הזוג שלחו הושבה: '+l.seat.t.length+' שולחנות, '+l.seat.seated+' אורחים'); toast('✓ '+l.names+' שלחו את ההושבה'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'seating'}) }
-  if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=Date.now(); if(!l.prog) initProg(l); toast('✓ '+l.names+' קיבלו את האפליקציה') } if(codeOpen===l.id&&$('sheet').classList.contains('on')) setTimeout(()=>invite(l.id),50) }
+  if(b.evt==='prog'&&b.p){ if(!l.prog) initProg(l); const f=l.prog.final, v=l.prog.vendors; Object.assign(l.prog,{late:+b.p.late||0,done:+b.p.done||0,tot:+b.p.tot||0,urgent:(Array.isArray(b.p.urgent)?b.p.urgent:[]).slice(0,3).map(String),rsvp:b.p.rsvp?{inv:+b.p.rsvp.inv||0,yes:+b.p.rsvp.yes||0,no:+b.p.rsvp.no||0}:l.prog.rsvp,synced:1}); l.prog.final=f; l.prog.vendors=v; l.prog.active=Math.max(l.prog.active||0,b.ts||nowMs()) }
+  if(b.evt==='msg'&&b.t&&b.id){ l.msgs=l.msgs||[]; if(!l.msgs.find(m=>String(m.id)===String(b.id))){ l.msgs.push({id:b.id,t:String(b.t).slice(0,600),at:b.ts||nowMs(),done:0}); hist(l,'הודעה מהזוג: '+String(b.t).slice(0,80)); toast('הודעה חדשה מ'+l.names) } CoupleSync.pub(l.cid,{from:'venue',ackEvt:'msg_'+b.id}) }
+  if(b.evt==='seating'&&Array.isArray(b.t)){ l.seat={t:b.t.filter(Array.isArray).slice(0,60),seated:+b.seated||0,yes:+b.yes||0,at:b.ts||nowMs()}; hist(l,'הזוג שלחו הושבה: '+l.seat.t.length+' שולחנות, '+l.seat.seated+' אורחים'); toast('✓ '+l.names+' שלחו את ההושבה'); CoupleSync.pub(l.cid,{from:'venue',ackEvt:'seating'}) }
+  if(b.ack==='closed'){ l.ackd=1; if(l.app!=='prep'){ l.app='prep'; l.appAt=nowMs(); if(!l.prog) initProg(l); toast('✓ '+l.names+' קיבלו את האפליקציה') } if(codeOpen===l.id&&$('sheet').classList.contains('on')) setTimeout(()=>invite(l.id),50) }
   changed() }
 /* כל 5 שניות, בלי פנייה לרשת אלא אם צריך: עדכון רשימת הערוצים, ושליחת מידע חדש לזוגות */
 function syncBanner(){ let b=document.getElementById('syncwarn'); const H=CoupleSync.health||{}, bad=H.n>=2&&H.fail>H.ok;
@@ -2003,6 +2022,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612221523"></script>
+<script src="pro-office.js?v=202612241600"></script>
 </body>
 </html>

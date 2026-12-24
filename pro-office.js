@@ -46,6 +46,6 @@
   }
 
   const original=render;
-  render=function(){ const out=original.apply(this,arguments); enhance(); return out };
+  render=function(){ const out=original.apply(this,arguments); enhance(); if(typeof KEEP==='function') KEEP(); return out };
   enhance();
 })();
