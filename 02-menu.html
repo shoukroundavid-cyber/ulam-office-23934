@@ -146,9 +146,9 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
 @media (prefers-reduced-transparency:reduce){body::before{display:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612241656">
-<script src="venue.config.js?v=202612241656"></script>
-<script src="offer.js?v=202612241656"></script>
+<link rel="stylesheet" href="pages-venue.css?v=202612241800">
+<script src="venue.config.js?v=202612241800"></script>
+<script src="offer.js?v=202612241800"></script>
 <body>
 <header class="top">
   <div class="vn">אולם הדוגמה</div>
@@ -168,7 +168,7 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
     <div class="sum">
       <h2>סיכום ההצעה</h2>
       <p class="sub" id="sub"></p>
-      <div class="guests"><span>מוזמנים</span><b>180</b></div>
+      <div class="guests"><span>מוזמנים</span><b id="gcount">0</b></div>
       <div class="lines" id="lines"></div>
       <div class="total"><small>סה"כ למחיר המנה</small><b id="tot">0</b><span id="pp"></span></div>
       <div class="gifts-total" id="giftBox"></div>
@@ -253,7 +253,7 @@ $('cats').addEventListener('click',e=>{
   if(k==='cancel'){ st.n=st.old.n; st.mode=st.old.mode; st.free=st.old.free; } else { st.mode=k; st.free=k==='split'?st.part:0; }
   st.pending=null; render();
 });
-$('sub').textContent=C0.cat.name+' · '+Offer.fd(C0.d);
+$('gcount').textContent=GUESTS; $('sub').textContent=C0.cat.name+' · '+Offer.fd(C0.d);
 render();
 </script>
 </body>

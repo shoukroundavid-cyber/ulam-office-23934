@@ -508,17 +508,17 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612241656"></script>
-<script src="offer.js?v=202612241656"></script>
-<script src="firebase.config.js?v=202612241656"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612241656"></script><script src="cloud.js?v=202612241656"></script>
+<script src="venue.config.js?v=202612241800"></script>
+<script src="offer.js?v=202612241800"></script>
+<script src="firebase.config.js?v=202612241800"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612241800"></script><script src="cloud.js?v=202612241800"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612241656">
+<link rel="stylesheet" href="skin-office.css?v=202612241800">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612241656">
+<link rel="stylesheet" href="skin-lux.css?v=202612241800">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612241656">
+<link rel="stylesheet" href="pro.css?v=202612241800">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -632,7 +632,7 @@ function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return
 const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
 function newCode(){ const A='abcdefghjkmnpqrstuvwxyz23456789', a=new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a,x=>A[x%A.length]).join('') }
 const fmtCode=c=>(c||'').slice(0,4)+'-'+(c||'').slice(4);
-function venuePack(l){ try{ if(l.q&&l.q.pack) return l.q.pack; Offer.set(s=>{ s.couple.names=l.names; s.couple.phone=l.phone; s.date=l.date||s.date; s.guests=l.guests||s.guests }); return Offer.pack(Offer.state()) }catch(e){ return '' } }
+function venuePack(l){ try{ if(l.q&&l.q.pack) return l.q.pack; const s=Offer.defaults(); /* לא מההצעה שפתוחה עכשיו: היא של זוג אחר */ s.couple.names=l.names; s.couple.phone=l.phone||''; s.date=l.date||s.date; s.guests=l.guests||s.guests; return Offer.pack(s) }catch(e){ return '' } }
 function venuePub(l){ return CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue',pack:venuePack(l)}) }
 function activate(id){ const l=lead(id); l.app='prep'; l.appAt=Date.now(); initProg(l); l.pubAt=Date.now(); venuePub(l); try{ CoupleSync.set('closed') }catch(e){} save() }
 const finalDue=l=>dk(addD(pd(l.date),-10));
@@ -1293,7 +1293,7 @@ function evCt(l,f){
    <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>פרטי האירוע</h2></div><div class="kv kv2">
     <div><span>סוג אירוע</span><b>${esc(e.type)}</b></div><div><span>חלל</span><b>${esc(e.hall)}</b></div><div><span>שעות האירוע</span><b>${esc(c.start)} – ${esc(c.end)}</b></div>
     <div><span>הקמה</span><b>${esc(c.setup)}</b></div><div><span>פירוק</span><b>${esc(c.teardown)}</b></div><div><span>מסירת כמות סופית</span><b>עד ${fds(dk(addD(pd(l.date),-10)))}</b></div>
-    <div><span>תנאי תשלום</span><b>${esc(c.terms)}</b></div><div><span>ההצעה שאושרה</span><b>${l.guests} מוזמנים · ${fmt(q?q.total:f.base)}</b></div></div>
+    <div><span>תנאי תשלום</span><b>${esc(c.terms)}</b></div><div><span>${priceLbl(l)||'הערכה, עוד אין הצעה'}</span><b>${l.guests} מוזמנים · ${fmt(q?q.total:f.base)}</b></div></div>
     <div class="acts"><button class="btn" data-evedit="ct">עריכת פרטים ושעות</button><button class="btn s" data-evdate>שינוי מועד</button><button class="btn d" data-evcancel>ביטול אירוע</button></div></div>`;
 }
 function evGu(l,g){
@@ -1452,7 +1452,9 @@ async function ctView(l){ const f=ctFile(l); if(!f) return; sheet('<h3>החוז�
 /* תמונה קטנה של העמוד הראשון. נטענת אחרי הציור, בלי לצייר את המסך מחדש */
 function ctThumb(){ document.querySelectorAll('[data-ctth]').forEach(el=>{ const l=lead(+el.dataset.ctth), f=l&&ctFile(l); if(!f||el.firstElementChild) return; const put=p=>{ if(!el.isConnected||el.querySelector('img')||!p[0]) return; const i=new Image(); i.alt=''; i.src=p[0]; el.replaceChildren(i) }; if(CTC.has(f.id)) put(CTC.get(f.id)); else ctPages(f).then(put,()=>{}) }) }
 /* פרטי האירוע שמצורפים לחוזה, כדי שיהיה ברור על איזה אירוע חותמים. נתונים בלבד, בלי תנאים */
-function ctInfo(l){ const e=l.ev,c=e.contract,g=gN(l),f=fN(l),P=l.pay||{dep:{}}, o=[['הזוג',l.names],['סוג האירוע',e.type],['תאריך',fdl(l.date)],['מקום',e.hall],['שעות',c.start+' עד '+c.end]]; if(g.commit) o.push(['מוזמנים',String(g.commit)]); if(f.base) o.push(['מחיר לפי ההצעה שאושרה',fmt(f.base)]); if(P.dep&&P.dep.amt) o.push(['מקדמה',fmt(P.dep.amt)]); return o.filter(x=>x[1]).map(x=>[x[0],String(x[1]).slice(0,200)]) }
+/* איך קוראים למחיר: "שאושרה" רק אחרי שהזוג אישר. בלי הצעה ובלי סגירה אין מחיר מוסכם, אז null */
+const priceLbl=l=>l.q?(l.q.state==='approved'||l.q.state==='done'?'ההצעה שאושרה':'הצעת המחיר (עוד לא אושרה)'):l.stage==='closed'?'סכום מוסכם':null;
+function ctInfo(l){ const e=l.ev,c=e.contract,g=gN(l),f=fN(l),P=l.pay||{dep:{}}, o=[['הזוג',l.names],['סוג האירוע',e.type],['תאריך',fdl(l.date)],['מקום',e.hall],['שעות',c.start+' עד '+c.end]]; if(g.commit) o.push(['מוזמנים',String(g.commit)]); const pl=priceLbl(l); if(pl&&f.base) o.push([l.q?'מחיר לפי '+pl:pl,fmt(f.base)]); if(pl&&P.dep&&P.dep.amt) o.push(['מקדמה',fmt(P.dep.amt)]); return o.filter(x=>x[1]).map(x=>[x[0],String(x[1]).slice(0,200)]) }
 function esSendSheet(l){ const f=ctFile(l); if(!f){ ctPick(l); return }
   if(!window.Cloud||!Cloud.sig){ sheet(`<h3>שליחה לחתימה</h3><p class="lead2">זה מצב הדגמה. שליחה אמיתית לזוג עובדת אחרי כניסה לחשבון של האולם.</p><div class="acts"><button class="btn s" data-close>הבנתי</button></div>`); return }
   sheet(`<h3>שליחת החוזה לחתימה</h3><p class="lead2">${esc(l.names)} יקבלו קישור, יקראו את החוזה בטלפון, יאשרו ויחתמו באצבע. כשהם חותמים, זה מסומן כאן לבד.</p>
@@ -2058,6 +2060,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612241656"></script>
+<script src="pro-office.js?v=202612241800"></script>
 </body>
 </html>
