@@ -42,17 +42,31 @@ h1{font:300 clamp(2.2rem,4vw,3.1rem)/1.1 var(--serif);margin:0 0 12px}
 .gift-chip.paid{background:var(--ink)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .cat-h p{margin:6px 0 0;color:var(--muted);font-size:.92rem}
-.pop{position:absolute;top:100%;right:0;z-index:5;margin-top:10px;background:var(--paper);border:0;border-radius:22px;padding:18px 20px;box-shadow:var(--shadow-lg);animation:pop .3s cubic-bezier(.3,1.5,.5,1);width:min(100%,340px)}
+.pop{position:absolute;top:100%;right:0;z-index:5;margin-top:10px;background:#fff;border:0;border-radius:22px;padding:18px 20px;box-shadow:var(--shadow-lg);animation:pop .3s cubic-bezier(.3,1.5,.5,1);width:min(100%,340px)}
 .pop b{display:block;font:400 1.1rem var(--serif);margin-bottom:4px}
 .pop p{margin:0 0 14px;color:var(--muted);font-size:.88rem}
 .pop .row{display:flex;gap:8px}
 .pop button{flex:1;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:11px 10px;font:500 .9rem var(--sans);cursor:pointer;transition:.2s}
 .pop button.p{background:var(--accent);border-color:var(--accent);color:#fff}
 .pop button:hover{transform:translateY(-1px)}
+.part{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.92rem;display:grid;gap:10px}
+.part>span,.stp span{color:var(--muted)}
+.stp{display:flex;align-items:center;gap:12px}
+.pop .stp button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
+.pop .stp b{min-width:20px;margin:0;text-align:center;font:500 1.25rem var(--sans)}
+.pop .ok{width:100%;border-color:var(--accent);color:var(--accent-deep)}
+button.gift-chip{border:0;cursor:pointer;font-family:inherit}
 .pop .x{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--muted);font-size:.8rem}
 
 /* מנות: רק תמונות */
-.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.dishes.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+/* עד שהאולם מוסיף תמונות של המנות: רשימה קצרה ונקייה במקום משבצות ריקות */
+.dishes:not(.pics){display:flex;flex-wrap:wrap;gap:10px}
+.dishes:not(.pics) .dish{display:flex;align-items:center;gap:10px;border-radius:999px;padding:9px 18px 9px 20px}
+.dishes:not(.pics) .dish .img{width:26px;height:26px;background:none;overflow:visible;order:-1}
+.dishes:not(.pics) .dish .img::after,.dishes:not(.pics) .dish .img img{display:none}
+.dishes:not(.pics) .dish .img svg{width:22px;height:22px}
+.dishes:not(.pics) .dish .nm{padding:0}
 .dish{border-radius:24px;background:var(--paper);border:1px solid var(--line);overflow:hidden;transition:transform .35s,box-shadow .35s}
 .dish:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
 .dish .img{height:150px;background:linear-gradient(160deg,#EFE7DA,#F7F1E7);display:grid;place-items:center;color:#B9AE99;position:relative;overflow:hidden}
@@ -132,9 +146,9 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
 @media (prefers-reduced-transparency:reduce){body::before{display:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612221523">
-<script src="venue.config.js?v=202612221523"></script>
-<script src="offer.js?v=202612221523"></script>
+<link rel="stylesheet" href="pages-venue.css?v=202612241656">
+<script src="venue.config.js?v=202612241656"></script>
+<script src="offer.js?v=202612241656"></script>
 <body>
 <header class="top">
   <div class="vn">אולם הדוגמה</div>
@@ -173,9 +187,10 @@ const ICON = {
   dessert:'<path d="M5 19h14l-1-7H6Z"/><path d="M8 12c0-3 2-5 4-5s4 2 4 5M12 7V4"/>'
 };
 /* base = כמה כלול בחבילה, unit = שווי מנה נוספת למוזמן (דוגמה) */
-const CATS = Offer.MENU.map(m=>({id:m.id,ic:m.id,name:m.name,plural:m.plural,base:m.base,unit:m.unit,items:m.items}));
+const CATS = Offer.MENU.map(m=>({id:m.id,ic:m.id,name:m.name,plural:m.plural,one:m.one,base:m.base,unit:m.unit,items:m.items}));
 /* n = כמה מוצג כרגע, mode = null | gift | paid, pending = בחירה ממתינה */
-const S = {}; CATS.forEach(c=>{ const m=(Offer.state().menu||{})[c.id]||{n:c.base,mode:null}; S[c.id]={n:m.n,mode:m.mode,pending:null}; });
+const one = (c,k) => k===1&&c.one ? c.one : c.plural;
+const S = {}; CATS.forEach(c=>{ const m=(Offer.state().menu||{})[c.id]||{n:c.base,mode:null}; S[c.id]={n:m.n,mode:m.mode,free:m.free||0,pending:null,old:null}; });
 const fmt = n => '₪ ' + Math.round(n).toLocaleString('he-IL');
 const $ = id => document.getElementById(id);
 let prevKeys = new Set();
@@ -194,31 +209,31 @@ function render(){
       <div class="cat-h">
         <span class="lbl">${c.name}</span>
         <h3>כל אורח מקבל <input class="num" type="number" min="${c.base}" max="${c.items.length}" value="${st.n}" data-num aria-label="כמות ${c.name}"> ${c.plural}
-          ${extra>0&&st.mode?`<span class="gift-chip ${st.mode==='paid'?'paid':''}">+${extra} ${st.mode==='gift'?'מתנה':'בתוספת תשלום'}</span>`:''}</h3>
+          ${extra>0&&st.mode&&!st.pending?`<button class="gift-chip ${st.mode==='paid'?'paid':''}" data-edit title="שינוי">${st.mode==='split'?`${st.free} במתנה, ${extra-st.free} בתשלום`:`+${extra} ${st.mode==='gift'?'מתנה':'בתוספת תשלום'}`}</button>`:''}</h3>
         <p>בחבילה: ${c.base} · בקטלוג של האולם: ${c.items.length}</p>
-        ${shown?`<div class="pop"><b>הוספתם ${shown-c.base} ${c.name==='סלטים'?'סוגי סלטים':'פריטים'}</b><p>איך להציג את ההפרש לזוג?</p>
-          <div class="row"><button class="p" data-pick="gift">מתנה</button><button data-pick="paid">בתוספת תשלום</button></div><button class="x" data-pick="cancel">ביטול</button></div>`:''}
+        ${shown?`<div class="pop"><b>הוספתם ${shown-c.base} ${one(c,shown-c.base)}</b><p>איך להציג את ההפרש לזוג?</p>
+          <div class="row"><button class="p" data-pick="gift">${extra>1?'הכול מתנה':'מתנה'}</button><button data-pick="paid">${extra>1?'הכול בתשלום':'בתוספת תשלום'}</button></div>
+          ${extra>1?`<div class="part"><span>או רק חלק במתנה:</span>${extra>2?`<div class="stp"><button data-pick="less" aria-label="פחות" ${st.part<=1?'disabled':''}>−</button><b>${st.part}</b><button data-pick="more" aria-label="יותר" ${st.part>=extra-1?'disabled':''}>+</button><span>מתוך ${extra}</span></div>`:''}
+          <button class="ok" data-pick="split">${st.part} במתנה, ${extra-st.part} בתשלום</button></div>`:''}<button class="x" data-pick="cancel">ביטול</button></div>`:''}
       </div>
       <div class="dishes">${c.items.map((it,i)=>`
-        <div class="dish"><div class="img"><svg viewBox="0 0 24 24">${ICON[c.ic]}</svg><img src="img/${slug(c,i)}.jpg" alt="" onerror="this.remove()"></div><div class="nm">${it}</div></div>`).join('')}</div>
+        <div class="dish"><div class="img"><svg viewBox="0 0 24 24">${ICON[c.ic]}</svg><img src="img/${slug(c,i)}.jpg" alt="" onload="this.closest('.dishes').classList.add('pics')" onerror="this.remove()"></div><div class="nm">${it}</div></div>`).join('')}</div>
     </section>`;
   }).join('');
   totals();
 }
 
 function totals(){
-  Offer.set(s=>CATS.forEach(c=>{ s.menu[c.id]={n:S[c.id].n,mode:S[c.id].mode}; }));
-  const lines=[]; let paid=0, gift=0;
-  CATS.forEach(c=>{ const st=S[c.id], extra=st.n-c.base; if(extra<=0||!st.mode) return; const v=extra*c.unit*GUESTS;
-    if(st.mode==='gift'){ gift+=v; lines.push({k:c.id+'g'+extra,cls:'gift',t:`+${extra} ${c.name}`,v:`<s>${fmt(v)}</s>מתנה`}); }
-    else { paid+=v; lines.push({k:c.id+'p'+extra,cls:'paid',t:`+${extra} ${c.name}`,v:fmt(v)}); } });
-  const base=BASE_PP*GUESTS, total=base+paid;
+  /* כמות שעוד לא החליטו איך להציג אותה לא נשמרת, כדי שהזוג לא יראה מנות בלי מחיר */
+  Offer.set(s=>CATS.forEach(c=>{ const st=S[c.id], v=st.pending?st.old:st; s.menu[c.id]=v.mode==='split'?{n:v.n,mode:'split',free:v.free}:{n:v.n,mode:v.mode,free:0}; }));
+  const C=Offer.calc(), gift=C.gift, base=C.food, total=C.total;
+  const lines=C.adj.map(a=>({k:a.id+a.mode+a.name,cls:a.mode,t:a.name,v:a.mode==='gift'?`<s>${fmt(a.value)}</s>מתנה`:fmt(a.value)}));
   $('lines').innerHTML=`<div><span>מחיר בסיס (${fmt(BASE_PP)} × ${GUESTS})</span><b>${fmt(base)}</b></div>`+
     lines.map(l=>`<div class="${l.cls} ${prevKeys.has(l.k)?'':'new'}"><span>${l.t}</span><b>${l.v}</b></div>`).join('');
   prevKeys=new Set(lines.map(l=>l.k));
   tween($('tot'),total,fmt); $('pp').textContent=`${fmt(total/GUESTS)} למוזמן`;
   const gb=$('giftBox');
-  if(gift){ gb.classList.add('show'); gb.innerHTML=`הזוג מקבל מתנות מהתפריט בשווי <b>${fmt(gift)}</b>`; } else gb.classList.remove('show');
+  if(gift){ gb.classList.add('show'); gb.innerHTML=`הזוג מקבל מתנות בשווי <b>${fmt(gift)}</b>`; } else gb.classList.remove('show');
 }
 
 /* שינוי המספר: רק אחרי שמשנים, שואלים איך להציג את ההפרש */
@@ -226,14 +241,16 @@ $('cats').addEventListener('change',e=>{
   const inp=e.target.closest('[data-num]'); if(!inp) return;
   const c=CATS.find(x=>x.id===inp.closest('[data-c]').dataset.c), st=S[c.id];
   let v=Math.round(+inp.value)||c.base; v=Math.max(c.base,Math.min(c.items.length,v));
-  if(v===c.base){ st.n=c.base; st.mode=null; st.pending=null; }
-  else if(v!==st.n){ st.pending=v; st.n=v; st.mode=null; }
+  if(v===c.base){ st.n=c.base; st.mode=null; st.free=0; st.pending=null; }
+  else if(v!==st.n){ if(!st.pending) st.old={n:st.n,mode:st.mode,free:st.free}; st.pending=v; st.n=v; st.part=1; }
   render();
 });
 $('cats').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]'); if(ed){ const st=S[ed.closest('[data-c]').dataset.c]; st.old={n:st.n,mode:st.mode,free:st.free}; st.part=st.free||1; st.pending=st.n; render(); return; }
   const p=e.target.closest('[data-pick]'); if(!p) return;
-  const c=CATS.find(x=>x.id===p.closest('[data-c]').dataset.c), st=S[c.id];
-  if(p.dataset.pick==='cancel'){ st.n=c.base; st.mode=null; } else st.mode=p.dataset.pick;
+  const c=CATS.find(x=>x.id===p.closest('[data-c]').dataset.c), st=S[c.id], k=p.dataset.pick;
+  if(k==='less'||k==='more'){ st.part=Math.min(st.n-c.base-1,Math.max(1,st.part+(k==='more'?1:-1))); render(); return; }
+  if(k==='cancel'){ st.n=st.old.n; st.mode=st.old.mode; st.free=st.old.free; } else { st.mode=k; st.free=k==='split'?st.part:0; }
   st.pending=null; render();
 });
 $('sub').textContent=C0.cat.name+' · '+Offer.fd(C0.d);

@@ -126,14 +126,24 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
 .must{font:500 12px/1 var(--sans);color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .kcards.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
 .kc.r{min-height:0;gap:16px}
+.kc.r.one{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;cursor:default;transform:none;padding:24px 28px}
+.kc.r .pp{white-space:nowrap;font-size:2rem}
+@media (max-width:620px){.kc.r.one{grid-template-columns:auto 1fr}.kc.r.one>div:last-child{grid-column:1/-1}}
+.fee{display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:center;margin-top:18px;padding:20px 24px;border:1px solid var(--line);border-radius:22px;background:var(--paper)}
+.fee b{display:block;font-weight:500}.fee small{color:var(--muted);font-size:.88rem}
+.fee-n{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:#fff}
+.fee-n input{width:92px;border:0;background:none;font:500 1.2rem var(--sans);color:var(--ink);outline:0;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.fee-n input::-webkit-inner-spin-button{display:none}.fee-n:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fee-r{grid-column:1/-1;width:100%;accent-color:var(--accent);height:26px;margin:0}
+.pickmsg{margin:12px 0 0;text-align:center;color:var(--muted);font-size:.9rem}
 .kc.r h3{font-size:1.55rem}
 .kc.r p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.55}
 @media (max-width:980px){.kcards.two{grid-template-columns:1fr}}
 </style>
-<script src="venue.config.js?v=202612221523"></script>
-<script src="offer.js?v=202612221523"></script>
+<script src="venue.config.js?v=202612241656"></script>
+<script src="offer.js?v=202612241656"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612221523">
+<link rel="stylesheet" href="pages-venue.css?v=202612241656">
 </head>
 <body>
 <header class="top">
@@ -158,7 +168,7 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
       <div class="guests"><span>מוזמנים לחיוב</span><b id="gcount">0</b></div>
       <div class="lines" id="lines"></div>
       <div class="total"><small>סה"כ</small><b id="tot">—</b><span id="pp"></span></div>
-      <button class="btn" id="next">המשך להטבות</button>
+      <button class="btn" id="next">המשך להטבות</button><p class="pickmsg" id="pick" hidden>בחרו אפשרות לבר כדי להמשיך</p>
     </div>
   </aside>
 </div>
@@ -178,22 +188,31 @@ function tween(el,to,f){
   (function s(t){const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(s)})(t0);
 }
 const price = (p,bill) => p.pp ? p.pp*bill : (p.price||0);
+/* חבילה יחידה היא לא בחירה: היא נכנסת להצעה כשמגיעים לשלב הזה */
+Offer.set(s=>{ s.req=Object.assign({},s.req||{}); s.reqPrice=s.reqPrice||{}; Offer.REQ.forEach(r=>{ if(r.packs.length===1) s.req[r.id]=r.packs[0].id; else if(!s.reqNew&&!s.req[r.id]) s.req[r.id]=r.packs[0].id; }); });
+const feeOf = (r,p) => (Offer.state().reqPrice||{})[r.id] || p.price || 0;
+function feeBox(r){
+  const p=r.packs.find(x=>x.own&&x.id===(Offer.state().req||{})[r.id]); if(!p) return '';
+  const v=feeOf(r,p), lo=p.min||0, hi=p.max||Math.max(5000,v*2);
+  return `<div class="fee"><div><b>דמי מזיגה לאירוע הזה</b><small>בדרך כלל ${fmt(lo)} עד ${fmt(hi)}. גוררים, או כותבים סכום אחר.</small></div>
+    <label class="fee-n"><span>₪</span><input type="number" inputmode="numeric" min="0" max="50000" step="50" value="${v}" data-fee="${r.id}" aria-label="דמי מזיגה לאירוע"></label>
+    <input class="fee-r" type="range" min="${lo}" max="${hi}" step="50" value="${Math.min(hi,Math.max(lo,v))}" data-feer="${r.id}" aria-label="דמי מזיגה, גרירה"></div>`;
+}
 function draw(){
   const C = Offer.calc(), S = Offer.state(), bill = C.billable;
   $('groups').innerHTML = Offer.REQ.map(r=>{
-    if(r.packs.length===1){ const p=r.packs[0], v=price(p,bill); return `<section class="rgrp"><div class="rgrp-h"><h2>${r.name}</h2><span class="must">חובה בכל אירוע · מחיר קבוע</span></div><div class="kcards two"><div class="kc r on" style="cursor:default;transform:none"><div class="seal">${ICON[r.id]||DEF_IC}</div>${p.desc?`<p>${p.desc}</p>`:''}<div class="rule"></div><div><span class="lbl">מחיר לאירוע</span><div class="pp">${fmt(v)}</div></div></div></div></section>`; }
-    const sel = (S.req||{})[r.id] || r.packs[0].id, low = Math.min(...r.packs.map(p=>price(p,bill)));
-    return `<section class="rgrp"><div class="rgrp-h"><h2>${r.name}</h2><span class="must">חובה בכל אירוע</span></div>
-    <div class="kcards two">${r.packs.map(p=>{ const v=price(p,bill), d=v-low;
+    if(r.packs.length===1){ const p=r.packs[0], v=price(p,bill); return `<section class="rgrp"><div class="rgrp-h"><h2>${r.name}</h2><span class="must">חובה בכל אירוע · מחיר קבוע</span></div><div class="kc r on one"><div class="seal">${ICON[r.id]||DEF_IC}</div><p>${p.desc||''}</p><div><span class="lbl">${p.pp?'מחיר לאדם':'מחיר לאירוע'}</span><div class="pp">${fmt(p.pp||v)}</div></div></div></section>`; }
+    const sel = (S.req||{})[r.id];
+    return `<section class="rgrp"><div class="rgrp-h"><h2>${r.name}</h2><span class="must">בוחרים אפשרות אחת</span></div>
+    <div class="kcards ${r.packs.length>2?'':'two'}">${r.packs.map(p=>{ const v=p.own?feeOf(r,p):p.price||0;
       return `<button class="kc r ${sel===p.id?'on':''}" data-r="${r.id}" data-p="${p.id}" aria-pressed="${sel===p.id}">
         <span class="ck">${CHECK}</span>
         <div class="seal">${ICON[r.id]||DEF_IC}</div>
         <h3>${p.name}</h3>
         ${p.desc?`<p>${p.desc}</p>`:''}
         <div class="rule"></div>
-        <div><span class="lbl">${p.pp?'מחיר לאירוע ('+fmt(p.pp)+' × '+bill+')':'מחיר לאירוע'}</span><div class="pp">${fmt(v)}</div>
-          <div class="delta">${d?`+${fmt(d)} לעומת הבסיסית`:'הבסיס'}</div></div>
-      </button>`}).join('')}</div></section>`;
+        <div><span class="lbl">${p.own?'דמי מזיגה בלבד':p.pp?'מחיר לאדם':'מחיר לאירוע'}</span><div class="pp">${fmt(p.pp||v)}<small>${p.pp?'לאדם':'לאירוע'}</small></div></div>
+      </button>`}).join('')}</div>${feeBox(r)}</section>`;
   }).join('') || '<p class="lead" style="margin-top:30px">לאולם הזה אין תוספות חובה.</p>';
   summary(C);
 }
@@ -201,9 +220,16 @@ function summary(C){
   $('gcount').textContent = C.billable;
   $('lines').innerHTML = `<div><span>מחיר המנות (${fmt(C.ppFinal)} × ${C.billable})</span><b>${fmt(C.food)}</b></div>`+
     C.adj.map(a=>`<div class="${a.mode==='gift'?'gift':''}${a.req?' new':''}"><span>${a.name}${a.req&&a.pack.name!==a.name?' · '+a.pack.name:''}</span><b>${a.mode==='gift'?`<s>${fmt(a.value)}</s>מתנה`:fmt(a.value)}</b></div>`).join('');
-  tween($('tot'),C.total,fmt); $('pp').textContent = `${fmt(C.total/C.billable)} למוזמן, כולל הגברה ובר`;
+  tween($('tot'),C.total,fmt); $('pp').textContent = `${fmt(C.total/C.billable)} למוזמן${Offer.reqMissing()?'':', כולל הגברה ובר'}`;
+  $('next').disabled = Offer.reqMissing(); $('pick').hidden = !Offer.reqMissing();
 }
 $('groups').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b) return; Offer.set(s=>{ s.req=Object.assign({},s.req||{}); s.req[b.dataset.r]=b.dataset.p }); draw(); });
+function setFee(id,v){ Offer.set(s=>{ s.reqPrice=Object.assign({},s.reqPrice||{}); s.reqPrice[id]=v; }); summary(Offer.calc());
+  const c=document.querySelector(`.kc.r.on[data-r="${id}"] .pp`); if(c) c.firstChild.nodeValue=fmt(v); }
+$('groups').addEventListener('input',e=>{ const t=e.target, box=t.closest('.fee'); if(!box) return;
+  const id=t.dataset.fee||t.dataset.feer, v=Math.round(+t.value)||0; if(v<=0||v>50000) return;
+  const other=box.querySelector(t.dataset.fee?'[data-feer]':'[data-fee]'); other.value=v; setFee(id,v); });
+$('groups').addEventListener('change',e=>{ const t=e.target; if(!t.dataset.fee) return; const v=Math.round(+t.value)||0; if(v<=0||v>50000) draw(); });
 $('next').onclick=()=>Offer.go('05-specials.html');
 (function(){ const C=Offer.calc(); $('sub').textContent=C.cat.name+' · '+Offer.fd(C.d); })();
 draw();

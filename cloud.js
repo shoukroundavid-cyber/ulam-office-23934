@@ -37,10 +37,22 @@
   const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
   const rid=()=>{ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', r=crypto.getRandomValues(new Uint8Array(32)); return Array.from(r,x=>A[x%A.length]).join('') };
   const sig=id=>db.collection('sig').doc(id);
+  const pid=i=>String(i+1).padStart(3,'0'), okImg=d=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||'');
+  /* קבצי החוזה של האולם: venues/{אולם}/files/{קובץ}/p/{עמוד}. רק האולם עצמו יכול לקרוא */
+  const FILES={ col:async id=>{ const v=await venueId(); if(!v) throw Object.assign(new Error('login'),{code:'permission-denied'}); return db.collection('venues').doc(v).collection('files').doc(id).collection('p') },
+    async put(pages,step){ const id=rid(), c=await FILES.col(id); for(let i=0;i<pages.length;i++){ if(step) step(i+1,pages.length); await write(c.doc(pid(i)),{at:now(),d:pages[i]}) } return id },
+    async get(id){ const s=await (await FILES.col(id)).get({source:'server'}); return s.docs.slice().sort((a,b)=>a.id<b.id?-1:1).map(x=>x.data().d).filter(okImg) } };
   const SIG={
     sha,
-    async create(doc,n){ const v=await venueId(); if(!v) throw Object.assign(new Error('login'),{code:'permission-denied'}); const id=rid(), j=JSON.stringify(doc), h=await sha(j);
-      await sig(id).set({v,at:now(),j,h,n:n===1?1:2,void:false}); return {id,h} },
+    /* pages: עמודי החוזה כתמונות. הקוד של כל עמוד כתוב בתוך j, ולכן החתימה קשורה בדיוק לעמודים האלה */
+    async create(doc,n,pages,step){ const v=await venueId(); if(!v) throw Object.assign(new Error('login'),{code:'permission-denied'}); const id=rid(), j=JSON.stringify(doc), h=await sha(j);
+      await write(sig(id),{v,at:now(),j,h,n:n===1?1:2,void:false}); 
+      try{ for(let i=0;i<(pages||[]).length;i++){ if(step) step(i+1,pages.length); await write(sig(id).collection('f').doc(pid(i)),{at:now(),d:pages[i]}) } }
+      catch(e){ try{ await sig(id).update({void:true}) }catch(x){} throw e } /* שליחה שנקטעה באמצע לא נשארת פתוחה לחתימה */
+      return {id,h} },
+    /* קריאת העמודים ובדיקה שכל אחד הוא בדיוק העמוד שנשלח */
+    async pages(id,hs){ const s=await sig(id).collection('f').get({source:'server'}), m={}; s.docs.forEach(x=>{ m[x.id]=x.data().d }); const out=[];
+      for(let i=0;i<hs.length;i++){ const d=m[pid(i)]; if(!okImg(d)||await sha(d)!==hs[i]) throw Object.assign(new Error('page'),{code:'page'}); out.push(d) } return out },
     void(id){ return sig(id).update({void:true}) },
     /* קריאת חוזה ובדיקה שהנוסח לא שונה */
     async get(id){ const d=await sig(id).get({source:'server'}); if(!d.exists) return null; const x=d.data(); let doc=null; try{ doc=JSON.parse(x.j) }catch(e){}
@@ -190,5 +202,5 @@
     document.getElementById('gate').remove(); APP.start(D); dirty(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300+Math.random()*3000) });
     addEventListener('beforeunload',e=>{ if(D&&(ST.state==='save'||ST.state==='wait')) e.preventDefault() }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&D&&(ST.state==='wait'||ST.state==='off')){ clearTimeout(pT); push() } }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
 
-  window.Cloud={ ch:CH, sig:SIG, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
+  window.Cloud={ ch:CH, sig:SIG, files:FILES, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
 })();

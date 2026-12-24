@@ -39,6 +39,7 @@ window.Offer = (function(){
   if(V.cancellation) CANCEL=V.cancellation;
   /* תוספות חובה (הגברה ותאורה, בר): כל זוג מקבל חבילה אחת מכל סוג, ברירת מחדל = הראשונה */
   const REQ = Array.isArray(V.required)?V.required.filter(r=>r&&r.id&&Array.isArray(r.packs)&&r.packs.length):[];
+  const MAX_FEE = 50000;
   const FAC = Array.isArray(V.facilities)?V.facilities:[];
   const DEF = {
     couple:{names:'נועה ואורי', phone:''},
@@ -48,7 +49,7 @@ window.Offer = (function(){
     hours:{start:'19:30',chup:'20:15',end:'00:30',extraMode:null},
     opts:{after:null,recep:null,late:null},
     ups:[],
-    req:{},
+    req:{}, reqPrice:{},   /* reqPrice: דמי מזיגה שנקבעו להצעה הזאת, כשהזוג מביא אלכוהול מהבית */
     meta:null
   };
 
@@ -56,14 +57,17 @@ window.Offer = (function(){
   function merge(a,b){ const o=clone(a); for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&o[k]&&typeof o[k]==='object') o[k]=merge(o[k],b[k]); else o[k]=b[k]; } return o; }
   const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+  /* מנות נוספות בתפריט: הכול במתנה (g), הכול בתשלום (p), או חלק במתנה ('split'): התו הוא מספר המנות שבמתנה */
+  const mn2c = st => st&&st.mode==='split' ? (st.free<10?String(st.free):String.fromCharCode(55+st.free)) : m2c((st||{}).mode);
+  function c2mn(n,c){ if(/^[1-9A-Z]$/.test(c||'')) return {n,mode:'split',free:c<='9'?+c:c.charCodeAt(0)-55}; return {n,mode:c2m(c)}; }
   const m2c = v => v==='gift'?'g':v==='paid'?'p':'-', c2m = c => c==='g'?'gift':c==='p'?'paid':null;
   /* פרטי הצעה: מספר ייחודי, גרסה, תאריך הפקה. נוצרים פעם אחת וקבועים אחר כך */
   function meta(S){ if(!S.meta||!S.meta.no){ const d=new Date(); S.meta={no:'Q'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(100+Math.random()*900),ver:1,at:d.getTime()}; } return [S.meta.no,S.meta.ver,S.meta.at]; }
   function pack(S){
     return b64(JSON.stringify([S.couple.names,S.date,S.guests,S.reserve,
-      MENU.map(m=>(S.menu[m.id]||{}).n||m.base), MENU.map(m=>m2c((S.menu[m.id]||{}).mode)).join(''),
+      MENU.map(m=>(S.menu[m.id]||{}).n||m.base), MENU.map(m=>mn2c(S.menu[m.id])).join(''),
       S.kashrut||'', S.hours.start,S.hours.chup,S.hours.end, m2c(S.hours.extraMode),
-      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join(''), REQ.map(r=>(S.req||{})[r.id]||r.packs[0].id), meta(S)]));
+      OPTS.map(o=>m2c(S.opts[o.id])).join(''), UPS.map(u=>S.ups.includes(u.id)?'1':'0').join(''), REQ.map(r=>(S.req||{})[r.id]||r.packs[0].id), meta(S), REQ.map(r=>reqPrice(S,r))]));
   }
   /* הקישור מגיע מבחוץ: כל שדה נבדק, ומה שלא תקין חוזר לברירת המחדל */
   const txt = v => String(v==null?'':v).slice(0,80).replace(/[<>"`]/g,c=>({'<':'‹','>':'›','"':'״','`':'׳'}[c]));
@@ -73,10 +77,11 @@ window.Offer = (function(){
     const a=JSON.parse(unb64(str)); if(!Array.isArray(a)) throw new Error('bad offer'); const S=clone(DEF);
     S.couple.names=txt(a[0]); if(/^\d{4}-\d{2}-\d{2}$/.test(a[1])) S.date=String(a[1]); S.guests=num(a[2],1,5000,DEF.guests); S.reserve=num(a[3],0,1000,DEF.reserve);
     const n=Array.isArray(a[4])?a[4]:[], md=String(a[5]||''), od=String(a[11]||''), ud=String(a[12]||'');
-    MENU.forEach((m,i)=>{ S.menu[m.id]={n:num(n[i],0,50,m.base),mode:c2m(md[i])}; });
+    MENU.forEach((m,i)=>{ S.menu[m.id]=c2mn(num(n[i],0,50,m.base),md[i]); });
     S.kashrut=KASH.some(k=>k.id===a[6])?a[6]:null; S.hours={start:hm(a[7],DEF.hours.start),chup:hm(a[8],DEF.hours.chup),end:hm(a[9],DEF.hours.end),extraMode:c2m(a[10])};
     OPTS.forEach((o,i)=>{ S.opts[o.id]=c2m(od[i]); }); S.ups=UPS.filter((u,i)=>ud[i]==='1').map(u=>u.id);
     const rq=Array.isArray(a[13])?a[13]:[]; S.req={}; REQ.forEach((r,i)=>{ if(r.packs.some(p=>p.id===rq[i])) S.req[r.id]=rq[i]; });
+    const rp=Array.isArray(a[15])?a[15]:[]; REQ.forEach((r,i)=>{ if(rp[i]) S.reqPrice[r.id]=num(rp[i],0,MAX_FEE,0); });
     const mt=Array.isArray(a[14])?a[14]:null; if(mt&&/^Q[0-9]{6}-[0-9]{3}$/.test(String(mt[0]))) S.meta={no:String(mt[0]),ver:num(mt[1],1,99,1),at:num(mt[2],0,4102444800000,Date.now())};
     return S;
   }
@@ -90,13 +95,15 @@ window.Offer = (function(){
     try{ const s=store.get(); if(s) return merge(DEF,JSON.parse(s)); }catch(e){}
     return clone(DEF);
   })();
+  /* בהצעה חדשה ההגברה והבר נכנסים למחיר רק אחרי שהגיעו לשלב שלהם. בהצעות קיימות הכול נשאר כמו שהיה */
+  function newOffer(){ const o=clone(DEF); o.reqNew=1; return o; }
   function save(){ store.set(JSON.stringify(S)); }
   let fresh=false; try{ fresh = window.parent!==window && !!parent.__FLOW && parent.__FLOW.consumeFresh(); }catch(e){}
-  if(fresh || /[?&]new=1/.test(location.search)){ S=clone(DEF); save();
+  if(fresh || /[?&]new=1/.test(location.search)){ S=newOffer(); save();
     /* הצעה שנפתחת מכרטיס ליד במשרד: ממלאים מראש שם, טלפון, תאריך ומוזמנים */
     try{ const p=parent.__FLOW&&parent.__FLOW.preset; if(p){ if(p.names) S.couple.names=p.names; if(p.phone) S.couple.phone=p.phone; if(p.date) S.date=p.date; if(p.guests) S.guests=p.guests; save() } }catch(e){} }
   function set(fn){ fn(S); save(); }
-  function reset(){ S=clone(DEF); save(); }
+  function reset(){ S=newOffer(); save(); }
 
   /* ----- חישוב ----- */
   const parseDate = s => { const p=String(s).split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); };
@@ -105,6 +112,14 @@ window.Offer = (function(){
   const toMin = v => { const p=String(v).split(':').map(Number); return p[0]*60+p[1]; };
   const isWinter = d => WINTER.months.indexOf(d.getMonth())>=0;
   function reqPack(r){ const id=(S.req||{})[r.id]; return r.packs.find(p=>p.id===id)||r.packs[0]; }
+  const reqOn = r => !S.reqNew || !!(S.req||{})[r.id];
+  const reqMissing = () => REQ.some(r=>!reqOn(r));
+  /* המחיר הקבוע שנקבע להצעה הזאת, או 0 כשמשתמשים במחיר של האולם */
+  function reqPrice(s,r){ const p=r.packs.find(x=>x.id===(s.req||{})[r.id]), v=Number((s.reqPrice||{})[r.id]); return p&&p.own&&v>0?Math.min(MAX_FEE,Math.round(v)):0; }
+  /* כמה מהמנות הנוספות במתנה וכמה בתשלום */
+  function menuSplit(m){ const st=S.menu[m.id]||{n:m.base,mode:null}, extra=Math.max(0,st.n-m.base);
+    const free=!extra||!st.mode?0:st.mode==='gift'?extra:st.mode==='split'?Math.min(extra,Math.max(0,st.free||0)):0;
+    return {extra,free,paid:extra&&st.mode?extra-free:0}; }
   /* סכום תוספות החובה לפי ברירת המחדל, למשרד (הערכה לפני שנשלחה הצעה) */
   function reqDefault(billable){ return REQ.reduce((t,r)=>{ const p=r.packs[0]; return t+(p.pp?p.pp*billable:(p.price||0)) },0); }
   function reqSplit(){ let pp=0,fixed=0; REQ.forEach(r=>{ const p=r.packs[0]; if(p.pp) pp+=p.pp; else fixed+=p.price||0 }); return {pp,fixed}; }
@@ -113,13 +128,15 @@ window.Offer = (function(){
     const ppBase=c.pp-(win?WINTER.off:0), kash=KASH.find(k=>k.id===S.kashrut)||null, ppFinal=ppBase+(kash?kash.add:0);
     const billable=Math.max(S.guests,c.min), food=billable*ppFinal;
     const adj=[];
-    MENU.forEach(m=>{ const st=S.menu[m.id]||{n:m.base,mode:null}, extra=Math.max(0,st.n-m.base);
-      if(extra&&st.mode) adj.push({id:'m_'+m.id,group:'תפריט',name:'+'+extra+' '+m.plural,sub:'לכל אורח',value:extra*m.unit*billable,mode:st.mode}); });
+    MENU.forEach(m=>{ const x=menuSplit(m), nm=k=>'+'+k+' '+(k===1&&m.one?m.one:m.plural);
+      if(x.paid) adj.push({id:'m_'+m.id,group:'תפריט',name:nm(x.paid),sub:'לכל אורח',value:x.paid*m.unit*billable,mode:'paid'});
+      if(x.free) adj.push({id:'m_'+m.id+(x.paid?'_g':''),group:'תפריט',name:nm(x.free),sub:'לכל אורח',value:x.free*m.unit*billable,mode:'gift'}); });
     const h=S.hours, sm=toMin(h.start), em=((toMin(h.end)-sm)+1440)%1440, dur=Math.max(180,em), extraH=Math.max(0,Math.ceil((dur-INCL_H*60)/60));
     if(extraH&&h.extraMode) adj.push({id:'hours',group:'שעות',name:extraH===1?'שעה נוספת':extraH+' שעות נוספות',sub:'סיום ב-'+h.end,value:extraH*HOUR_PRICE,mode:h.extraMode});
     OPTS.forEach(o=>{ const m=S.opts[o.id]; if(m) adj.push({id:'o_'+o.id,group:'אפשרויות',name:o.name,sub:'תוספת לערב',value:o.price,mode:m}); });
     UPS.forEach(u=>{ if(S.ups.indexOf(u.id)>=0) adj.push({id:'u_'+u.id,group:'שדרוגים',name:u.name,sub:u.tag,value:u.value,mode:'gift'}); });
-    const req=REQ.map(r=>{ const p=reqPack(r); return {id:'r_'+r.id,rid:r.id,group:'חובה',name:r.name,sub:r.packs.length===1?'מחיר קבוע לאירוע':p.name+(p.pp?' · '+fmt(p.pp)+' לאורח':''),value:p.pp?p.pp*billable:(p.price||0),mode:'paid',req:true,pack:p}; });
+    const req=REQ.filter(reqOn).map(r=>{ const p=reqPack(r), pr=reqPrice(S,r)||p.price||0;
+      return {id:'r_'+r.id,rid:r.id,group:'חובה',name:r.name,sub:r.packs.length===1?'מחיר קבוע לאירוע':p.name+(p.pp?' · '+fmt(p.pp)+' לאדם':''),value:p.pp?p.pp*billable:pr,mode:'paid',req:true,pack:p}; });
     req.forEach(a=>adj.push(a));
     let paid=0,gift=0; adj.forEach(a=>{ if(a.mode==='paid') paid+=a.value; else gift+=a.value; });
     const total=food+paid, dep=Math.round(total*DEP_PCT/100);
@@ -130,7 +147,10 @@ window.Offer = (function(){
 
   /* ----- ניווט ----- */
   const STEPS = [['06-date.html','תאריך'],['07-guests.html','מוזמנים'],['02-menu.html','תפריט'],['03-kashrut.html','כשרות'],['04-hours.html','שעות'],['16-extras.html','הגברה ובר'],['05-specials.html','הטבות'],['08-terms.html','תשלום'],['09-couple-access.html','כניסת הזוג']];
-  function go(file){ try{ if(window.parent!==window && parent.__FLOW){ parent.__FLOW.go(file); return } }catch(e){} location.href = file; }
+  function go(file){
+    /* אי אפשר לדלג על ההגברה והבר: בלי בחירה המחיר לא מלא */
+    const at=n=>STEPS.findIndex(x=>x[0]===n); if(at(file)>at('16-extras.html')&&reqMissing()) file='16-extras.html';
+    try{ if(window.parent!==window && parent.__FLOW){ parent.__FLOW.go(file); return } }catch(e){} location.href = file; }
   function wireSteps(){ document.querySelectorAll('.steps span').forEach(sp=>{ const t=sp.textContent.trim(); const s=STEPS.find(x=>x[1]===t); if(!s) return; sp.style.cursor='pointer'; sp.onclick=()=>go(s[0]); }); }
   if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded',wireSteps);
 
@@ -150,6 +170,6 @@ window.Offer = (function(){
 
   const fmt = n => '₪ '+Math.round(n).toLocaleString('he-IL');
   const fd = (d,o) => new Date(d).toLocaleDateString('he-IL',o||{day:'numeric',month:'long',year:'numeric'});
-  return {V,CATS,KASH,MENU,OPTS,UPS,REQ,FAC,reqDefault,reqSplit,WINTER,INCL_H,HOUR_PRICE,DEP_PCT,CANCEL,STEPS,
+  return {V,CATS,KASH,MENU,OPTS,UPS,REQ,FAC,reqDefault,reqSplit,reqMissing,menuSplit,WINTER,INCL_H,HOUR_PRICE,DEP_PCT,CANCEL,STEPS,
     state:()=>S, defaults:()=>clone(DEF), set, reset, calc, pack, unpack, phoneLink, go, parseDate, dateKey, catKey, isWinter, toMin, fmt, fd};
 })();

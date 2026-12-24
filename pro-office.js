@@ -24,16 +24,7 @@
   window.proSources=sources;
   function enhance(){
     const nav=document.querySelector('aside'), gs=document.getElementById('gsw');
-    if(gs&&nav&&innerWidth>900&&!nav.contains(gs)) nav.insertBefore(gs,nav.querySelector('.newq'));
-
-    const pg=document.querySelector('.pg.halo');
-    if(pg&&!pg.dataset.enh){ pg.dataset.enh='1';
-      /* בבית אין כרטיס "מקורות הלידים": הפירוט והקיצור נמצאים בדוחות ובכותרת של כרטיס ההכנסות */
-      const fun=pg.querySelector('.fun');
-      if(fun) fun.closest('.card').remove();
-      /* איזון שני הטורים שנשארו */
-      const col=pg.querySelectorAll('.cols>div'); if(col.length===2&&col[0].children.length>1){ const t=col[0].children[1]; t.style.marginTop='12px'; col[1].append(t) }
-    }
+    if(gs&&nav&&innerWidth>900&&!nav.contains(gs)) nav.insertBefore(gs,nav.querySelector('.foot'));
 
     /* פס התקדמות לכל אירוע, ברשימות האירועים */
     document.querySelectorAll('#view [data-couple]').forEach(row=>{
