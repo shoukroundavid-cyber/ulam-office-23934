@@ -40,6 +40,9 @@
   let vs=''; async function venueKey(c){ if(!vs){ try{ vs=localStorage.getItem('venueSecret')||'' }catch(e){} if(!vs){ vs=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''); try{ localStorage.setItem('venueSecret',vs) }catch(e){} } }
     const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(vs+'|'+c)); return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('') }
 
+  /* בחירות מהטעימות, מהטלפון השני של אותו זוג. השינוי המאוחר בכל מנה קובע (ראו tasting.js) */
+  function taste(L){ try{ const o=JSON.parse(localStorage.getItem('tasteV')||'{}')||{}; (Array.isArray(L)?L:[]).forEach(x=>{ if(Array.isArray(x)&&typeof x[0]==='string'&&x[0]!=='__proto__'&&+x[1]&&Math.abs(x[1])>Math.abs(o[x[0]]||0)) o[x[0]]=+x[1] }); localStorage.setItem('tasteV',JSON.stringify(o)) }catch(e){} }
+
   const H={ok:0,fail:0,n:0,code:0};
   const S={
     rank:RANK,
@@ -69,7 +72,7 @@
       t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(e){} out.push(b) } }catch(e){} }); return out },
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(sub||!cid||role!=='couple') return;
-      sub=listen([cid],(c,b)=>{ if(b.from!=='venue') return;
+      sub=listen([cid],(c,b)=>{ if(b.from!=='venue'){ if(b.evt==='taste') taste(b.v); return }
         if(b.ackEvt){ try{ localStorage.setItem('ack_'+b.ackEvt,'1') }catch(e){} return }
         if(b.info){ try{ localStorage.setItem('venueInfo',JSON.stringify(Object.assign({},b.info,{ts:b.ts||Date.now()}))) }catch(e){} }
         if(b.s&&RANK[b.s]>RANK[S.get()]) S.setLocal(b.s);

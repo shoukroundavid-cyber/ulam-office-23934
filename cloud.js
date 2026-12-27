@@ -69,6 +69,12 @@
   const idb=new Promise(r=>{ try{ const q=indexedDB.open('ulam-office',1); q.onupgradeneeded=()=>q.result.createObjectStore('kv'); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null) }catch(e){ r(null) } });
   const kv=async(mode,f)=>{ const d=await idb; if(!d) return null; return new Promise(r=>{ const t=d.transaction('kv',mode), q=f(t.objectStore('kv')); t.oncomplete=()=>r(q.result); t.onerror=t.onabort=()=>r(null) }) };
 
+  /* ---------- תמונות של מנות: pic/{קוד}. קבועות, ולכן נשמרות במכשיר ולא נטענות שוב ---------- */
+  const pdb=new Promise(r=>{ try{ const q=indexedDB.open('ulam-pics',1); q.onupgradeneeded=()=>q.result.createObjectStore('p'); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null) }catch(e){ r(null) } });
+  const pkv=async(mode,f)=>{ const d=await pdb; if(!d) return null; return new Promise(r=>{ const t=d.transaction('p',mode), q=f(t.objectStore('p')); t.oncomplete=()=>r(q.result); t.onerror=t.onabort=()=>r(null) }) };
+  const PICS={ async save(d){ const v=await venueId(); if(!v) throw Object.assign(new Error('login'),{code:'permission-denied'}); const id=rid().slice(0,20); await write(db.collection('pic').doc(id),{v,at:now(),d}); return id },
+    async get(id){ const c=await pkv('readonly',s=>s.get(id)); if(okImg(c)) return c; const s=await db.collection('pic').doc(id).get(), d=s.exists?s.data().d:''; if(!okImg(d)) return ''; pkv('readwrite',s=>s.put(d,id)); return d } };
+
   /* ---------- הנתונים כרשומות קטנות: ליד, יום ביומן, סיור ---------- */
   const EMPTY=()=>({leads:[],cal:{},tours:[],nid:1,tid:1});
   function flat(D){ const o={}; (D.leads||[]).forEach(l=>o['l'+l.id]=JSON.stringify(l)); Object.keys(D.cal||{}).forEach(k=>o['c'+k]=JSON.stringify(D.cal[k])); (D.tours||[]).forEach(t=>o['t'+t.id]=JSON.stringify(t));
@@ -89,6 +95,7 @@
   const AUTO=new Set(['last','mts','infoAt','pubAt','infoSig','chOk','vkOk','vsig','active']);
   function m3(b,l,r,P,K){ if(eq(l,b)||eq(l,r)) return r; if(eq(r,b)) return l;
     if(P&&P.length&&AUTO.has(P[P.length-1])) return typeof l==='number'&&typeof r==='number'?Math.max(l,r):r;
+    if(P&&P.indexOf('tv')>=0&&typeof l==='number'&&typeof r==='number') return Math.abs(l)>=Math.abs(r)?l:r; /* בחירות מהטעימות: השינוי המאוחר קובע */
     if(isO(l)&&isO(r)){ const B=isO(b)?b:{}, o={}; new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{ const v=m3(B[k],l[k],r[k],P===undefined?undefined:P.concat([k]),K); if(v!==undefined) o[k]=v }); return o }
     if(Array.isArray(l)&&Array.isArray(r)){ const id=x=>x&&typeof x==='object'&&x.id!==undefined?'#'+x.id:JSON.stringify(x), mp=a=>new Map((Array.isArray(a)?a:[]).map(x=>[id(x),x])), B=mp(b), L=mp(l), R=mp(r), o=[];
       /* רשומה בתוך מערך מזוהה לפי מזהה יציב (#id), כך שהתנגשות בשדה שלה נרשמת עם הנתיב המלא. מחיקה מול שינוי נרשמת גם היא */
@@ -202,5 +209,5 @@
     document.getElementById('gate').remove(); APP.start(D); dirty(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300+Math.random()*3000) });
     addEventListener('beforeunload',e=>{ if(D&&(ST.state==='save'||ST.state==='wait')) e.preventDefault() }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&D&&(ST.state==='wait'||ST.state==='off')){ clearTimeout(pT); push() } }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
 
-  window.Cloud={ ch:CH, sig:SIG, files:FILES, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
+  window.Cloud={ ch:CH, sig:SIG, files:FILES, pics:PICS, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
 })();
