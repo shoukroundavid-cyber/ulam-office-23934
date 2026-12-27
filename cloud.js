@@ -23,6 +23,9 @@
           ()=>{ if(!closed) tm[c]=setTimeout(()=>open(c),30000+Math.random()*30000) }) };
       cids.forEach(open);
       return { close(){ closed=true; Object.values(subs).forEach(f=>f()); Object.values(tm).forEach(clearTimeout) }, key:cids.slice().sort().join(',') } },
+    async find(c){ let q=msgs(c).orderBy('at','desc').limit(200), out=[]; for(let i=0;i<20;i++){ const s=await q.get({source:'server'}); const L=s.docs.map(x=>{ const d=x.data(); let b={}; try{ b=CoupleSync.clean(JSON.parse(d.b))||{} }catch(e){} b.from=d.from; return b }).reverse(); out=L.filter(x=>x.from==='venue').concat(out); if(s.docs.length<200||out.some(x=>x.pack||x.mv||x.off)) break; q=msgs(c).orderBy('at','desc').startAfter(s.docs[s.docs.length-1]).limit(200) } return out },
+    /* חיבור מחדש לשרת אחרי שהדף היה ברקע */
+    async wake(){ await db.disableNetwork(); await db.enableNetwork() },
     /* בדיקה חד פעמית של ערוץ שלא בהאזנה קבועה (אולם עם הרבה זוגות) */
     async poll(c,onMsg){ let q=msgs(c).orderBy('at'); if(since[c]) q=q.where('at','>',TS.fromMillis(since[c])); const s=await q.limitToLast(200).get({source:'server'}); let top=0;
       s.docs.forEach(x=>{ const d=x.data(); let b; try{ b=CoupleSync.clean(JSON.parse(d.b)) }catch(e){ return } if(!b) return; b.from=d.from; try{ onMsg(c,b) }catch(e){} top=Math.max(top,ms(d.at)) });

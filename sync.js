@@ -71,17 +71,24 @@
     /* בדיקה חד פעמית של ערוץ (למשל בהקלדת קוד הפעלה) */
     /* שליחה עם ניסיונות חוזרים, למשל כשהזוג סורק לפני שהמשרד הספיק לרשום את ההצעה */
     async pubTry(c,obj){ for(let i=0;i<8;i++){ if(i) await new Promise(r=>setTimeout(r,3000*i)); if(await S.pub(c,Object.assign({},obj))) return true } return false },
+    /* ההודעות האחרונות של האולם, עד ההצעה או החלפת הקישור, גם אם אחריהן היו מאות הודעות */
+    find(c){ return window.Cloud&&Cloud.ch.find?Cloud.ch.find(c):S.fetchMsgs(c) },
     async fetchMsgs(c){ if(window.Cloud) return Cloud.ch.fetchMsgs(c); const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
       t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(e){} out.push(b) } }catch(e){} }); return out },
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(sub||!cid||role!=='couple') return;
-      sub=listen([cid],(c,b)=>{ if(b.from!=='venue'){ if(b.evt==='taste') taste(b.v); else if(b.evt==='rate') rate(b.r); return }
+      sub=listen([cid],(c,b)=>{ if(c!==cid) return; if(b.from!=='venue'){ if(b.evt==='taste') taste(b.v); else if(b.evt==='rate') rate(b.r); return }
         if(b.ackEvt){ try{ localStorage.setItem('ack_'+b.ackEvt,'1') }catch(e){} return }
+        /* האולם החליף קוד: עוברים לקוד החדש, או מסמנים שהקוד הזה כבר לא פעיל */
+        if(typeof b.mv==='string'&&/^[a-z0-9]{8}$/.test(b.mv)){ try{ const o=JSON.parse(localStorage.getItem('venueInfo')||'null'); if(o&&o.cid===cid){ o.cid=b.mv; localStorage.setItem('venueInfo',JSON.stringify(o)) } }catch(e){} localStorage.setItem('mvFrom',cid); S.setCid(b.mv); return }
+        if(b.off){ try{ localStorage.setItem('hallOff',cid) }catch(e){} return }
         if(b.info){ try{ /* מחשב באולם שפתוח בו עדיין משרד בגרסה ישנה לא מכיר נתונים חדשים (למשל הטעימות), ולכן מה שחסר אצלו לא נמחק כאן */
             const o=JSON.parse(localStorage.getItem('venueInfo')||'null')||{}, keep=o.cid===cid&&(+b.info.av||0)<(+o.av||0);
             localStorage.setItem('venueInfo',JSON.stringify(Object.assign({},keep?o:{},b.info,{ts:b.ts||Date.now(),cid},keep?{av:o.av}:{}))) }catch(e){} }
         if(b.s&&RANK[b.s]>RANK[S.get()]) S.setLocal(b.s);
         if(b.s==='closed'&&!acked){ acked=true; S.pub(cid,{ack:'closed',from:'couple'}) } }); }
   };
+  /* הזוג חזר לאפליקציה אחרי שהייתה ברקע: מתחברים מחדש, כדי שמה שהאולם שינה בינתיים יופיע מיד */
+  let hid=0; document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ hid=Date.now(); return } if(role==='couple'&&cid&&hid&&Date.now()-hid>15000&&window.Cloud&&Cloud.ch.wake) Cloud.ch.wake().catch(()=>{}); hid=0 });
   window.CoupleSync=S;
 })();
