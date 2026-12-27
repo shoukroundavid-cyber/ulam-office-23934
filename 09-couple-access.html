@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="qrcode.min.js"></script>
-<script src="venue.config.js?v=202612272122"></script>
-<script src="offer.js?v=202612272122"></script><script src="firebase.config.js?v=202612272122"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612272122"></script><script src="cloud.js?v=202612272122"></script>
+<script src="venue.config.js?v=202612272153"></script>
+<script src="offer.js?v=202612272153"></script><script src="firebase.config.js?v=202612272153"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612272153"></script><script src="cloud.js?v=202612272153"></script>
 <style>:root{--shadow-sm:0 1px 2px rgba(40,35,20,.06);--shadow-md:0 1px 2px rgba(40,35,20,.05),0 10px 28px -16px rgba(40,35,20,.18);--shadow-lg:0 2px 6px rgba(40,35,20,.06),0 18px 40px -18px rgba(40,35,20,.28);--shadow-btn:0 1px 2px rgba(20,38,61,.14),0 4px 12px -6px rgba(20,38,61,.28)}
 
 .bsteps{display:grid;gap:14px;margin-top:16px}.bsteps>div{display:flex;gap:12px;align-items:flex-start}.bsteps i{flex:none;width:30px;height:30px;border-radius:50%;background:#F0EAE0;display:grid;place-items:center;font-style:normal;font:500 .85rem 'Heebo',sans-serif;color:#7C8189}.bsteps .on i{background:var(--accent);color:#fff}.bsteps b{display:block;font:500 .98rem 'Heebo',sans-serif}.bsteps small{color:#7C8189;font-size:.84rem}#bridge{display:none}#bridge.show{display:block}
@@ -139,7 +139,7 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
 [hidden]{display:none!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages-venue.css?v=202612272122">
+<link rel="stylesheet" href="pages-venue.css?v=202612272153">
 </head>
 <body>
 <header class="top">
@@ -159,7 +159,7 @@ body::before{content:"";position:fixed;inset:-8%;z-index:-1;background:url("img/
       <p class="sub">שם הזוג ומספר טלפון אחד לפחות.</p>
       <div class="grid">
         <label class="f"><span class="lbl">שם הזוג</span><input id="nm" placeholder="למשל: נועה ואורי" value="נועה ואורי" autocomplete="off"><small>כך יופיעו בהצעה</small></label>
-        <label class="f"><span class="lbl">טלפון</span><input id="tel" class="tel" inputmode="tel" placeholder="050-0000000" autocomplete="off"><small id="telh">מספר נייד של אחד מבני הזוג</small></label>
+        <label class="f"><span class="lbl">טלפון</span><input id="tel" class="tel" inputmode="tel" placeholder="050-0000000" autocomplete="off"><small id="telh">מספר נייד של אחד מבני הזוג</small><small id="telw" role="status" hidden style="margin-top:6px;color:#a2503d"></small></label>
       </div>
       <label class="f" style="margin-top:20px"><span class="lbl">כתובת האתר (כדי שהקוד יפתח בטלפון)</span><input id="base" class="tel" placeholder="http://192.168.1.20:8000" autocomplete="off"><small id="baseh"></small></label>
       <button class="btn" id="go" disabled>יצירת כניסה לזוג</button><small id="dateErr" role="alert" style="display:block;margin-top:10px;color:#a2503d"></small>
@@ -233,6 +233,13 @@ function valid(){
   $('telh').textContent = d.length && !/^05\d{8}$/.test(d) ? 'מספר נייד ישראלי, 10 ספרות' : 'מספר נייד של אחד מבני הזוג';
   return ok;
 }
+/* הטלפון כבר רשום במשרד? מזהירים כבר בהזנה. אותו זוג עם הצעה פתוחה לא נחשב כפילות: ההצעה שלו מתעדכנת */
+function phoneOwner(){ try{ if(parent.__FLOW&&parent.__FLOW.leadId) return ''; const dg=s=>String(s||'').replace(/\D/g,''), nm=s=>String(s||'').replace(/[^\p{L}\p{N}]/gu,''), t=dg($('tel').value); if(t.length!==10) return '';
+  const L=((JSON.parse(localStorage.getItem('officeData4')||'null')||{}).leads||[]).filter(l=>dg(l.phone)===t); if(!L.length) return '';
+  const open=l=>!(l.stage==='closed'||l.cx||(l.pay&&(l.pay.rec||[]).length)||(l.ev&&(l.ev.settled||(l.ev.contract&&l.ev.contract.signed)))||(l.q&&(l.q.state==='approved'||l.q.state==='done')));
+  return L.filter(l=>open(l)&&nm(l.names)===nm($('nm').value)).length===1?'':L[0].names }catch(e){ return '' } }
+function phoneWarn(){ const o=phoneOwner(), w=$('telw'); w.hidden=!o; w.textContent=o?'שימו לב: המספר הזה כבר רשום במשרד אצל '+o+'. אפשר להמשיך, וההצעה תיפתח במשרד כליד חדש ונפרד.':'' }
+$('nm').addEventListener('input',phoneWarn); $('tel').addEventListener('input',()=>setTimeout(phoneWarn)); setTimeout(phoneWarn,400);
 $('tel').addEventListener('input',e=>{ e.target.value=fmtTel(e.target.value); valid() });
 $('nm').addEventListener('input',valid);
 
@@ -289,8 +296,8 @@ function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return
 function bridgeSave(){
   const C=Offer.calc(), S=Offer.state(); const lid=(window.parent&&window.parent!==window&&parent.__FLOW&&parent.__FLOW.leadId)||0;
   let P=[]; try{ P=JSON.parse(localStorage.getItem('officePending')||'[]') }catch(e){}
-  const rec={lid,names:S.couple.names||$('nm').value.trim(),phone:S.couple.phone||$('tel').value,date:Offer.dateKey(C.d),guests:S.guests,total:C.total,dep:C.dep,fin:C.fin,finDate:Offer.dateKey(C.finDate),pack:Offer.pack(S),cid:window.__cid||'',at:Date.now()};
-  P=P.filter(x=>!(x.lid&&x.lid===lid)&&!(x.phone&&x.phone===rec.phone)); P.push(rec);
+  const rec={lid,names:S.couple.names||$('nm').value.trim(),phone:S.couple.phone||$('tel').value,date:Offer.dateKey(C.d),guests:S.guests,total:C.total,dep:C.dep,fin:C.fin,finDate:Offer.dateKey(C.finDate),pack:Offer.pack(S),cid:window.__cid||'',at:Date.now()}; if(phoneOwner()) rec.sep=1;
+  P=P.filter(x=>!(x.lid&&x.lid===lid)&&!(x.phone&&x.phone===rec.phone&&x.names===rec.names)); P.push(rec);
   try{ localStorage.setItem('officePending',JSON.stringify(P)) }catch(e){}
   $('bridgeSub').textContent=rec.names+' · '+C.d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+Offer.fmt(C.total);
   $('bridge').classList.add('show'); try{ parent.__FLOW&&parent.__FLOW.setStatus&&parent.__FLOW.setStatus('link') }catch(e){}

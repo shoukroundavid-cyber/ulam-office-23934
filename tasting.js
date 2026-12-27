@@ -116,7 +116,7 @@ else (function(){
   /* שבוע לפני הטעימות ובזמן הערב הכרטיס עולה לראש המסך */
   T.home=top=>{ const t=tst(); if(!t) return ''; const ph=T.phase(t), dn=T.done(cur()); if(!!top!==(ph==='open'||T.win(t)[0]-Date.now()<7*T.DAY)) return '';
     if(ph==='wait') return `<div class="sec"><button class="tcard" data-go="taste"><span class="tct"><b>ערב הטעימות שלכם</b><small>${esc(hd(t))} בשעה ${esc(t.f)}</small></span>${cdHtml()}</button></div>`;
-    if(ph==='open'&&!dn) return `<div class="sec"><button class="tcard tcnow" data-go="taste"><span class="tct"><b>הטעימות נפתחו</b><small>בוחרים את המנות עם תמונות, והכול נשלח לאולם</small></span><span class="tgo">לבחירת המנות</span></button></div>`; return '' };
+    if(ph==='open'&&!dn) return `<div class="sec"><button class="tcard tcnow" data-go="taste"><span class="tct"><b>הטעימות נפתחו</b><small>${esc(hd(t))}, ${esc(t.f)} עד ${esc(t.t)}. בוחרים את המנות עם תמונות, והכול נשלח לאולם</small></span><span class="tgo">לבחירת המנות</span></button></div>`; return '' };
   /* בתוך "מה האולם צריך מכם": כשיש ערב טעימות, התפריט נבחר שם ולא באישור כללי */
   T.ask=()=>{ const t=tst(); if(!t||t.demo) return ''; const ph=T.phase(t), dn=T.done(cur()); if(!dn&&ph==='closed') return ''; return `<div class="todo"><div><b>בחירת התפריט</b><small>${dn?(recd()?'נקלט אצל האולם ✓':'נשלח. ממתינים שהאולם יקלוט'):ph==='open'?'פתוח עכשיו לבחירה':'נבחר בערב הטעימות, '+esc(hd(t))}</small></div><button class="btn" data-go="taste">${dn?'צפייה':ph==='open'?'לבחירה':'פרטים'}</button></div>` };
 
