@@ -124,7 +124,7 @@ else (function(){
   document.addEventListener('input',e=>{ const i=e.target.id; if(!/^af[WIK]$/.test(i)) return; const d=draft(); if(i==='afW') d.w=e.target.value; else if(i==='afI') d.i=e.target.value; else d.ok=e.target.checked?1:0; keep(d) });
   /* כל שנייה: נפתח לבד כשהאירוע נגמר, ומתעדכן כשהאולם קיבל או כשהטלפון השני שלח */
   const sg=()=>{ const o=A.open(); return o+'|'+((cur()||{}).at||0)+'|'+recd()+lsGet('rateDirty')+(o?JSON.stringify(inf()):'') }; sig='';
-  setInterval(()=>{ const s=sg(); if(s===sig) return; const first=!sig; if(!first&&tab==='home'&&(busy()||$('sheet').classList.contains('on')||film)) return; sig=s; if(!first&&(tab==='home'||tab==='hall')) again() },1000);
+  setInterval(()=>{ if(typeof VI==='undefined') return; const s=sg(); if(s===sig) return; const first=!sig; if(!first&&tab==='home'&&(busy()||$('sheet').classList.contains('on')||film)) return; sig=s; if(!first&&(tab==='home'||tab==='hall')) again() },1000);
 
   /* הערב נגמר, ולכן המסך עובר לצבעי הלילה: כחול של שעת הדמדומים, אור של שרשראות נורות ואלמוג של פרחים */
   const c=document.createElement('style'); c.textContent=`

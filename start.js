@@ -71,7 +71,7 @@
     TPL.forEach(t=>{ const k=t.id===13?'dj':t.ai; if(N.includes(k)&&!TASKS.some(x=>x.id===t.id)) TASKS.push(Object.assign({},t,{done:0})) });
     const inv=TASKS.find(t=>t.id===2); if(inv){ if(N.includes('inv')) inv.ai='inv'; else delete inv.ai }
     KEYS.forEach((k,i)=>{ if(N.includes(k)&&!TASKS.some(t=>t.ai===k)) TASKS.push({id:50+i,n:'לסגור '+K[k].n,c:'vend',ai:k,owner:'both',due:BEF(K[k].lead||150),lead:K[k].lead||150,done:0,d:'כשסוגרים, רושמים כאן את השם, המחיר והפרטים.',why:K[k].why||'כדאי לסגור כמה חודשים מראש.'}) });
-    TASKS.forEach(t=>{ if(t.ai&&vclosed[t.ai]){ t.done=1; delete t.urgent } });
+    planDates(); TASKS.forEach(t=>{ if(t.ai&&vclosed[t.ai]){ t.done=1; delete t.urgent } });
   }
   let TPL=[];
   const cidNow=()=>{ try{ return LIVE&&CS.cid()||'' }catch(e){ return '' } };

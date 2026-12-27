@@ -161,7 +161,7 @@ else (function(){
     if(q('[data-tdemo]')){ demo.o=Date.now()+4*36e5; render(); return } });
   /* כל שנייה: הספירה לאחור, פתיחה וסגירה בזמן, ובחירות שהגיעו מהטלפון השני */
   const sg=()=>{ const t=tst(); return t?JSON.stringify([T.phase(t),t.d,t.f,t.t,t.m,T.done(cur()),recd()]):'' };
-  setInterval(()=>{ tick(); const s=sg(); if(s!==sig){ sig=s; const a=document.activeElement, busy=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName); if(tab==='taste') again(); else if(tab==='home'&&!busy) again() } else paint() },1000);
+  setInterval(()=>{ if(typeof VI==='undefined') return; tick(); const s=sg(); if(s!==sig){ sig=s; const a=document.activeElement, busy=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName); if(tab==='taste') again(); else if(tab==='home'&&!busy) again() } else paint() },1000);
   const c=document.createElement('style'); c.textContent=`
 .tcard{display:block;width:100%;border:0;border-radius:24px;padding:20px;text-align:right;font-family:inherit;color:#fff;background:radial-gradient(120% 90% at 50% 0%,var(--night2),var(--night) 60%);box-shadow:var(--shadow-lg);cursor:pointer}.tcard.tcbig{cursor:default;margin-top:16px;box-sizing:border-box}
 .tcard .tct b{display:block;font:500 1.15rem var(--sans)}.tcard .tct small{display:block;opacity:.85;margin-top:3px;font-size:.88rem}.tcard .tgo{display:block;margin-top:14px;background:#fff;color:var(--night);border-radius:999px;padding:12px;text-align:center;font-weight:500}
