@@ -63,6 +63,8 @@ if(!/companion/.test(location.pathname)) (function(){
   T.edit=l=>{ const e=l.ev, t=e.menu.tasting, hm=/^([01]\d|2[0-3]):[0-5]\d$/;
     ask('ערב הטעימות',[{l:'מצב',t:'select',o:['לא נקבעה','נקבעה','התקיימה'],v:t.state==='done'?'התקיימה':'נקבעה'},{l:'תאריך',t:'date',v:t.date||'',req:1},{l:'הבחירה נפתחת בשעה',t:'time',v:t.from||'19:00',req:1},{l:'הבחירה נסגרת בשעה',t:'time',v:t.to||'23:30',req:1}],a=>{
       if(a[0]==='לא נקבעה') Object.assign(t,{state:'none',date:null,open:0}); else Object.assign(t,{state:a[0]==='התקיימה'?'done':'booked',date:a[1],from:a[2],to:a[3],open:0});
+      /* מועד חדש שעוד לא הגיע: הערב נקבע מחדש, והזוג יכול לשנות את מה שכבר שלח */
+      if(t.date&&T.win(st(l))[0]>Date.now()){ t.state='booked'; if(T.done(tv(l))){ t.tv=T.merge(tv(l),{_re:Math.max(Date.now(),...Object.values(tv(l)).map(x=>Math.abs(x)+1))}); const m=l.ev.menu; if(m.approved&&m.approved.src==='taste') m.approved=null } }
       hist(l,a[0]==='לא נקבעה'?'ערב הטעימות בוטל':'ערב טעימות: '+T.when(t)); syncTasks(l); save(); render(); toast(a[0]==='לא נקבעה'?'ערב הטעימות בוטל':'✓ נשמר. הזוג יראה את זה באפליקציה') },
       {note:'שעת סגירה שמוקדמת משעת הפתיחה נחשבת למחרת.',check:a=>a[0]==='לא נקבעה'?null:!hm.test(a[2])?[2,'שעה לא תקינה']:!hm.test(a[3])?[3,'שעה לא תקינה']:a[2]===a[3]?[3,'צריך להיות אחרי הפתיחה']:l.date&&a[1]>=l.date?[1,'הטעימות צריכות להיות לפני האירוע']:null}) };
 
@@ -97,7 +99,11 @@ else (function(){
   function put(o){ const v=T.merge(cur(),o); lsSet(KEY(),JSON.stringify(v)); if(tst().demo) return; lsSet('tasteDirty','1'); clearTimeout(sT); sT=setTimeout(send,o._ok||o._re?50:2500) }
   /* מה שלא יצא (אין רשת) נשאר מסומן, ונשלח שוב לבד */
   async function send(){ if(lsGet('tasteDirty')!=='1'||tst()&&tst().demo) return; if(sent) { clearTimeout(sT); sT=setTimeout(send,1000); return } sent=1; const j=JSON.stringify(T.toList(cur())); const ok=await sendEvt({evt:'taste',v:JSON.parse(j)}); sent=0; if(ok&&JSON.stringify(T.toList(cur()))===j) lsSet('tasteDirty','0'); if(tab==='taste') paint() }
-  setInterval(()=>{ if(lsGet('tasteDirty')==='1') send() },20000);
+  /* האולם מחזיר את הבחירות שקיבל. אם משהו משלנו חסר שם, שולחים שוב, בהפרשים שהולכים וגדלים */
+  let healK='', healN=0, healAt=0;
+  function heal(){ const t=tst(); if(!t||t.demo||lsGet('tasteDirty')==='1'||T.phase(t)==='wait') return; const h=T.fromList(t.v), v=cur(), C=cats(), miss=Object.keys(v).filter(k=>(k[0]==='_'||C.some(c=>c.items.some(x=>c.id+'|'+x.n===k)))&&Math.abs(v[k])>Math.abs(h[k]||0)); if(!miss.length){ healK=''; return }
+    const k=JSON.stringify(miss.map(x=>v[x])); if(k!==healK){ healK=k; healN=0; healAt=Date.now()+60000; return } if(Date.now()<healAt||healN>7) return; healN++; healAt=Date.now()+60000*Math.pow(2,healN); lsSet('tasteDirty','1'); send() }
+  setInterval(()=>{ if(lsGet('tasteDirty')==='1') send(); else heal() },20000);
   /* זמן חדש תמיד מאוחר ממה שכבר רשום, גם כשהשעון של הטלפון השני מקדים */
   const stamp=()=>Math.max(Date.now(),...Object.values(cur()).map(x=>Math.abs(x)+1));
   const recd=()=>{ const t=tst(), a=T.fromList(t.v)._ok||0; return a&&a>=(cur()._ok||0) };

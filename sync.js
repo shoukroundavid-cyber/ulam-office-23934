@@ -74,7 +74,9 @@
     start(){ if(sub||!cid||role!=='couple') return;
       sub=listen([cid],(c,b)=>{ if(b.from!=='venue'){ if(b.evt==='taste') taste(b.v); return }
         if(b.ackEvt){ try{ localStorage.setItem('ack_'+b.ackEvt,'1') }catch(e){} return }
-        if(b.info){ try{ localStorage.setItem('venueInfo',JSON.stringify(Object.assign({},b.info,{ts:b.ts||Date.now()}))) }catch(e){} }
+        if(b.info){ try{ /* מחשב באולם שפתוח בו עדיין משרד בגרסה ישנה לא מכיר נתונים חדשים (למשל הטעימות), ולכן מה שחסר אצלו לא נמחק כאן */
+            const o=JSON.parse(localStorage.getItem('venueInfo')||'null')||{}, keep=o.cid===cid&&(+b.info.av||0)<(+o.av||0);
+            localStorage.setItem('venueInfo',JSON.stringify(Object.assign({},keep?o:{},b.info,{ts:b.ts||Date.now(),cid},keep?{av:o.av}:{}))) }catch(e){} }
         if(b.s&&RANK[b.s]>RANK[S.get()]) S.setLocal(b.s);
         if(b.s==='closed'&&!acked){ acked=true; S.pub(cid,{ack:'closed',from:'couple'}) } }); }
   };

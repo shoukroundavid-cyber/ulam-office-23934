@@ -92,7 +92,7 @@
   /* כששני עובדים שינו את אותו שדה לערכים שונים, המחשב הזה קובע (כמו קודם), אבל השדה נרשם ב-CONF והעובד רואה את שתי הגרסאות ויכול להחליט */
   const CONF=[]; let confT=null;
   /* שדות שהמערכת כותבת לבד (זמני עדכון וסימוני שליחה): אין מה להחליט, לוקחים את המאוחר */
-  const AUTO=new Set(['last','mts','infoAt','pubAt','infoSig','chOk','vkOk','vsig','active']);
+  const AUTO=new Set(['last','mts','infoAt','pubAt','infoSig','infoS','chOk','vkOk','vsig','active']);
   function m3(b,l,r,P,K){ if(eq(l,b)||eq(l,r)) return r; if(eq(r,b)) return l;
     if(P&&P.length&&AUTO.has(P[P.length-1])) return typeof l==='number'&&typeof r==='number'?Math.max(l,r):r;
     if(P&&P.indexOf('tv')>=0&&typeof l==='number'&&typeof r==='number') return Math.abs(l)>=Math.abs(r)?l:r; /* בחירות מהטעימות: השינוי המאוחר קובע */
