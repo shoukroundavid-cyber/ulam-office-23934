@@ -43,6 +43,9 @@
   /* בחירות מהטעימות, מהטלפון השני של אותו זוג. השינוי המאוחר בכל מנה קובע (ראו tasting.js) */
   function taste(L){ try{ const o=JSON.parse(localStorage.getItem('tasteV')||'{}')||{}; (Array.isArray(L)?L:[]).forEach(x=>{ if(Array.isArray(x)&&typeof x[0]==='string'&&x[0]!=='__proto__'&&+x[1]&&Math.abs(x[1])>Math.abs(o[x[0]]||0)) o[x[0]]=+x[1] }); localStorage.setItem('tasteV',JSON.stringify(o)) }catch(e){} }
 
+  /* דירוג שנשלח מהטלפון השני. המאוחר קובע (ראו after.js) */
+  function rate(r){ try{ if(r&&+r.at>((JSON.parse(localStorage.getItem('rateV')||'null')||{}).at||0)) localStorage.setItem('rateV',JSON.stringify(r)) }catch(e){} }
+
   const H={ok:0,fail:0,n:0,code:0};
   const S={
     rank:RANK,
@@ -72,7 +75,7 @@
       t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(e){} out.push(b) } }catch(e){} }); return out },
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(sub||!cid||role!=='couple') return;
-      sub=listen([cid],(c,b)=>{ if(b.from!=='venue'){ if(b.evt==='taste') taste(b.v); return }
+      sub=listen([cid],(c,b)=>{ if(b.from!=='venue'){ if(b.evt==='taste') taste(b.v); else if(b.evt==='rate') rate(b.r); return }
         if(b.ackEvt){ try{ localStorage.setItem('ack_'+b.ackEvt,'1') }catch(e){} return }
         if(b.info){ try{ /* מחשב באולם שפתוח בו עדיין משרד בגרסה ישנה לא מכיר נתונים חדשים (למשל הטעימות), ולכן מה שחסר אצלו לא נמחק כאן */
             const o=JSON.parse(localStorage.getItem('venueInfo')||'null')||{}, keep=o.cid===cid&&(+b.info.av||0)<(+o.av||0);

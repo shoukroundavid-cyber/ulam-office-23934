@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://ulam-ai.ulam-app.workers.dev https://ulam-sync.ulam-app.workers.dev wss://ulam-sync.ulam-app.workers.dev https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>המשרד</title>
@@ -520,18 +520,19 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612271934"></script>
-<script src="offer.js?v=202612271934"></script>
-<script src="firebase.config.js?v=202612271934"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612271934"></script><script src="cloud.js?v=202612271934"></script>
-<script src="tasting.js?v=202612271934"></script>
+<script src="venue.config.js?v=202612271945"></script>
+<script src="offer.js?v=202612271945"></script>
+<script src="firebase.config.js?v=202612271945"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612271945"></script><script src="cloud.js?v=202612271945"></script>
+<script src="tasting.js?v=202612271945"></script>
+<script src="after.js?v=202612271945"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612271934">
+<link rel="stylesheet" href="skin-office.css?v=202612271945">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612271934">
+<link rel="stylesheet" href="skin-lux.css?v=202612271945">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612271934">
+<link rel="stylesheet" href="pro.css?v=202612271945">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -735,6 +736,7 @@ function todayItems(){
   active().forEach(l=>{ CURL=l; const fk=wlFree(l); if(fk) add('w',l.names,'התפנה תאריך '+fds(fk)+(fk!==l.wl.date?' (ביקשו '+fds(l.wl.date)+', בטווח הגמישות)':' מרשימת ההמתנה'),me,dk(T0),'לטיפול',()=>sheet(`<h3>התפנה תאריך ל${esc(l.names)}</h3><p class="lead2">${fdl(fk)}. שום דבר לא נשמר ולא נשלח. אפשר לפתוח את הליד ולשמור את התאריך.</p><div class="acts"><button class="btn" data-open="${l.id}">פתיחת הליד</button><button class="btn s" data-wlseen="${l.id}">טופל, להסיר מהרשימה</button></div>`)) });
   D.leads.forEach(l=>{ CURL=l; if(l.cx&&cxLeft(l)>0) add('w',l.names,(l.cx.dir==='refund'?'להחזיר לזוג ':'נשאר לגבות ')+fmt(cxLeft(l))+' אחרי ביטול האירוע',me,dk(new Date(l.cx.at)),'לכספים',()=>{ evTab='fn'; go('couple',l.id) }) });
   D.leads.forEach(l=>{ CURL=l; if(clashOpen(l)){ const o=lead(D.cal[l.date].lead); add('b',l.names,'התאריך '+fds(l.date)+' נתפס גם על ידי '+(o?o.names:'זוג אחר')+'. יש לתאם מועד',me,dk(T0),'לאירוע',()=>{ evTab='ct'; go('couple',l.id) }) } });
+  CURL=null; After.today(add);
   const seen={}; return it.filter(x=>{ const k=(x.lid||x.who)+'|'+x.what; if(seen[k]) return false; seen[k]=1; return true }).sort((a,b)=>(a.sev===b.sev?(a.due<b.due?-1:1):a.sev==='b'?-1:1));
 }
 let ATT=[]; const ATT_N=4, NOTE_ALL=new Set();
@@ -1026,7 +1028,7 @@ function couplesView(){
   const flt={all:()=>true,in7,week:wk,fin:l=>ended(l),pending:l=>l.ev&&l.ev.stage===0,ready:l=>l.ev&&l.ev.stage===2&&!isDraft(l),settle:l=>l.ev&&(l.ev.stage===3||l.ev.stage===4),noapp:l=>l.stage==='closed'&&cState(l).k==='noapp'};
   const pool=k=>k==='fin'?evAll:all, cnt=k=>pool(k).filter(flt[k]).length, a=pool(evF).filter(flt[evF]);
   const rev=closed().reduce((s,l)=>s+(l.total||0),0);
-  return `<div class="pg"><div class="top"><div><h1>תיקי אירוע</h1><p class="sub">${all.length} אירועים · סכום הצעות שנסגרו ${fmt(rev)}. לחצו על אירוע לפתיחת התיק המלא.</p></div></div>
+  return `<div class="pg"><div class="top"><div><h1>תיקי אירוע</h1><p class="sub">${all.length} אירועים · סכום הצעות שנסגרו ${fmt(rev)}. לחצו על אירוע לפתיחת התיק המלא.</p></div>${After.bar()}</div>
   <div class="fl">${[['all','הכול'],['in7','אירועים ב-7 הימים הקרובים'],['week','לטיפול השבוע'],['pending','ממתין לסגירה'],['ready','מוכן להפקה'],['settle','ממתין לגמר חשבון'],['noapp','בלי אפליקציה'],['fin','הסתיימו']].map(([k,t])=>`<button class="${evF===k?'on':''}" data-evf="${k}">${t} (${cnt(k)})</button>`).join('')}</div>
   <div class="clist">${a.map(l=>{ const d=diff(l.date), st=cState(l), over=l.ev?l.ev.tasks.filter(tOver).length:0;
     return `<div class="cp" data-couple="${l.id}" role="button" tabindex="0"><div class="dn">${d<0?`<small>התקיים לפני</small><b>${-d}</b><small>ימים</small>`:`<b>${d}</b><small>ימים</small>`}</div>
@@ -1044,7 +1046,7 @@ function msgCard(l){ const M=(l.msgs||[]), op=chatOpen(l).length; if(!M.length&&
 function infoLines(f){ const A=f.L.filter(x=>x.amt).map(x=>[String(x.n).slice(0,40),x.amt,x.paid,x.due||null]); if(A.length<=10) return A; const R=A.slice(9); return A.slice(0,9).concat([['עוד '+R.length+' תוספות ושינויים',R.reduce((s,x)=>s+x[1],0),R.reduce((s,x)=>s+x[2],0),R[0][3]]]) }
 function infoOf(l){ try{ const f=fN(l), e=l.ev, g=gN(l);
   const sch=e?e.sched.slice().sort((a,b)=>sk(a.t)<sk(b.t)?-1:1).map(s=>[s.t,String(s.n).slice(0,60)]).slice(0,14):[];
-  const R={date:l.date,guests:g.commit||l.guests,agreed:f.agreed,paid:f.paid,bal:f.balance,nxt:f.nxt,lines:infoLines(f),ext:xList(l).slice(-20).map(c=>[String(c.n).slice(0,60),c.amt,c.x.per==='u'&&c.x.q>1?c.x.q:0]),menuOk:!!(e&&e.menu.approved),final:(e&&e.guests.final)||null,finalDue:finalDue(l),askFinal:l.askFinal||0,sched:sch,mgr:MGR(),chat:chatOf(l),ctr:ctrOf(l)}; const tt=Tasting.info(l,JSON.stringify(R).length); if(tt) R.tst=tt; return R }catch(x){ return null } }
+  const R={date:l.date,guests:g.commit||l.guests,agreed:f.agreed,paid:f.paid,bal:f.balance,nxt:f.nxt,lines:infoLines(f),ext:xList(l).slice(-20).map(c=>[String(c.n).slice(0,60),c.amt,c.x.per==='u'&&c.x.q>1?c.x.q:0]),menuOk:!!(e&&e.menu.approved),final:(e&&e.guests.final)||null,finalDue:finalDue(l),askFinal:l.askFinal||0,sched:sch,mgr:MGR(),chat:chatOf(l),ctr:ctrOf(l),q:l.q&&l.q.pack?1:0,bar:e?String(e.menu.bar||'').slice(0,60):'',hrs:e?[e.contract.start,e.contract.end]:null}; const af=After.info(l); if(af) R.aft=af; const tt=Tasting.info(l,JSON.stringify(R).length); if(tt) R.tst=tt; return R }catch(x){ return null } }
 /* כרטיסי מעקב אחרי הזוג באפליקציה */
 function appCards(l){ /* מחזיר כמה כרטיסים, כל אחד עומד בפני עצמו */
   if(l.app!=='prep') return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>האפליקציה של הזוג</h2></div>
@@ -1290,7 +1292,7 @@ function evOv(l,g,f,op,over,chk,ready){
    <div class="fact"><small>סכום האירוע</small><b>${fmt(f.agreed)}</b><span>${xList(l).length?'כולל '+(xList(l).length===1?'תוספת אחת':xList(l).length+' תוספות')+' · ':''}שולם ${fmt(f.paid)}</span></div>
    <div class="fact"><small>נשאר לשלם</small><b>${fmt(finBal(l).bal)}</b><span>${f.nxt?'התשלום הבא '+fmt(f.nxt.amt)+(f.nxt.due?' עד '+fds(f.nxt.due):''):(f.over?'עודף '+fmt(f.over)+' לבדיקה':'הכול שולם')}</span></div>
   </div>
-  <div class="bal">${todoCard(l,op,over,chk,ready)}${Tasting.pageCard(l)}${appCards(l)}
+  <div class="bal">${todoCard(l,op,over,chk,ready)}${After.card(l)}${Tasting.pageCard(l)}${appCards(l)}
   <div class="card"><div class="sec-h" style="margin-top:0"><h2>הערות פנימיות</h2><small>הזוג לא רואה</small></div>
    <div style="display:flex;gap:8px"><input class="srch" id="n_new" placeholder="הוספת הערה" aria-label="הערה חדשה" style="max-width:none"><button class="btn" data-addnote="${l.id}">הוספה</button></div>
    ${l.notes.map(n=>`<div class="note"><small>${ago(n.ts)}</small>${esc(n.t)}</div>`).join('')||'<div class="empty">אין הערות.</div>'}</div>
@@ -2109,7 +2111,7 @@ CoupleSync.role('venue');
 let SUB=null, rT=null, rPend=false; const MTS0={}, INFO_BUSY=new Set(), RETRY={};
 /* אחרי כישלון שליחה: מחכים יותר ויותר (15 שניות, 30, 60... עד 5 דקות), כדי לא להעמיס על השרת */
 const canTry=k=>!RETRY[k]||Date.now()>=RETRY[k].at, failed=k=>{ const d=Math.min(300000,RETRY[k]?RETRY[k].d*2:15000); RETRY[k]={d,at:Date.now()+d} }, okd=k=>{ delete RETRY[k] };
-function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-30)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid) }
+function liveCids(){ return D.leads.filter(l=>l.cid&&l.stage!=='lost'&&(!l.date||diff(l.date)>-60)).sort((a,b)=>(b.last||0)-(a.last||0)).map(l=>l.cid) }
 /* האזנה קבועה ל-60 הזוגות הפעילים ביותר. כל השאר נבדקים בתורות, זוג אחד בכל פעם, כך שאף הודעה לא הולכת לאיבוד */
 const LIVE=window.Cloud?60:28; let pollI=0, pollAt=0;
 function pollRest(){ if(!window.Cloud||!Cloud.ch.poll||Date.now()<pollAt) return; const r=liveCids().slice(LIVE); if(!r.length) return; const c=r[pollI++%r.length]; pollAt=Date.now()+Math.max(5000,Math.floor(600000/r.length)); Cloud.ch.poll(c,onCoupleMsg).catch(()=>{ pollAt=Date.now()+60000 }) }
@@ -2123,6 +2125,7 @@ addEventListener('dragend',()=>{ pDown=false; dragId=null });
 document.addEventListener('focusout',()=>{ if(rPend){ rPend=false; bgRender() } });
 function onCoupleMsg(c,b){ atEvt(Math.min(+(b&&b.ts)||0,Date.now()),()=>coupleMsg(c,b)) }
 function coupleMsg(c,b){ if(!D||b.from!=='couple') return; const l=D.leads.find(x=>x.cid===c); if(!l) return; b.ts=Math.min(+b.ts||0,Date.now()+600000);
+  if(b.evt==='rate'&&l.ev){ const w=(l.ev.rate||{}).at; After.receive(l,b); if((l.ev.rate||{}).at!==w) changed() }
   /* בחירות מהטעימות ממוזגות לפי זמן, ולכן מותר לקבל אותן שוב. כך הן לא הולכות לאיבוד אם מחשב אחר כבר סימן את ההודעה */
   if(b.evt==='taste'&&l.ev){ const w=l.ev.menu.tasting.tv; Tasting.receive(l,b); if(l.ev.menu.tasting.tv!==w) changed() }
   /* הודעות שכבר טופלו לפני טעינת הדף לא מטופלות שוב. הודעות חדשות מטופלות גם אם הגיעו בסדר הפוך */
@@ -2149,10 +2152,12 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
 /* שני מחשבים בגרסאות שונות של המשרד: רק הגרסה החדשה שולחת לזוגות, והישנה מבקשת רענון. אחרת כל אחד מוחק לשני את מה שהוא לא מכיר */
-window.APPV="202612271934"; const AV=+window.APPV||0;
+window.APPV="202612271945"; const AV=+window.APPV||0;
 function oldTab(){ if(document.getElementById('oldtab')) return; const b=document.createElement('div'); b.id='oldtab'; b.setAttribute('role','status'); b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:95;width:max-content;max-width:92vw;box-sizing:border-box;background:#14263d;color:#fff;font:500 .9rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)'; b.innerHTML='<span>יש גרסה חדשה של המשרד. צריך לרענן את הדף.</span><button class="btn s" type="button">רענון</button>'; b.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(b) }
 function venueTick(){ if(!D) return; try{ refreshToday() }catch(e){} venueListen(); syncBanner(); esWatch(); let chg=false;
-  D.leads.forEach(l=>{ if(!l.cid||l.stage==='lost') return;
+  /* אירוע שבוטל: עדכון אחרון לזוג, כדי שמסך התודה לא ייפתח אצלם בתאריך שהיה */
+  D.leads.forEach(l=>{ if(l.cid&&l.cx&&l.stage==='lost'&&(l.infoS||l.infoSig)&&!INFO_BUSY.has(l.id)&&canTry('i'+l.id)){ const inf=infoOf(l); if(inf){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:Object.assign({av:AV},inf)}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ okd('i'+l.id); l.infoSig=''; l.infoS=''; save() } else failed('i'+l.id) }) } }
+    if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
     /* קושרים את הערוץ של הזוג למפתח של האולם, כדי שאף אחד אחר לא יוכל לשלוח בשם האולם */
     if((window.Cloud?l.chOk:l.vkOk)!==l.cid&&!INFO_BUSY.has('k'+l.id)&&canTry('k'+l.id)){ const c=l.cid; INFO_BUSY.add('k'+l.id); CoupleSync.pub(c,{from:'venue',claim:1}).then(ok=>{ INFO_BUSY.delete('k'+l.id); if(ok){ okd('k'+l.id); l.vkOk=c; if(window.Cloud){ l.chOk=c; l.infoSig=''; l.infoS='' } save() } else failed('k'+l.id) }) }
@@ -2178,6 +2183,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612271934"></script>
+<script src="pro-office.js?v=202612271945"></script>
 </body>
 </html>
