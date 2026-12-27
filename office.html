@@ -447,6 +447,18 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .pg>.hero h1{font-weight:300;text-shadow:0 2px 22px rgba(0,0,0,.35)}
 .pg>.hero small{color:#E6DCC8}
 @media print{.pg>.hero{background:none}}
+/* הוספה לאירוע */
+.pg>.hero .xadd{background:#fff;color:var(--night);margin-top:14px}
+.xo{flex:1;min-width:0;width:100%;display:flex;align-items:center;gap:12px;text-align:start;border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:12px 16px;margin-top:8px;cursor:pointer;color:var(--ink);font:400 .95rem var(--sans)}
+.xo:hover{border-color:var(--accent)}
+.xo .tx{flex:1;min-width:0}.xo .tx b{display:block;font-weight:500}.xo small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}
+.xo .xp{text-align:left;white-space:nowrap;font-weight:500;color:var(--accent-deep)}
+.xr{display:flex;align-items:center;gap:6px}
+.xd{border:0;background:none;color:var(--muted);font:400 .9rem var(--sans);cursor:pointer;min-width:36px;min-height:44px;margin-top:8px}
+.xg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 2px 0}.xg b{font:500 .95rem var(--sans)}.xg small{color:var(--muted);font-size:.8rem}
+.xs{display:flex;gap:6px}.xs button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 4px;font:400 .88rem var(--sans);color:var(--ink);cursor:pointer}.xs button[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.x2{display:flex;gap:12px}.x2>*{flex:1;min-width:0}
+.xsum{margin:16px 0 10px;padding:12px 16px;border-radius:16px;background:var(--accent-soft)}.xsum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:.9rem}.xsum b{font-weight:500;white-space:nowrap}.xsum .t{font-size:1.08rem}.xsum .t span{font-weight:500}
 /* דוח חודשי */
 .rep .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
 .rp-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rp-m b{min-width:120px;text-align:center}.rp-m .btn[disabled]{opacity:.4}
@@ -508,17 +520,17 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612241800"></script>
-<script src="offer.js?v=202612241800"></script>
-<script src="firebase.config.js?v=202612241800"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612241800"></script><script src="cloud.js?v=202612241800"></script>
+<script src="venue.config.js?v=202612271224"></script>
+<script src="offer.js?v=202612271224"></script>
+<script src="firebase.config.js?v=202612271224"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612271224"></script><script src="cloud.js?v=202612271224"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612241800">
+<link rel="stylesheet" href="skin-office.css?v=202612271224">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612241800">
+<link rel="stylesheet" href="skin-lux.css?v=202612271224">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612241800">
+<link rel="stylesheet" href="pro.css?v=202612271224">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -1027,9 +1039,11 @@ function msgCard(l){ const M=(l.msgs||[]), op=chatOpen(l).length; if(!M.length&&
    <div class="chat-l mini-l grow">${bubbles(l,3)||'<div class="empty">עוד לא התחלתם לדבר. מה שתכתבו יופיע אצלם באפליקציה.</div>'}</div>
    <div class="acts"><button class="btn ${op?'h-dark':''}" data-chat="${l.id}">${op?'מענה':M.length?'פתיחת השיחה':'כתיבת הודעה'}</button></div></div>` }
 /* מה האפליקציה של הזוג רואה מהאולם: תשלומים, כמויות, לו״ז ובקשות */
+/* עד 10 שורות. מעבר לזה התוספות האחרונות מאוחדות לשורה אחת, כך שהסכומים אצל הזוג תמיד מסתדרים */
+function infoLines(f){ const A=f.L.filter(x=>x.amt).map(x=>[String(x.n).slice(0,40),x.amt,x.paid,x.due||null]); if(A.length<=10) return A; const R=A.slice(9); return A.slice(0,9).concat([['עוד '+R.length+' תוספות ושינויים',R.reduce((s,x)=>s+x[1],0),R.reduce((s,x)=>s+x[2],0),R[0][3]]]) }
 function infoOf(l){ try{ const f=fN(l), e=l.ev, g=gN(l);
   const sch=e?e.sched.slice().sort((a,b)=>sk(a.t)<sk(b.t)?-1:1).map(s=>[s.t,String(s.n).slice(0,60)]).slice(0,14):[];
-  return {date:l.date,guests:g.commit||l.guests,agreed:f.agreed,paid:f.paid,bal:f.balance,nxt:f.nxt,lines:f.L.filter(x=>x.amt).map(x=>[String(x.n).slice(0,40),x.amt,x.paid,x.due||null]).slice(0,10),menuOk:!!(e&&e.menu.approved),final:(e&&e.guests.final)||null,finalDue:finalDue(l),askFinal:l.askFinal||0,sched:sch,mgr:MGR(),chat:chatOf(l),ctr:ctrOf(l)} }catch(x){ return null } }
+  return {date:l.date,guests:g.commit||l.guests,agreed:f.agreed,paid:f.paid,bal:f.balance,nxt:f.nxt,lines:infoLines(f),ext:xList(l).slice(-20).map(c=>[String(c.n).slice(0,60),c.amt,c.x.per==='u'&&c.x.q>1?c.x.q:0]),menuOk:!!(e&&e.menu.approved),final:(e&&e.guests.final)||null,finalDue:finalDue(l),askFinal:l.askFinal||0,sched:sch,mgr:MGR(),chat:chatOf(l),ctr:ctrOf(l)} }catch(x){ return null } }
 /* כרטיסי מעקב אחרי הזוג באפליקציה */
 function appCards(l){ /* מחזיר כמה כרטיסים, כל אחד עומד בפני עצמו */
   if(l.app!=='prep') return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>האפליקציה של הזוג</h2></div>
@@ -1109,7 +1123,7 @@ const recSum=(l,k)=>recs(l,k).reduce((s,r)=>s+r.amt,0);
 const credTotal=l=>((l.ev&&l.ev.changes)||[]).reduce((s,c)=>c.amt<0?s-c.amt:s,0);
 function normPay(l){ if(!l.pay) return; if(!l.pay.rec) l.pay.rec=[]; ['dep','fin'].forEach(k=>{ const x=l.pay[k], rs=recs(l,k), need=k==='fin'?Math.max(0,x.amt-credTotal(l)):x.amt; x.paid=rs.length&&recSum(l,k)>=need?1:0; x.on=rs.length?rs[rs.length-1].on:0 }) }
 function payLines(l){ ensurePay(l); normPay(l); const P=l.pay, L=[{key:'dep',n:'מקדמה',amt:P.dep.amt,due:null},{key:'fin',n:'תשלום סופי',amt:P.fin.amt,due:P.fin.due}];
-  ((l.ev&&l.ev.changes)||[]).forEach(c=>{ L.push({key:'chg'+c.id,n:c.amt<0?'זיכוי: '+c.n:'שינוי: '+c.n,amt:c.amt,due:P.fin.due,credit:c.amt<0}) });
+  ((l.ev&&l.ev.changes)||[]).forEach(c=>{ if(c.x&&!c.amt) return; L.push({key:'chg'+c.id,n:c.amt<0?'זיכוי: '+c.n:'תוספת: '+c.n,amt:c.amt,due:P.fin.due,credit:c.amt<0}) });
   let left=credTotal(l); L.forEach(x=>{ x.paid=x.credit?0:recSum(l,x.key); x.eff=x.amt; x.cred=0 });
   L.forEach(x=>{ if(x.credit||x.key==='dep'||left<=0) return; const a=Math.min(left,Math.max(0,x.amt)); x.eff=x.amt-a; x.cred=a; left-=a });
   L.forEach(x=>{ x.rem=x.credit?0:Math.max(0,x.eff-x.paid) }); return L }
@@ -1118,7 +1132,7 @@ function fN(l){ const L=payLines(l), agreed=L.reduce((s,x)=>s+x.amt,0), paid=L.r
 const depDone=l=>{ if(!l.pay) return false; normPay(l); return !!l.pay.dep.paid };
 const finPaid=l=>{ if(!l.pay) return false; const x=payLines(l).find(y=>y.key==='fin'); return x.rem<=0&&(x.paid>0||x.cred>0) };
 function settleCalc(l){ const e=l.ev,g=gN(l); if(g.actual==null) return null; const q=l.q, ln=q&&q.lines;
-  const pp=ln?ln.pp:Math.round(((q&&q.total)||l.total||0)/Math.max(l.guests,e.guests.minC||1)), fixed=ln?ln.fixed:0, bill=g.bill, food=bill*pp, chg=e.changes.reduce((s,c)=>s+c.amt,0), total=food+fixed+chg, f=fN(l);
+  const pp=ln?ln.pp:Math.round(((q&&q.total)||l.total||0)/Math.max(l.guests,e.guests.minC||1)), fixed=ln?ln.fixed:0, bill=g.bill, food=bill*pp, chg=e.changes.reduce((s,c)=>s+chgFinal(c,bill),0), total=food+fixed+chg, f=fN(l);
   return {pp,fixed,bill,food,chg,total,paid:f.paid,diff:total-f.paid,est:!ln} }
 /* יתרה אחת לתיק. אחרי גמר חשבון מאומת (יש פירוט מחירים בהצעה) היא הסכום הסופי פחות מה שהתקבל. בלי פירוט מחירים ההפרש הוא רק אומדן: "ממתין לאימות", ולא נספר כחוב או כהחזר */
 function finBal(l){ const f=fN(l), st=l.ev?settleCalc(l):null;
@@ -1188,6 +1202,7 @@ const taskOk=(l,n)=>{ const k=l.ev.tasks.find(x=>x.n===n); if(!k) return !(TPLS[
 /* חתימת התוכן של דף ההפקה. גרסה 2 מוסיפה את מה שמוצג בדף ולא נבדק קודם: תוכן התפריט שאושר, טלפון הזוג וסוג האירוע. דף שהופץ בגרסה 1 נבדק עם החתימה הישנה, כדי שלא יסומן "שונה" סתם */
 const prodSig=(l,v)=>{ const e=l.ev, a=[gN(l).final,menuOk(l),e.sched,e.vendors.filter(x=>!x.na).map(x=>[x.n,x.arrive,x.need]),e.guests.kids,e.guests.reserves,e.menu.special,e.menu.alg,e.contract.start,e.contract.end,e.contract.setup,e.contract.teardown,l.date,e.hall,e.manager,e.guests.kidsIn,e.menu.bar,e.menu.kitchen,e.staffNote,e.vendors.filter(x=>!x.na).map(x=>[x.phone,x.contact,x.by])];
   if((v||2)>=2) a.push([e.menu.approved&&e.menu.approved.items,e.menu.approved&&e.menu.approved.snap,l.phone,l.names,e.type]);
+  const xs=xStaff(l); if(xs.length) a.push(xs);
   return JSON.stringify(a) };
 const distSigOk=l=>!!l.ev.dist&&l.ev.dist.sig===prodSig(l,l.ev.dist.sv||1);
 const endTs=l=>{ const e=l.ev, d=pd(l.date), s=e.contract.start.split(':').map(Number), x=e.contract.end.split(':').map(Number), t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),x[0],x[1]); if(x[0]*60+x[1]<=s[0]*60+s[1]) t.setDate(t.getDate()+1); return +t };
@@ -1238,7 +1253,7 @@ function coupleView(){
   const l=lead(coupleId); if(!l) return couplesView(); const e=ensureEv(l); syncTasks(l);
   const g=gN(l), f=fN(l), op=openTasks(l), over=op.filter(tOver).length, chk=stageChecks(l), ready=chk.every(c=>c[1]);
   return `<div class="pg"><button class="back noprint" data-v="couples">‹ כל האירועים</button>
-  <div class="hero noprint"><div><small>תיק אירוע · ${esc(e.type)} · ${esc(e.hall)}</small><h1>${e.type==='חתונה'?'חתונת ':''}${esc(l.names)}</h1><small>${fdl(l.date)} · מנהל אירוע: ${esc(e.manager)}</small></div><div class="dd"><b>${Math.max(0,diff(l.date))}</b><small>ימים לאירוע</small></div></div>
+  <div class="hero noprint"><div><small>תיק אירוע · ${esc(e.type)} · ${esc(e.hall)}</small><h1>${e.type==='חתונה'?'חתונת ':''}${esc(l.names)}</h1><small>${fdl(l.date)} · מנהל אירוע: ${esc(e.manager)}</small>${canExtra(l)?'<div><button class="btn xadd" data-extra>+ הוספה לאירוע</button></div>':''}</div><div class="dd"><b>${Math.max(0,diff(l.date))}</b><small>ימים לאירוע</small></div></div>
   <div class="card noprint" style="margin-top:14px;padding:16px 20px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font:500 .8rem var(--sans);color:var(--muted);letter-spacing:.08em">איפה אנחנו בדרך</b><span class="tag n">${EV_STAGES[e.stage]}</span></div>${stepper(e)}</div>
   <div class="evtabs noprint" role="tablist">${EV_TABS.map(([k,t])=>`<button role="tab" aria-selected="${evTab===k}" class="${evTab===k?'on':''}" data-evtab="${k}">${t}${k==='tk'&&over?`<span class="n">${over}</span>`:''}</button>`).join('')}</div>
   ${({ov:()=>evOv(l,g,f,op,over,chk,ready),ct:()=>evCt(l,f),gu:()=>evGu(l,g),mn:()=>evMn(l),vn:()=>evVn(l),tk:()=>evTk(l),fn:()=>evFn(l,f,g),pr:()=>evPr(l,g,f)})[evTab]()}</div>`;
@@ -1271,7 +1286,7 @@ function evOv(l,g,f,op,over,chk,ready){
   return `${exl}${rdW}${menuStale(l)?`<div class="warnb">התפריט השתנה אחרי שאושר. צריך לאשר אותו מחדש. <button class="link" data-evedit="mapp">אישור מחדש</button></div>`:''}
   <div class="facts">
    <div class="fact"><small>אורחים</small><b>${g.final||g.commit}</b><span>${g.final?'כמות סופית אושרה':'ממתינים לכמות סופית'}</span></div>
-   <div class="fact"><small>סכום האירוע</small><b>${fmt(f.agreed)}</b><span>שולם ${fmt(f.paid)}</span></div>
+   <div class="fact"><small>סכום האירוע</small><b>${fmt(f.agreed)}</b><span>${xList(l).length?'כולל '+(xList(l).length===1?'תוספת אחת':xList(l).length+' תוספות')+' · ':''}שולם ${fmt(f.paid)}</span></div>
    <div class="fact"><small>נשאר לשלם</small><b>${fmt(finBal(l).bal)}</b><span>${f.nxt?'התשלום הבא '+fmt(f.nxt.amt)+(f.nxt.due?' עד '+fds(f.nxt.due):''):(f.over?'עודף '+fmt(f.over)+' לבדיקה':'הכול שולם')}</span></div>
   </div>
   <div class="bal">${todoCard(l,op,over,chk,ready)}${appCards(l)}
@@ -1344,7 +1359,7 @@ function evFn(l,f,g){
   <div class="facts"><div class="fact"><small>מוסכם</small><b>${fmt(f.agreed)}</b><span>כולל שינויים</span></div><div class="fact"><small>התקבל</small><b>${fmt(f.paid)}</b><span>תקבולים בפועל</span></div><div class="fact"><small>יתרה</small><b>${fmt(fb.bal)}</b><span>${fb.bal<0?(fb.src==='settle'?'להחזיר לזוג '+fmt(-fb.bal):'עודף '+fmt(-fb.bal)+' לבדיקה'):fb.bal===0?(fb.pend?'אין יתרה בתכנון. אומדן גמר חשבון ממתין לאימות':'הכול שולם'):(fb.src==='settle'?'לפי גמר חשבון':'עוד לשלם')}</span></div><div class="fact"><small>התשלום הבא</small><b style="font-size:1.3rem">${f.nxt?fmt(f.nxt.amt):'אין'}</b><span>${f.nxt?esc(f.nxt.n):(f.over?'אין לגבות, יש עודף':'')}</span></div></div>
   <div class="two"><div class="card"><div class="sec-h" style="margin-top:0"><h2>תשלומים מתוכננים</h2></div>${lines}</div>
    <div class="card"><div class="sec-h" style="margin-top:0"><h2>תקבולים בפועל</h2><small>${allRecs.length}</small></div>${allRecs.map(r=>`<div class="row" data-payedit="${r.id}" tabindex="0" role="button" style="cursor:pointer"><div class="tx"><b>${fmt(r.amt)}</b><small>${fds(dk(new Date(r.on)))} · ${esc(r.method)}${r.ref?' · '+esc(r.ref):''}</small></div><span class="tag">${esc((f.L.find(x=>x.key===r.key)||{n:''}).n)}</span></div>`).join('')||'<div class="empty">עוד לא נרשמו תקבולים.</div>'}</div></div>
-  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>שינויים אחרי הסגירה</h2><button class="link" data-chadd>+ שינוי</button></div>${e.changes.map((c,i)=>`<div class="row" data-chedit="${i}" tabindex="0" role="button" style="cursor:pointer"><div class="tx"><b>${esc(c.n)}</b><small>אושר ע״י ${esc(c.by)} · ${fds(c.at)}</small></div><span class="tag ${c.amt<0?'o':'w'}">${c.amt<0?'זיכוי ':'+'}${fmt(Math.abs(c.amt))}</span></div>`).join('')||'<div class="empty">אין שינויים. מה שסוכם בהצעה לא השתנה.</div>'}<p class="hint" style="margin:10px 0 0;font-size:.82rem">כל שינוי נוסף כשורת תשלום משלו (או כזיכוי), ומשפיע על היתרה.</p></div>
+  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>תוספות ושינויים אחרי ההצעה</h2><span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="link" data-chadd>זיכוי או תיקון</button>${canExtra(l)?'<button class="btn" style="padding:7px 16px;font-size:.84rem" data-extra>+ הוספה</button>':''}</span></div>${e.changes.map((c,i)=>`<div class="row" data-chedit="${i}" tabindex="0" role="button" style="cursor:pointer"><div class="tx"><b>${esc(c.n)}</b><small>אושר ע״י ${esc(c.by)} · ${fds(c.at)}</small></div><span class="tag ${c.amt<0?'o':'w'}">${c.amt<0?'זיכוי ':'+'}${fmt(Math.abs(c.amt))}</span></div>`).join('')||'<div class="empty">עוד לא נוסף כלום. מה שסוכם בהצעה לא השתנה.</div>'}<p class="hint" style="margin:10px 0 0;font-size:.82rem">כל שינוי נוסף כשורת תשלום משלו (או כזיכוי), ומשפיע על היתרה.</p></div>
   <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>גמר חשבון</h2><small>אחרי האירוע</small></div>
    ${st==null?`<div class="empty">אחרי האירוע מזינים את הכמות בפועל, והחשבון מחושב כאן משורות ההסכם.</div><div class="acts"><button class="btn s" data-evedit="gu">הזנת כמות בפועל</button></div>`:`<div class="kv"><div><span>כמות בפועל</span><b>${g.actual}</b></div><div><span>כמות לחיוב (לפי מינימום ${g.minC})</span><b>${st.bill}</b></div><div><span>מחיר למנה ${st.est?'(הערכה: אין פירוט מחירים בהצעה)':''}</span><b>${fmt(st.pp)}</b></div><div><span>${st.bill} × ${fmt(st.pp)}</span><b>${fmt(st.food)}</b></div><div><span>תוספות קבועות מההצעה</span><b>${fmt(st.fixed)}</b></div><div><span>שינויים וזיכויים</span><b>${fmt(st.chg)}</b></div><div><span><b style="font-weight:500">סכום סופי לחיוב</b></span><b>${fmt(st.total)}</b></div><div><span>התקבל</span><b>${fmt(st.paid)}</b></div><div><span>${st.est?(st.diff?'אומדן הפרש, ממתין לאימות (לא נספר כחוב או כהחזר)':'הכול מסודר'):(st.diff>0?'נשאר לגבות':st.diff<0?'להחזיר לזוג':'הכול מסודר')}</span><b>${fmt(Math.abs(st.diff))}</b></div></div>
    ${settleStale(l)?`<div class="warnb">משהו השתנה אחרי ההסדרה (תקבול, כמות או זיכוי). ההפרש נפתח מחדש לבדיקה.</div>`:''}${e.settleNote?`<div class="note"><small>הסדר (לא תקבול)</small>${esc(e.settleNote)}</div>`:''}<div class="acts"><button class="btn ${isSettled(l)?'s':'g'}" data-evsettle>${e.settled?'ביטול סימון הסדרה':'סימון: החשבון הוסדר'}</button></div>`}</div>`;
@@ -1360,7 +1375,7 @@ function kitchenHtml(l){ const e=l.ev, m=e.menu, g=gN(l), dr=isDraft(l), ver=e.d
   ${dr?'<div class="draftb">טיוטה, לא סופי: '+readyReasons(l).map(esc).join(' · ')+'</div>':''}
   <div class="kv"><div><span>שעת הגשה (לפי הלו״ז)</span><b>${srv?esc(srv.t)+' · '+esc(srv.n):'לא הוזן'}</b></div><div><span>אורחים ${g.final?'(סופי)':'(התחייבות, לא סופי)'}</span><b>${guests}</b></div><div><span>מנות ילדים</span><b>${nvv(kids)}</b></div><div><span>הילדים כלולים במספר האורחים?</span><b>${kin==null?'לא הוזן':kin?'כן':'לא'}</b></div><div><span>רזרבות</span><b>${nvv(res)}</b></div>
   <div><span>סך מנות להכנה</span><b>${known?total:'לא ניתן לחשב, חסר נתון'}</b></div>${m.special.map(x=>`<div><span>מתוכן: ${esc(x.n)}</span><b>${+x.c||0}</b></div>`).join('')}${known?`<div><span>מנות מבוגרים (בלי ילדים)</span><b>${adults}</b></div><div><span>מנות רגילות למבוגרים${m.special.length?' (אחרי המיוחדות והרזרבות)':''}${ovl?' · לפחות':''}</span><b>${reg}</b></div>`:''}</div>${ovl&&known?'<div class="note"><small>הערה</small>חפיפה בין מנות מיוחדות לא הוזנה. אם אורח אחד נספר ביותר מקבוצה מיוחדת אחת, מספר המנות הרגילות גבוה מהמוצג.</div>':''}
-  <h3>תפריט ובר</h3><div class="kv"><div><span>תפריט</span><b>${menuOk(l)?'אושר ע״י '+esc(m.approved.by)+' ב-'+fds(m.approved.at):'עדיין לא אושר'}</b></div><div><span>בר</span><b>${nvv(m.bar||null)}</b></div></div>
+  <h3>תפריט ובר</h3><div class="kv"><div><span>תפריט</span><b>${menuOk(l)?'אושר ע״י '+esc(m.approved.by)+' ב-'+fds(m.approved.at):'עדיין לא אושר'}</b></div><div><span>בר</span><b>${nvv(m.bar||null)}</b></div></div>${xStaffHtml(l)}
   ${menuOk(l)&&m.approved.items?`<div class="note"><small>מה אושר</small>${esc(m.approved.items)}</div>`:''}
   <div class="note"><small>אלרגיות</small>${m.alg.state==='unchecked'?'טרם נבדק':m.alg.state==='none'?'נבדק, לא דווחו אלרגיות':esc(m.alg.text)+(m.alg.kOk?' · אושר ע״י המטבח':' · ממתין לאישור המטבח')}</div>
   <div class="note"><small>הנחיות למטבח</small>${esc(m.kitchen)||'אין'}</div></div>` }
@@ -1376,7 +1391,7 @@ function evPr(l,g,f){
    <div class="pgrid"><div><h3>כמויות</h3><div class="kv"><div><span>אורחים</span><b>${esc(gl)}</b></div><div><span>ילדים</span><b>${nv(e.guests.kids)}</b></div><div><span>רזרבות</span><b>${nv(e.guests.reserves)}</b></div>${m.special.map(s=>`<div><span>${esc(s.n)}</span><b>${s.c}</b></div>`).join('')}</div></div>
    <div><h3>שעות</h3><div class="kv"><div><span>הקמה</span><b>${esc(e.contract.setup)}</b></div><div><span>אירוע</span><b>${esc(e.contract.start)}–${esc(e.contract.end)}</b></div><div><span>פירוק</span><b>${esc(e.contract.teardown)}${e.contract.teardown<'06:00'?' (למחרת)':''}</b></div></div></div></div>
    <h3>לו״ז הערב</h3>${S.map(s=>`<div class="row"><b style="font:300 1.4rem var(--serif);min-width:64px">${esc(s.t)}</b><div class="tx"><b>${esc(s.n)}</b>${s.t<'06:00'?'<small>למחרת</small>':''}</div></div>`).join('')}
-   <h3>תפריט ובר</h3><div class="kv"><div><span>תפריט</span><b>${menuOk(l)?'אושר ע״י '+esc(m.approved.by)+' ב-'+fds(m.approved.at):'עדיין לא אושר'}</b></div><div><span>בר</span><b>${nv(m.bar)}</b></div></div>
+   <h3>תפריט ובר</h3><div class="kv"><div><span>תפריט</span><b>${menuOk(l)?'אושר ע״י '+esc(m.approved.by)+' ב-'+fds(m.approved.at):'עדיין לא אושר'}</b></div><div><span>בר</span><b>${nv(m.bar)}</b></div></div>${xStaffHtml(l)}
    <div class="note"><small>אלרגיות</small>${m.alg.state==='unchecked'?'טרם נבדק':m.alg.state==='none'?'נבדק, לא דווחו אלרגיות':esc(m.alg.text)}</div>${m.kitchen?`<div class="note"><small>הנחיות למטבח</small>${esc(m.kitchen)}</div>`:''}
    <h3>ספקים ואנשי קשר</h3>${e.vendors.filter(v=>!v.na).length?`<table class="tbl"><tr><th>תחום</th><th>שם</th><th>טלפון</th><th>הגעה</th><th>דרישות</th></tr>${e.vendors.filter(v=>!v.na).map(v=>`<tr><td>${esc(v.c)}</td><td>${esc(v.n)}</td><td dir="ltr">${esc(v.phone)||'—'}</td><td>${esc(v.arrive)||'—'}</td><td>${esc(v.need)||'—'}</td></tr>`).join('')}</table>`:'<div class="empty">אין ספקים בתיק.</div>'}
    <h3>איש קשר בזוג</h3><div class="kv"><div><span>${esc(l.names)}</span><b dir="ltr">${esc(l.phone)}</b></div></div>
@@ -1538,12 +1553,109 @@ function evAction(t){
   if((x=get('data-vedit'))){ vForm(l,+x.dataset.vedit); return true }
   if(get('data-sadd')){ ask('שורה בלו״ז',[{l:'שעה',t:'time',v:'20:00',req:1},{l:'מה קורה',v:'',req:1}],v=>{ e.sched.push({t:v[0],n:v[1]}); save(); render() }); return true }
   if((x=get('data-sedit'))){ const i=+x.dataset.sedit, s=e.sched[i]; ask('עריכת שורה',[{l:'שעה',t:'time',v:s.t,req:1},{l:'מה קורה',v:s.n,req:1}],v=>{ s.t=v[0]; s.n=v[1]; save(); render() },{del:()=>{ e.sched.splice(i,1); save(); render() }}); return true }
+  if(xAction(t,l)) return true;
   if(get('data-chadd')){ chForm(l,null); return true }
-  if((x=get('data-chedit'))){ chForm(l,+x.dataset.chedit); return true }
+  if((x=get('data-chedit'))){ const c=e.changes[+x.dataset.chedit]; if(c&&c.x&&canExtra(l)) xForm(l,null,c); else if(c&&!c.x) chForm(l,+x.dataset.chedit); return true }
   return false;
 }
 function vForm(l,i){ const e=l.ev, v=i==null?{c:'',n:'',phone:'',by:'הזוג',arrive:'',need:'',contact:MGR(),na:0}:e.vendors[i];
   ask(i==null?'ספק חדש':'עריכת ספק',[{l:'תחום',v:v.c,ph:'צלם, DJ, פרחים...',req:1},{l:'שם',v:v.n,req:1},{l:'טלפון',v:v.phone,t:'tel'},{l:'מי הזמין',t:'select',o:['הזוג','האולם'],v:v.by},{l:'שעת הגעה',t:'time',v:v.arrive},{l:'איש קשר באולם',v:v.contact},{l:'דרישות הקמה',v:v.need,ph:'חשמל, מקום פריקה...'},{l:'רלוונטי?',t:'select',o:['רלוונטי','לא רלוונטי'],v:v.na?'לא רלוונטי':'רלוונטי'}],a=>{ const o={c:a[0],n:a[1],phone:a[2],by:a[3],arrive:a[4],contact:a[5],need:a[6],na:a[7]==='לא רלוונטי'?1:0}; if(i==null) e.vendors.push(o); else e.vendors[i]=o; save(); render() },i==null?{}:{del:()=>{ e.vendors.splice(i,1); save(); render() }}) }
+/* ---------- הוספה לאירוע אחרי ההצעה ----------
+   כל תוספת היא רשומה ב-l.ev.changes: amt = הסכום הסופי שלה, x = איך הוא חושב ומה היא שינתה בתיק.
+   x.k: req בר או תוספת חובה, kash כשרות, menu מנות, hour שעות, opt אפשרות לערב, free כל דבר אחר.
+   x.per: e מחיר לאירוע, g לאורח, u ליחידה.  x.less = מה שכבר שולם בהצעה על אותו דבר ולכן מתקזז.  x.all = חל על כל האורחים, ולכן מחושב מחדש בגמר חשבון */
+const xOffer=l=>{ try{ if(l.q&&l.q.pack) return Offer.unpack(l.q.pack) }catch(e){} return null };
+const xList=l=>((l.ev&&l.ev.changes)||[]).filter(c=>c.x);
+const xLessAmt=(x,gq)=>x.less?(x.less.pp?x.less.v*gq:x.less.v):0;
+const xAmt=(x,gq)=>Math.round(x.price*(x.per==='e'?1:x.q))-Math.round(xLessAmt(x,gq));
+const chgFinal=(c,bill)=>c.x&&c.x.all?xAmt(Object.assign({},c.x,{q:c.x.per==='g'?bill:c.x.q}),bill):c.amt;
+/* מה הזוג מקבל עכשיו: התוספת האחרונה מאותו סוג, ואם אין אז ההצעה */
+function xCur(l,k,rid,skip){ const S=xOffer(l), last=xList(l).filter(c=>c.id!==skip&&c.x.k===k&&(k!=='req'||c.x.rid===rid)).pop();
+  if(k==='req'){ const r=Offer.REQ.find(z=>z.id===rid), id=last?last.x.pid:((S&&S.req)||{})[rid]||r.packs[0].id, p=r.packs.find(z=>z.id===id)||r.packs[0];
+    return {id:p.id,n:last?last.x.to:p.name,pp:!!p.pp,v:last?last.x.price:p.pp||(p.own&&S&&+((S.reqPrice||{})[rid]))||p.price||0,at:last?'נוסף אחרי ההצעה':'בהצעה'} }
+  const q=Offer.KASH.find(z=>z.id===(last?last.x.pid:S&&S.kashrut))||Offer.KASH[0]; return {id:q.id,n:q.name,pp:true,v:last?last.x.price:q.add,at:last?'נוסף אחרי ההצעה':'בהצעה'} }
+const xPer={e:'לאירוע',g:'לאורח',u:'ליחידה'};
+/* רשימת האולם לפי קבוצות. נבנית מהמחירים שבהגדרות, כך שכל אולם מקבל את שלו */
+function xCatalog(l){ const S=xOffer(l), G=[], had=(k,id)=>xList(l).some(c=>c.x.k===k&&c.x.pid===id);
+  Offer.REQ.filter(r=>r.packs.length>1).forEach(r=>{ const cur=xCur(l,'req',r.id);
+    G.push({t:r.name,s:cur.at+': '+cur.n,it:r.packs.filter(p=>p.id!==cur.id).map(p=>({k:'req',rid:r.id,pid:p.id,n:p.name,to:p.name,price:p.pp||p.price||0,per:p.pp?'g':'e',d:p.desc||''}))}) });
+  const ev=[{k:'hour',pid:'h',n:'שעה נוספת',price:Offer.HOUR_PRICE,per:'u',d:'שעת הסיום בתיק מתעדכנת לבד'}].concat(Offer.OPTS.map(o=>({k:'opt',pid:o.id,n:o.name,price:o.price,per:'e',d:o.desc||'',has:!!(S&&S.opts&&S.opts[o.id])})));
+  G.push({t:'שעות והערב',it:ev});
+  G.push({t:'תפריט',it:Offer.MENU.map(m=>({k:'menu',pid:m.id,n:'עוד '+(m.one||m.name),price:m.unit,per:'g',d:''}))});
+  if(Offer.KASH.length>1){ const cur=xCur(l,'kash'); G.push({t:'כשרות',s:cur.at+': '+cur.n,it:Offer.KASH.filter(k=>k.id!==cur.id).map(k=>({k:'kash',pid:k.id,n:'כשרות '+k.name,to:k.name,price:k.add,per:'g',d:'תוספת למחיר המנה'}))}) }
+  const mine=(D.extras||[]).map(x=>({k:'free',pid:x.id,n:x.n,price:x.price,per:x.per,d:'',mine:1})); if(mine.length) G.push({t:'התוספות שלנו',it:mine});
+  G.forEach(g=>g.it.forEach(i=>{ if(!i.has&&(i.k==='opt'||i.mine)&&had(i.k,i.pid)) i.added=1 })); return G }
+const canExtra=l=>!!(l&&l.ev&&!l.cx&&l.ev.stage<5&&l.stage!=='lost');
+let XC=[], XF=null;
+function xPick(l){ XC=[]; XF=null; const G=xCatalog(l);
+  sheet(`<h3>הוספה לאירוע</h3><p class="lead2">בחרו מה להוסיף ל${esc(l.names)}. את המחיר אפשר לשנות במסך הבא.</p>
+   <button class="xo" data-xfree><span class="tx"><b>משהו אחר</b><small>כל דבר, בשם ובמחיר שלכם</small></span><span class="xp">+</span></button>
+   ${G.map(g=>`<div class="xg"><b>${esc(g.t)}</b>${g.s?`<small>${esc(g.s)}</small>`:''}</div>${g.it.map(i=>{ const n=XC.push(i)-1; return `<div class="xr"><button class="xo" data-xit="${n}"><span class="tx"><b>${esc(i.n)}${i.has?' <span class="tag n">כבר בהצעה</span>':i.added?' <span class="tag o">כבר נוסף</span>':''}</b>${i.d?`<small>${esc(i.d)}</small>`:''}</span><span class="xp">${fmt(i.price)}<small>${i.k==='hour'?'לשעה':xPer[i.per]}</small></span></button>${i.mine?`<button class="xd" data-xrm="${esc(i.pid)}" aria-label="הסרת ${esc(i.n)} מהרשימה הקבועה">×</button>`:''}</div>` }).join('')}`).join('')}`) }
+/* טופס אחד לכל סוגי התוספות. c = תוספת קיימת שעורכים */
+function xForm(l,it,c){ const gq=gN(l).bill, x=c?c.x:null; let less=null, lessN='';
+  if(x) { less=x.less||null; lessN=x.lessN||'' }
+  else if(it.k==='req'||it.k==='kash'){ const cur=xCur(l,it.k,it.rid); if(cur.v){ less={pp:cur.pp?1:0,v:cur.v}; lessN=cur.n } }
+  const per=x?x.per:it.per||'e', q=x?x.q:per==='g'?gq:1;
+  XF={lid:l.id,it:x?{k:x.k,rid:x.rid,pid:x.pid,to:x.to,n:c.n}:it,cid:c?c.id:null,per,q,gq,less,lessN,wasN:x?x.wasN:null}; const T=XF.it.k==='free';
+  const eff=XF.it.k==='hour'?'שעת הסיום בתיק ובלו״ז תתעדכן לפי מספר השעות.':XF.it.k==='req'&&XF.it.rid==='bar'?'חבילת הבר תתעדכן גם בתיק, בדף המטבח ובדף ההפקה.':'';
+  sheet(`<h3>${c?'עריכת תוספת':T&&!it.n?'תוספת חדשה':esc(XF.it.n)}</h3>${eff?`<p class="lead2">${eff}</p>`:''}
+   <label class="fld"><span>מה מוסיפים *</span><input id="x_n" maxlength="60" value="${esc(c?c.n:it.n||'')}" placeholder="למשל: עמדת גלידה, גנרטור, עוד מלצרים"><small class="ferr" id="x_ne"></small></label>
+   ${T?`<div class="fld"><span>איך מחשבים</span><div class="xs" role="group">${Object.keys(xPer).map(k=>`<button type="button" data-xper="${k}" aria-pressed="${k===per}">${({e:'מחיר לאירוע',g:'מחיר לאורח',u:'לפי כמות'})[k]}</button>`).join('')}</div></div>`:''}
+   <div class="x2"><label class="fld"><span id="x_pl"></span><input id="x_p" type="number" min="0" inputmode="decimal" value="${x?x.price:it.price==null?'':it.price}"><small class="ferr" id="x_pe"></small></label>
+   <label class="fld" id="x_qw"><span id="x_ql"></span><input id="x_q" type="number" min="1" step="1" inputmode="numeric" value="${q}"><small class="ferr" id="x_qe"></small></label></div>
+   ${less?`<label class="fld"><span>מורידים: ${esc(lessN)}, שכבר במחיר (${less.pp?'לאורח':'לאירוע'})</span><input id="x_l" type="number" min="0" inputmode="decimal" value="${less.v}"></label>`:''}
+   <div class="x2"><label class="fld"><span>מי אישר *</span><input id="x_b" maxlength="40" value="${esc(c?c.by:'הזוג')}"><small class="ferr" id="x_be"></small></label><label class="fld"><span>תאריך האישור</span><input id="x_d" type="date" value="${c?c.at:dk(T0)}"></label></div>
+   <div class="xsum" id="x_s" aria-live="polite"></div>
+   ${T&&!c&&!it.mine?'<label class="chk"><input type="checkbox" id="x_k"><span>לשמור ברשימה הקבועה, לשימוש גם באירועים אחרים</span></label>':''}
+   ${!c&&canChat(l)?'<label class="chk"><input type="checkbox" id="x_m" checked><span>לשלוח לזוג הודעה באפליקציה עם הסכום המעודכן</span></label>':''}
+   <div class="acts"><button class="btn h-dark" data-xsave>${c?'שמירה':'הוספה לאירוע'}</button>${c?'<button class="btn d" data-xdel>הסרת התוספת</button>':'<button class="btn s" data-extra>חזרה לרשימה</button>'}</div>`);
+  xCalc(); window._sheetSnap=sheetState() }
+function xRead(){ const v=id=>{ const e=$(id); return e?e.value:'' }, F=XF, q=Math.round(+v('x_q'))||0, x={k:F.it.k,pid:F.it.pid||'',per:F.per,price:+v('x_p')||0,q:F.per==='e'?1:q}; if(F.it.rid) x.rid=F.it.rid; if(F.it.to) x.to=F.it.to;
+  if(F.less){ x.less={pp:F.less.pp,v:Math.max(0,+v('x_l')||0)}; x.lessN=F.lessN }
+  /* חל על כל האורחים: רק אז גמר החשבון מחשב מחדש לפי הכמות בפועל */
+  if((F.per==='g'&&q===F.gq)||(F.per!=='g'&&F.less&&F.less.pp)) x.all=1; return x }
+function xCalc(){ if(!XF||!$('x_s')) return; const l=lead(XF.lid); if(!l||!l.ev) return; const F=XF, x=xRead(), c=F.cid&&l.ev.changes.find(z=>z.id===F.cid), amt=xAmt(x,F.gq), now=fN(l).agreed, base=now-(c?c.amt:0), h=F.it.k==='hour';
+  $('x_pl').textContent=h?'מחיר לשעה (₪) *':'מחיר '+xPer[F.per]+' (₪) *'; $('x_ql').textContent=h?'כמה שעות':F.per==='g'?'כמה אורחים':'כמות'; $('x_qw').style.display=F.per==='e'?'none':'';
+  document.querySelectorAll('[data-xper]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.xper===F.per)));
+  const ls=x.less?Math.round(xLessAmt(x,F.gq)):0;
+  $('x_s').innerHTML=`${ls?`<div><span>${esc(l.ev&&($('x_n').value||'התוספת'))}</span><b>${fmt(amt+ls)}</b></div><div><span>פחות ${esc(F.lessN)}</span><b>${fmt(ls)}−</b></div>`:''}<div class="t"><span>${amt<0?'זיכוי לזוג':amt?'לתשלום על התוספת':'ללא תשלום'}</span><b>${fmt(Math.abs(amt))}</b></div><div><span>סכום האירוע החדש</span><b>${fmt(base+amt)}</b></div>${amt?`<div><span>היה עד עכשיו</span><b>${fmt(now)}</b></div>`:''}` }
+/* מה התוספת משנה בתיק, ואיך מחזירים כשמסירים אותה */
+function xShift(l,x,mins){ const e=l.ev, c=e.contract, a={end:c.end,td:c.teardown}, nw={end:addMin(c.end,mins),td:c.teardown?addMin(c.teardown,mins):c.teardown};
+  c.end=nw.end; c.teardown=nw.td; e.sched.forEach(s=>{ if(s.n==='סיום האירוע'&&s.t===a.end) s.t=nw.end; else if(s.n==='פירוק'&&s.t===a.td) s.t=nw.td }); x.end=nw.end }
+function xApply(l,x){ const e=l.ev; if(x.k==='hour') xShift(l,x,60*x.q);
+  if(x.k==='req'&&x.rid==='bar'){ const ok=menuOk(l); x.was=e.menu.bar||''; e.menu.bar=x.to; if(ok) e.menu.approved.snap=menuSnap(e) } }
+function xUndo(l,x){ const e=l.ev; if(x.k==='hour'){ if(e.contract.end===x.end){ xShift(l,{},-60*x.q); return true } return false }
+  if(x.k==='req'&&x.rid==='bar'){ if(e.menu.bar!==x.to) return false; const ok=menuOk(l); e.menu.bar=x.was||''; if(ok) e.menu.approved.snap=menuSnap(e) } return true }
+/* חבילת בר או כשרות שהוחלפה אחר כך שוב: המחיר של החדשה כבר נשען עליה, לכן מסירים מהסוף להתחלה */
+const xLater=(l,c)=>(c.x.k==='req'||c.x.k==='kash')?xList(l).slice(xList(l).indexOf(c)+1).find(z=>z.x.k===c.x.k&&z.x.rid===c.x.rid):null;
+function xSave(){ const F=XF, l=F&&lead(F.lid); if(!l||!canExtra(l)){ closeSheet(); return } const e=l.ev, c=F.cid?e.changes.find(z=>z.id===F.cid):null; if(F.cid&&!c){ closeSheet(); toast('התוספת כבר הוסרה במחשב אחר'); return }
+  const err=(k,t)=>{ $(k+'e').textContent=t; $(k).classList.add('bad'); $(k).focus(); return false }; ['x_n','x_p','x_q','x_b'].forEach(k=>{ $(k+'e').textContent=''; $(k).classList.remove('bad') });
+  const n=$('x_n').value.trim(), by=$('x_b').value.trim(), x=xRead(), amt=xAmt(x,F.gq);
+  if(!n) return err('x_n','שדה חובה'); if($('x_p').value===''||!(x.price>=0)) return err('x_p','צריך מחיר. אם זה במתנה כותבים 0'); if(F.per!=='e'&&!(x.q>=1)) return err('x_q','צריך כמות'); if(F.it.k==='hour'&&x.q>8) return err('x_q','עד 8 שעות'); if(!by) return err('x_b','שדה חובה');
+  if(c){ const p=chPaid(l,c); if(p>0&&amt<p) return err('x_p','כבר התקבלו '+fmt(p)+' על התוספת. אי אפשר לרדת מתחת לזה') }
+  let miss=0; if(c){ if(c.x.k==='hour'&&c.x.q===x.q||c.x.k==='req'){ ['end','was'].forEach(k=>{ if(c.x[k]!==undefined) x[k]=c.x[k] }) } else { if(xUndo(l,c.x)) xApply(l,x); else miss=1 } Object.assign(c,{n,amt,by,at:$('x_d').value||dk(T0),x}) }
+  else { xApply(l,x); e.changes.push({id:uid(),n,amt,by,at:$('x_d').value||dk(T0),x}) }
+  if($('x_k')&&$('x_k').checked){ const X=D.extras=D.extras||[], o=X.find(z=>z.n===n); if(o){ o.price=x.price; o.per=x.per } else X.push({id:uid(),n,price:x.price,per:x.per}) }
+  const tot=fN(l).agreed; hist(l,(c?'עודכנה תוספת: ':'נוסף לאירוע: ')+n+' ('+fmt(amt)+') · אישר: '+by); touch(l,(c?'עודכנה תוספת: ':'נוסף לאירוע: ')+n);
+  const sent=$('x_m')&&$('x_m').checked&&canChat(l); if(sent){ (l.msgs=l.msgs||[]).push({id:'v'+uid(),t:(amt<0?'עדכנו באירוע שלכם: '+n+', זיכוי של '+fmt(-amt):'הוספנו לאירוע שלכם: '+n+(amt?', '+fmt(amt):', ללא תשלום'))+'. הסכום המעודכן של האירוע: '+fmt(tot)+'.',at:Date.now(),v:1,by:MGR(),done:1}) }
+  syncTasks(l); XF=null; save(); closeSheet(); render(); toast(miss?'✓ נשמר. שעת הסיום שונתה בינתיים ביד, כדאי לבדוק אותה':(c?'✓ התוספת עודכנה':'✓ נוסף לאירוע')+'. סכום האירוע: '+fmt(tot)); try{ venueTick() }catch(z){} return true }
+function xDel(l,c){ const p=chPaid(l,c), lt=xLater(l,c), no=t=>sheet('<h3>אי אפשר להסיר את התוספת</h3><p class="lead2">'+t+'</p><div class="acts"><button class="btn s" data-close>הבנתי</button></div>');
+  if(p>0) return no('כבר התקבלו '+fmt(p)+' על <b>'+esc(c.n)+'</b>. קודם מתקנים את התקבול בלשונית כספים, או רושמים זיכוי נפרד.');
+  if(lt) return no('אחריה נוספה <b>'+esc(lt.n)+'</b>, והמחיר שלה מחושב ביחס אליה. קודם מסירים את '+esc(lt.n)+'.');
+  const ok=xUndo(l,c.x); l.ev.changes=l.ev.changes.filter(z=>z.id!==c.id); hist(l,'הוסרה תוספת: '+c.n+' ('+fmt(c.amt)+')'); touch(l,'הוסרה תוספת: '+c.n); syncTasks(l); XF=null; save(); closeSheet(); render(); toast(ok?'התוספת הוסרה. סכום האירוע: '+fmt(fN(l).agreed):'התוספת הוסרה. '+(c.x.k==='hour'?'שעת הסיום':'הבר')+' בתיק שונה ביד, כדאי לבדוק'); try{ venueTick() }catch(z){} }
+function xAction(t,l){ const get=a=>t.closest('['+a+']'); let x;
+  if(get('data-extra')){ if(canExtra(l)) xPick(l); return true }
+  if(get('data-xfree')){ xForm(l,{k:'free',n:'',price:null,per:'e'}); $('x_n').focus(); return true }
+  if((x=get('data-xrm'))){ const i=(D.extras||[]).find(z=>z.id===x.dataset.xrm); if(!x.dataset.arm){ x.dataset.arm=1; x.textContent='להסיר?'; return true } if(i) D.extras=D.extras.filter(z=>z!==i); save(); xPick(l); toast('הוסר מהרשימה. באירועים שכבר קיבלו את זה לא השתנה כלום'); return true }
+  if((x=get('data-xit'))){ const i=XC[+x.dataset.xit]; if(i) xForm(l,i); return true }
+  if(XF&&(x=get('data-xper'))){ const o=XF.per; XF.per=x.dataset.xper; if(o!==XF.per) $('x_q').value=XF.per==='g'?XF.gq:1; xCalc(); return true }
+  if(XF&&get('data-xsave')){ xSave(); return true }
+  if(XF&&(x=get('data-xdel'))){ const c=l.ev.changes.find(z=>z.id===XF.cid); if(!c){ closeSheet(); return true } if(!x.dataset.arm){ x.dataset.arm=1; x.textContent='לחצו שוב להסרה'; return true } xDel(l,c); return true }
+  return false }
+document.addEventListener('input',e=>{ if(XF&&/^x_[nplq]$/.test(e.target.id)) xCalc() });
+/* שורות לדף המטבח ולדף ההפקה: מה נוסף, בלי מחירים */
+const xStaff=l=>xList(l).map(c=>esc(c.n)+(c.x.per==='u'&&c.x.q>1?' × '+c.x.q:c.x.per==='g'&&!c.x.all?' ('+c.x.q+' אורחים)':''));
+const xStaffHtml=l=>{ const a=xStaff(l); return a.length?`<div class="note"><small>נוסף אחרי ההצעה</small>${a.join(' · ')}</div>`:'' };
 function chForm(l,i){ const e=l.ev, c=i==null?{id:uid(),n:'',amt:0,by:'הזוג',at:dk(T0)}:e.changes[i];
   ask(i==null?'שינוי חדש':'עריכת שינוי',[{l:'מה השתנה',v:c.n,ph:'למשל: שדרוג בר',req:1},{l:'סכום (מינוס לזיכוי)',t:'number',v:c.amt,req:1},{l:'מי אישר',v:c.by,req:1},{l:'תאריך אישור',t:'date',v:c.at}],a=>{ const o={id:c.id,n:a[0],amt:a[1],by:a[2],at:a[3]||dk(T0)}; if(i==null) e.changes.push(o); else e.changes[i]=o; hist(l,'שינוי בהסכם: '+o.n+' ('+fmt(o.amt)+')'); syncTasks(l); save(); render() },i==null?{note:'שינוי שהזוג אישר אחרי הסגירה. הוא נוסף כשורת תשלום משלו ומשפיע על היתרה.'}:{check:a=>{ const pd2=chPaid(l,c); if(pd2>0&&!(a[1]>0&&a[1]>=pd2)) return [1,'כבר התקבלו '+fmt(pd2)+' על התוספת. אי אפשר להקטין מתחת לסכום ששולם או להפוך לזיכוי.']; return null },
     del:()=>{ const pd2=chPaid(l,c); if(pd2>0){ sheet('<h3>אי אפשר למחוק את התוספת</h3><p class="lead2">כבר התקבלו '+fmt(pd2)+' על התוספת <b>'+esc(c.n)+'</b>. התקבולים והתוספת נשארים כמו שהם.</p><p class="lead2">לתיקון מתועד: בלשונית כספים פתחו את התקבול ומחקו או שנו אותו (זה נרשם בהיסטוריה), ורק אז אפשר להסיר את התוספת. או הוסיפו שינוי זיכוי נפרד.</p><div class="acts"><button class="btn s" data-close>הבנתי</button></div>'); return } e.changes.splice(i,1); hist(l,'הוסרה תוספת: '+c.n); syncTasks(l); save(); render() }}) }
@@ -2060,6 +2172,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612241800"></script>
+<script src="pro-office.js?v=202612271224"></script>
 </body>
 </html>
