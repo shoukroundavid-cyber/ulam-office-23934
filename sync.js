@@ -46,6 +46,9 @@
   /* דירוג שנשלח מהטלפון השני. המאוחר קובע (ראו after.js) */
   function rate(r){ try{ if(r&&+r.at>((JSON.parse(localStorage.getItem('rateV')||'null')||{}).at||0)) localStorage.setItem('rateV',JSON.stringify(r)) }catch(e){} }
 
+  /* אומר ל-ulam-push שהאולם שמר משהו, כדי שהזוג יקבל התראה גם כשהאפליקציה סגורה. בלי תוכן: הוא קורא בעצמו מהענן */
+  const poke=c=>{ const F=window.FBCFG; if(F) try{ fetch((F.push||'https://ulam-push.ulam-app.workers.dev')+'/poke',{method:'POST',body:JSON.stringify({cid:c}),keepalive:true}).catch(()=>{}) }catch(e){} };
+
   const H={ok:0,fail:0,n:0,code:0};
   const S={
     rank:RANK,
@@ -65,7 +68,7 @@
     clean,
     /* שליחה */
     pub(c,obj){ obj.ts=Date.now(); const done=(ok,code)=>{ if(ok){ H.ok=Date.now(); H.n=0; H.code=0 } else { H.fail=Date.now(); H.n++; H.code=code||0 } return ok };
-      if(window.Cloud) return Promise.race([Cloud.ch.pub(c,obj).then(()=>done(true),e=>done(false,e&&e.code==='permission-denied'?403:0)),new Promise(r=>setTimeout(()=>r(false),20000))]);
+      if(window.Cloud) return Promise.race([Cloud.ch.pub(c,obj).then(()=>{ if(obj.from==='venue'&&(obj.info||obj.mv||obj.off)) poke(c); return done(true) },e=>done(false,e&&e.code==='permission-denied'?403:0)),new Promise(r=>setTimeout(()=>r(false),20000))]);
       const send=o=>fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(o)});
       try{ return (obj.from==='venue'?venueKey(c).then(vk=>send(Object.assign({},obj,{vk}))):send(obj)).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
     /* בדיקה חד פעמית של ערוץ (למשל בהקלדת קוד הפעלה) */
