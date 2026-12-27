@@ -520,19 +520,19 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612272054"></script>
-<script src="offer.js?v=202612272054"></script>
-<script src="firebase.config.js?v=202612272054"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612272054"></script><script src="cloud.js?v=202612272054"></script>
-<script src="tasting.js?v=202612272054"></script>
-<script src="after.js?v=202612272054"></script>
+<script src="venue.config.js?v=202612272122"></script>
+<script src="offer.js?v=202612272122"></script>
+<script src="firebase.config.js?v=202612272122"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612272122"></script><script src="cloud.js?v=202612272122"></script>
+<script src="tasting.js?v=202612272122"></script>
+<script src="after.js?v=202612272122"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612272054">
+<link rel="stylesheet" href="skin-office.css?v=202612272122">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612272054">
+<link rel="stylesheet" href="skin-lux.css?v=202612272122">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612272054">
+<link rel="stylesheet" href="pro.css?v=202612272122">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -648,6 +648,8 @@ function cState(l){ if(l.app!=='prep') return {k:'noapp',t:l.app==='invited'?'מ
 function initProg(l){ l.prog={done:0,tot:0,urgent:[],vendors:[],rsvp:{inv:0,yes:0,no:0},final:null,active:nowMs(),synced:0} }
 function newCid(){ const a=new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,16) }
 /* הקוד הוחלף: מי שמחובר לקוד הקודם עובר לחדש לבד (mv), או מקבל הודעה שהוא מנותק (off). נשמר בתיק עד שההודעה יוצאת */
+/* מה שהזוג מילא עובר לקישור החדש לפני שהישן מתנתק */
+const keepMove=(a,b)=>window.Cloud&&Cloud.keep?Cloud.keep.move(a,b).catch(e=>{ if(e.code!=='permission-denied') throw e }):Promise.resolve();
 function leave(l,c,m){ (l.old=(l.old||[]).slice(-4)).push(Object.assign({c},m)) }
 const ensureCid=l=>{ if(!l.cid){ l.cid=newCid(); save() } return l.cid };
 function newCode(){ const A='abcdefghjkmnpqrstuvwxyz23456789', a=new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a,x=>A[x%A.length]).join('') }
@@ -2162,12 +2164,12 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
 /* שני מחשבים בגרסאות שונות של המשרד: רק הגרסה החדשה שולחת לזוגות, והישנה מבקשת רענון. אחרת כל אחד מוחק לשני את מה שהוא לא מכיר */
-window.APPV="202612272054"; const AV=+window.APPV||0;
+window.APPV="202612272122"; const AV=+window.APPV||0;
 function oldTab(){ if(document.getElementById('oldtab')) return; const b=document.createElement('div'); b.id='oldtab'; b.setAttribute('role','status'); b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:95;width:max-content;max-width:92vw;box-sizing:border-box;background:#14263d;color:#fff;font:500 .9rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)'; b.innerHTML='<span>יש גרסה חדשה של המשרד. צריך לרענן את הדף.</span><button class="btn s" type="button">רענון</button>'; b.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(b) }
 function venueTick(){ if(!D) return; try{ refreshToday() }catch(e){} venueListen(); syncBanner(); esWatch(); let chg=false;
   /* אירוע שבוטל: עדכון אחרון לזוג, כדי שמסך התודה לא ייפתח אצלם בתאריך שהיה */
   D.leads.forEach(l=>{ if(l.cid&&l.cx&&l.stage==='lost'&&(l.infoS||l.infoSig)&&!INFO_BUSY.has(l.id)&&canTry('i'+l.id)){ const inf=infoOf(l); if(inf){ INFO_BUSY.add(l.id); CoupleSync.pub(l.cid,{from:'venue',info:Object.assign({av:AV},inf)}).then(ok=>{ INFO_BUSY.delete(l.id); if(ok){ okd('i'+l.id); l.infoSig=''; l.infoS=''; save() } else failed('i'+l.id) }) } }
-    if(l.old&&l.old.length&&!INFO_BUSY.has('o'+l.id)&&canTry('o'+l.id)){ const o=l.old[0]; INFO_BUSY.add('o'+l.id); CoupleSync.pub(o.c,o.mv?{from:'venue',mv:o.mv}:{from:'venue',off:1}).then(ok=>{ INFO_BUSY.delete('o'+l.id); if(ok){ okd('o'+l.id); l.old=l.old.filter(x=>x.c!==o.c); save() } else failed('o'+l.id) }) }
+    if(l.old&&l.old.length&&!INFO_BUSY.has('o'+l.id)&&canTry('o'+l.id)){ const o=l.old[0]; INFO_BUSY.add('o'+l.id); keepMove(o.c,l.cid).then(()=>CoupleSync.pub(o.c,o.mv?{from:'venue',mv:o.mv}:{from:'venue',off:1}),()=>false).then(ok=>{ INFO_BUSY.delete('o'+l.id); if(ok){ okd('o'+l.id); l.old=l.old.filter(x=>x.c!==o.c); save() } else failed('o'+l.id) }) }
     if(!l.cid||l.stage==='lost') return;
     if(l.stage==='closed'&&l.app==='prep'&&!l.ackd&&Date.now()-(l.pubAt||0)>6*3600e3&&!INFO_BUSY.has('c'+l.id)&&canTry('c'+l.id)){ INFO_BUSY.add('c'+l.id); venuePub(l).then(ok=>{ INFO_BUSY.delete('c'+l.id); if(ok){ okd('c'+l.id); l.pubAt=Date.now(); save() } else failed('c'+l.id) }) }
     /* קושרים את הערוץ של הזוג למפתח של האולם, כדי שאף אחד אחר לא יוכל לשלוח בשם האולם */
@@ -2194,6 +2196,6 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612272054"></script>
+<script src="pro-office.js?v=202612272122"></script>
 </body>
 </html>

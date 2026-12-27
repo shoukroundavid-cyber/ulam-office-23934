@@ -1,6 +1,6 @@
 /* ===== שאלון הפתיחה וחלוקת התקציב (אפליקציית הזוג) =====
    זוג אמיתי מתחיל בלי שום סכום שהומצא. הזוג עונה על שאלון קצר, ולפיו התקציב מתחלק.
-   התשובות נשמרות רק בטלפון (compApp1.prof) ולא נשלחות בערוץ של האולם.
+   התשובות נשמרות בטלפון (compApp1.prof) ובענן של הזוג (keep.js), ולא נשלחות בערוץ של האולם.
    Start.profile()      התשובות, או null
    Start.split(profile) חלוקה בלי AI: {תחום: סכום}, והסכום עם האולם ועם מה שנסגר שווה תמיד לתקציב
    Start.apply(alloc)   החלת חלוקה (מה-AI או מהזוג), רק אחרי שהזוג אישר. מה שנסגר או נקבע ידנית לא משתנה */
@@ -77,8 +77,9 @@
   const cidNow=()=>{ try{ return LIVE&&CS.cid()||'' }catch(e){ return '' } };
   /* נקרא מהטעינה, לפני שמצב המשימות מוחזר */
   S.init=()=>{ if(!TPL.length) TPL=TASKS.map(t=>Object.assign({},t)) };
-  S.load=s=>{ S.init(); const p=s&&s.prof; if(!p||p.cid!==cidNow()||!Array.isArray(p.need)) return false; const L=a=>(Array.isArray(a)?a:[]).filter(isK);
-    P={cid:p.cid,at:+p.at||0,need:L(p.need),top:L(p.top),save:L(p.save),fix:{},note:String(p.note||'').slice(0,300)}; Object.keys(p.fix||{}).filter(isK).forEach(k=>P.fix[k]=amt(p.fix[k])); BUDGET=amt(s.bud); setAlloc(s.alloc||{}); return true };
+  S.load=s=>{ S.init(); const p=s&&s.prof; if(!p||(p.cid!==cidNow()&&p.cid!==lsGet('mvFrom'))||!Array.isArray(p.need)) return false; const L=a=>(Array.isArray(a)?a:[]).filter(isK);
+    P={cid:cidNow(),at:+p.at||0,need:L(p.need),top:L(p.top),save:L(p.save),fix:{},note:String(p.note||'').slice(0,300)}; Object.keys(p.fix||{}).filter(isK).forEach(k=>P.fix[k]=amt(p.fix[k])); BUDGET=amt(s.bud); setAlloc(s.alloc||{}); return true };
+  S.fresh=()=>TPL.map(t=>Object.assign({},t));
   S.ready=()=>{ wire(); S.sync() };
   S.raw=()=>P;
 
@@ -98,7 +99,7 @@
       <label class="sqb"><i>₪</i><input id="sqT" inputmode="numeric" autocomplete="off" maxlength="11" value="${num(D.total)}" placeholder="0" aria-label="התקציב הכולל בשקלים"></label>
       <div class="sqs"><button class="${D.without?'':'on'}" data-sqw="0">כולל האולם</button><button class="${D.without?'on':''}" data-sqw="1">בלי האולם</button></div>
       <div class="sqk"><div><span>האולם, לפי מה שסגרתם</span><b>${fmt(SPENT)}</b></div><div><span>נשאר לכל השאר</span><b id="sqL"></b></div></div>
-      <p class="sqe" id="sqE" role="alert"></p><p class="sqn">התקציב נשמר בטלפון הזה. האולם לא רואה אותו.</p>`,
+      <p class="sqe" id="sqE" role="alert"></p><p class="sqn">${Keep.on()?'התקציב נשמר גם באינטרנט, וחוזר בטלפון חדש. הוא נפתח בקישור האישי שלכם, ולכן גם האולם ששלח אותו יכול לפתוח אותו.':'התקציב נשמר בטלפון הזה.'}</p>`,
     need:()=>`${H('מה תצטרכו לחתונה?','סמנו את כל מה שרלוונטי. רק זה ייכנס לתקציב ולמשימות.')}
       <div class="sqc">${KEYS.map(k=>`<button class="${D.need.includes(k)?'on':''}" data-sqk="${k}" aria-pressed="${D.need.includes(k)}" ${reg(k)?'disabled':''}><span>${K[k].n}${reg(k)?'<small>כבר סגרתם</small>':hint(k)?`<small>${hint(k)}</small>`:''}</span><i>${CK}</i></button>`).join('')}</div>`,
     done:()=>`${H('מה כבר סגרתם?','סמנו וכתבו את המחיר. לא סגרתם כלום? ממשיכים.')}

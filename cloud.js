@@ -212,5 +212,16 @@
     document.getElementById('gate').remove(); APP.start(D); dirty(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300+Math.random()*3000) });
     addEventListener('beforeunload',e=>{ if(D&&(ST.state==='save'||ST.state==='wait')) e.preventDefault() }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&D&&(ST.state==='wait'||ST.state==='off')){ clearTimeout(pT); push() } }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
 
-  window.Cloud={ ch:CH, sig:SIG, files:FILES, pics:PICS, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,flat,backup,restore,daily,push} };
+  /* ---------- מה שהזוג ממלא באפליקציה: cp/{קוד הזוג} = {j, at}. {x:1} = הקישור הוחלף, והנתונים עברו לקישור החדש ---------- */
+  const cpr=c=>db.collection('cp').doc(c);
+  const KEEP={
+    watch(c,cb){ let u=null, t=null, off=false; const go=()=>{ if(off) return; u=cpr(c).onSnapshot({includeMetadataChanges:true},s=>{ if(s.metadata.fromCache||s.metadata.hasPendingWrites) return; cb(s.exists?s.data().j:null) },()=>{ t=setTimeout(go,jit(60000)) }) }; go(); return ()=>{ off=true; clearTimeout(t); if(u) u() } },
+    /* f(מה שבענן) מחזיר מה לכתוב, או כלום כשאין מה לשנות */
+    async save(c,f){ let out; await db.runTransaction(async t=>{ const s=await t.get(cpr(c)); out=f(s.exists?s.data().j:null); if(out) t.set(cpr(c),{j:out,at:now()}) }); return out },
+    /* האולם החליף קישור: הנתונים עוברים לקישור החדש, ונמחקים מהישן כדי שמי שמחזיק בו לא יראה אותם */
+    async move(a,b){ if(!a||!b||a===b) return; const s=await cpr(a).get({source:'server'}); if(!s.exists) return; const j=s.data().j; if(j==='{"x":1}') return; await claim(b);
+      await db.runTransaction(async t=>{ const n=await t.get(cpr(b)); if(!n.exists) t.set(cpr(b),{j,at:now()}) }); await write(cpr(a),{j:'{"x":1}',at:now()}) }
+  };
+
+  window.Cloud={ keep:KEEP, ch:CH, sig:SIG, files:FILES, pics:PICS, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,eq,flat,backup,restore,daily,push} };
 })();
