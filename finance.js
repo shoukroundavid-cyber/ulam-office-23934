@@ -4,6 +4,8 @@
    ההוצאות נשמרות בנפרד מהלידים, ולכן אף פעם לא נשלחות לאפליקציה של הזוג. */
 const Fin=(()=>{
   let per=null, year=false, tab='ov';
+  /* איש מכירות לא רואה את העמוד. הנתונים עצמם חסומים לו בשרת (firestore.rules, fin) */
+  const ok=()=>!(window.Cloud&&Cloud.role&&Cloud.role()==='sales');
   const FOOD='אוכל ומטבח', BAR='בר ואלכוהול', STAFF='צוות ומלצרים', NOEV='כללי, לא לאירוע מסוים', ONCE='חד פעמית', MON='קבועה, כל חודש';
   const CATS=[FOOD,BAR,STAFF,'עיצוב ופרחים','שכירות וארנונה','חשמל, מים וגז','משכורות','תחזוקה וציוד','ביטוח ורישוי','אחר'];
   const TABS=[['ov','סקירה'],['in','תשלומים'],['debt','חובות'],['out','הוצאות'],['pr','רווחיות']];
@@ -82,7 +84,7 @@ const Fin=(()=>{
      <div class="facts rp-k fn-ks">${kpi('התקבל מזוגות',sg(mv),lblP(),'in')}${kpi('נשאר לגבות',fmt(late+sum(O.fut,x=>x.amt)),late?'<em class="fn-neg">'+fmt(late)+' באיחור</em>':'אין איחורים','debt')}${kpi('הכנסות מאירועים',fmt(P.rev),(P.n===1?'אירוע אחד':P.n?P.n+' אירועים':'אין אירועים')+(P.cx?' · כולל דמי ביטול':'')+(P.fut?' · כולל צפי':''),'pr')}${kpi(!nd&&P.profit<0?'הפסד':'רווח',nd?'—':sg(P.profit),nd?'צריך להזין הוצאות':P.profit<0?(months().some(m=>m>cur())?'לפי מה שכבר נסגר':'ההוצאות גבוהות מההכנסות'):P.rev>0?pc(P.profit,P.rev)+' מההכנסות':'אחרי כל ההוצאות',nd?'out':'pr',!nd&&P.profit<0?'fn-neg':'')}</div>
      <div class="evtabs noprint" role="tablist">${TABS.map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-ftab="${k}">${t}${k==='debt'&&O.late.length?`<span class="n">${O.late.length}</span>`:''}</button>`).join('')}</div>
      ${tab==='in'?vIn():tab==='debt'?vDebt():tab==='out'?vOut():tab==='pr'?vPr(P):vOv(P)}
-     <p class="hint fn-ft">הסכומים מוצגים כפי שנרשמו, בלי חישוב מע״מ ומס הכנסה. הזוגות לא רואים את העמוד הזה.</p></div>` }
+     <p class="hint fn-ft">הסכומים מוצגים כפי שנרשמו, בלי חישוב מע״מ ומס הכנסה. הזוגות ואנשי המכירות לא רואים את העמוד הזה.</p></div>` }
 
   /* ---------- טפסים ---------- */
   const evLbl=l=>l.names+' · '+dNum(l.date)+' (#'+l.id+')';
@@ -109,7 +111,7 @@ const Fin=(()=>{
   const csv=()=>'\ufeff'+rows().map(r=>r.map(cell).join(',')).join('\r\n');
   function dl(){ const a=document.createElement('a'), u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})); a.href=u; a.download='כספים '+lblP()+'.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000) }
 
-  document.addEventListener('click',e=>{ const t=e.target, g=a=>t.closest('['+a+']'); let x;
+  document.addEventListener('click',e=>{ if(!ok()) return; const t=e.target, g=a=>t.closest('['+a+']'); let x;
     if((x=g('data-ftab'))){ tab=x.dataset.ftab; render(); return }
     if((x=g('data-fm'))){ per=x.dataset.fm; year=false; render(); return }
     if((x=g('data-fyear'))){ year=x.dataset.fyear==='1'; render(); return }
@@ -121,5 +123,5 @@ const Fin=(()=>{
     if(g('data-fcost')){ costForm(); return }
     if(g('data-fads')){ repM=M(); repAds(); return }
     if(g('data-fcsv')) dl() });
-  return {view:view_,pl,moves,spent,evCost,income,csv,open:(m,t)=>{ if(m) per=m; if(t) tab=t; year=false; go('fin') }};
+  return {ok,view:view_,pl,moves,spent,evCost,income,csv,open:(m,t)=>{ if(m) per=m; if(t) tab=t; year=false; go('fin') }};
 })();

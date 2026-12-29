@@ -6,8 +6,10 @@
   if(CFG.emu){ db.useEmulator('127.0.0.1',8085); if(auth) auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true}) }
   const now=()=>firebase.firestore.FieldValue.serverTimestamp(), TS=firebase.firestore.Timestamp, ms=t=>t&&t.toMillis?t.toMillis():0;
   const lg=k=>{ try{ return localStorage.getItem(k) }catch(e){ return null } }, ls=(k,v)=>{ try{ localStorage.setItem(k,v) }catch(e){} }, ld=k=>{ try{ localStorage.removeItem(k) }catch(e){} };
-  let VID='', USER=null; const userReady=auth?new Promise(r=>{ const un=auth.onAuthStateChanged(u=>{ un(); r(u) }) }):Promise.resolve(null);
-  async function venueId(){ if(VID) return VID; const u=USER||(auth&&auth.currentUser)||await userReady; if(!u) return ''; const d=await db.collection('users').doc(u.uid).get(); VID=d.exists&&d.data().venue||''; return VID }
+  let VID='', USER=null, ROLE='manager', BLOCKED=false; const userReady=auth?new Promise(r=>{ const un=auth.onAuthStateChanged(u=>{ un(); r(u) }) }):Promise.resolve(null);
+  async function venueId(){ if(VID) return VID; const u=USER||(auth&&auth.currentUser)||await userReady; if(!u) return ''; const d=await db.collection('users').doc(u.uid).get(); const x=d.exists?d.data():{}; ROLE=roleOf(x); BLOCKED=!!x.off; VID=BLOCKED?'':x.venue||''; return VID }
+  /* תפקיד: מנהל רואה הכול. איש מכירות לא מקבל מהשרת הוצאות, עלויות, פרסום וגיבויים. חשבון ישן בלי תפקיד הוא מנהל */
+  const roleOf=x=>!x.role||x.role==='manager'?'manager':'sales', mgr=()=>ROLE==='manager', FINK=['mexps','mcosts','mads'], isFin=k=>FINK.includes(k);
 
   /* ---------- ערוצים בין אולם לזוג ---------- */
   const msgs=c=>db.collection('ch').doc(c).collection('msgs'), claimed=new Set();
@@ -80,8 +82,9 @@
 
   /* ---------- הנתונים כרשומות קטנות: ליד, יום ביומן, סיור ---------- */
   const EMPTY=()=>({leads:[],cal:{},tours:[],nid:1,tid:1});
+  const noFin=o=>{ if(o) FINK.forEach(k=>{ delete o[k.slice(1)] }); return o };
   function flat(D){ const o={}; (D.leads||[]).forEach(l=>o['l'+l.id]=JSON.stringify(l)); Object.keys(D.cal||{}).forEach(k=>o['c'+k]=JSON.stringify(D.cal[k])); (D.tours||[]).forEach(t=>o['t'+t.id]=JSON.stringify(t));
-    Object.keys(D).forEach(k=>{ if(!/^(leads|cal|tours|nid|tid|_.*)$/.test(k)&&D[k]!==undefined) o['m'+k]=JSON.stringify(D[k]) }); return o }
+    Object.keys(D).forEach(k=>{ if(!/^(leads|cal|tours|nid|tid|_.*)$/.test(k)&&D[k]!==undefined&&(mgr()||!isFin('m'+k))) o['m'+k]=JSON.stringify(D[k]) }); return o }
   const isO=x=>x&&typeof x==='object'&&!Array.isArray(x), eq=(a,b)=>{ if(a===b) return true; if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b)) return false; const ks=o=>Object.keys(o).filter(k=>o[k]!==undefined), A=ks(a); return A.length===ks(b).length&&A.every(k=>eq(a[k],b[k])) };
   /* עדכון במקום, כדי שחלון פתוח ימשיך לעבוד על אותו ליד.
      סדר השדות מועתק גם הוא: אחרת שני מחשבים עם אותם נתונים בסדר שונה כותבים זה על זה בלי סוף, והמסך קופץ */
@@ -109,10 +112,12 @@
     return l }
 
   /* ---------- שמירה בענן ---------- */
-  const ST={state:'load',err:'',base:{},last:0,busy:false,again:false,tries:0,backup:0}; let APP=null, D=null, un=null, pT=null, lT=null;
+  const ST={state:'load',err:'',base:{},last:0,lastF:0,mig:0,busy:false,again:false,tries:0,backup:0}; let APP=null, D=null, un=null, pT=null, lT=null;
+  /* fin: רק מנהל קורא וכותב. נפרד מ-rec, כי שם כל עובד של האולם רואה הכול */
+  const fins=()=>db.collection('venues').doc(VID).collection('fin'), refOf=k=>(isFin(k)?fins():recs()).doc(k);
   const recs=()=>db.collection('venues').doc(VID).collection('rec'), baks=()=>db.collection('venues').doc(VID).collection('backups');
   const setState=(s,e)=>{ ST.state=s; ST.err=e||''; const b=document.getElementById('acct'); if(b){ b.innerHTML=acctBtn(); b.title=SAY[s] } };
-  const keepLocal=()=>{ clearTimeout(lT); lT=setTimeout(()=>{ lT=null; kv('readwrite',s=>s.put({uid:USER.uid,vid:VID,D:JSON.parse(JSON.stringify(D)),base:ST.base,last:ST.last},'office')) },400) };
+  const keepLocal=()=>{ clearTimeout(lT); lT=setTimeout(()=>{ lT=null; kv('readwrite',s=>s.put({uid:USER.uid,vid:VID,D:JSON.parse(JSON.stringify(D)),base:ST.base,last:ST.last,lastF:ST.lastF,mig:ST.mig,role:ROLE},'office')) },400) };
   const dirtyKeys=()=>{ const f=flat(D), ks=[]; Object.keys(f).forEach(k=>{ if(f[k]!==ST.base[k]) ks.push(k) }); Object.keys(ST.base).forEach(k=>{ if(!(k in f)) ks.push(k) }); return {f,ks} };
   /* מעצור: אותה רשומה שנכתבת שוב ושוב (מעל 10 פעמים בדקה) נשמרת לאט יותר, עד פעם בחצי דקה. מגן על המסך ועל מכסת הענן */
   const HOT={}, slow=()=>{ const t=Date.now()-60000; let n=0; Object.keys(HOT).forEach(k=>{ HOT[k]=HOT[k].filter(x=>x>t); if(!HOT[k].length) delete HOT[k]; else n=Math.max(n,HOT[k].length) }); return n<=10?700:Math.min(30000,1000*Math.pow(2,n-10)) };
@@ -124,7 +129,7 @@
     ST.busy=true; setState('save'); let clash=[]; const B0=Object.assign({},ST.base); /* הבסיס של אותו רגע: אם עדכון מגיע תוך כדי, הוא ממוזג ולא נדרס */
     ks.forEach(k=>{ const h=HOT[k]=(HOT[k]||[]).filter(t=>t>Date.now()-60000); h.push(Date.now()) });
     try{ for(let i=0;i<ks.length;i+=100){ const part=ks.slice(i,i+100); let done;
-        await db.runTransaction(async t=>{ done=[]; const ds=await Promise.all(part.map(k=>t.get(recs().doc(k))));
+        await db.runTransaction(async t=>{ done=[]; const ds=await Promise.all(part.map(k=>t.get(refOf(k))));
           ds.forEach((d,n)=>{ const k=part[n], mine=f[k], b=B0[k], srv=d.exists&&!d.data().del?d.data().j:undefined; let v=mine;
             if(srv!==b&&srv!==mine){ /* מחשב אחר שינה בינתיים */
               if(k[0]==='c'&&srv!==undefined){ done.push({k,v:srv,mine,clash:JSON.parse(srv).lead!==(mine?JSON.parse(mine).lead:undefined)}); return }
@@ -137,12 +142,16 @@
     catch(e){ ST.tries++; setState(e.code==='permission-denied'?'denied':'off',e.code||e.message); clearTimeout(pT); pT=setTimeout(push,jit(Math.min(60000,3000*ST.tries))) }
     ST.busy=false; keepLocal(); if(ST.again){ ST.again=false; clearTimeout(pT); pT=setTimeout(push,Math.max(100,slow()-600)) }
     if(clash.length) APP.sheet('<h3>התאריך כבר נתפס</h3><p class="lead2">במחשב אחר של האולם כבר תפסו את '+clash.join(', ')+'. היומן מציג את הרישום הראשון. כדאי לבדוק את הליד ולתאם מועד אחר.</p><div class="acts"><button class="btn" data-close>הבנתי</button></div>') }
-  function pull(){ return new Promise((ok,no)=>{ let first=true; let q=recs().orderBy('at'); if(ST.last) q=q.where('at','>',TS.fromMillis(ST.last-120000));
-    un=q.onSnapshot({includeMetadataChanges:true},s=>{ if(s.metadata.fromCache){ return } let ch=false; const cur=flat(D);
-      s.docChanges().forEach(c=>{ if(c.type==='removed') return; const d=c.doc.data(), k=c.doc.id, v=d.del?undefined:d.j, b=ST.base[k], mine=cur[k]; ST.last=Math.max(ST.last,ms(d.at)); if(v===b) return; ST.base[k]=v; if(v===undefined) delete ST.base[k];
+  /* פעם אחת לכל אולם: הוצאות ופרסום שנשמרו במקום הישן עוברים למקום של המנהל, ונמחקים מהישן באותה פעולה */
+  async function migrate(){ for(const k of FINK) await db.runTransaction(async t=>{ const a=await t.get(recs().doc(k)), b=await t.get(fins().doc(k)); if(!a.exists||a.data().del) return; const x=JSON.parse(a.data().j), y=b.exists&&!b.data().del?JSON.parse(b.data().j):undefined;
+      t.set(fins().doc(k),{j:JSON.stringify(y===undefined?x:m3(undefined,x,y)),del:false,at:now()}); t.set(recs().doc(k),{j:'',del:true,at:now()}) }) }
+  const uns={}; function pull(){ un=()=>Object.values(uns).forEach(f=>f()); return Promise.all([listen(false)].concat(mgr()?[listen(true)]:[])) }
+  function listen(F){ const LK=F?'lastF':'last'; return new Promise((ok,no)=>{ let first=true; let q=(F?fins():recs()).orderBy('at'); if(ST[LK]) q=q.where('at','>',TS.fromMillis(ST[LK]-120000));
+    uns[LK]=q.onSnapshot({includeMetadataChanges:true},s=>{ if(s.metadata.fromCache){ return } let ch=false; const cur=flat(D);
+      s.docChanges().forEach(c=>{ if(c.type==='removed') return; const d=c.doc.data(), k=c.doc.id, v=d.del?undefined:d.j, b=ST.base[k], mine=cur[k]; ST[LK]=Math.max(ST[LK],ms(d.at)); if(isFin(k)!==F||v===b) return; ST.base[k]=v; if(v===undefined) delete ST.base[k];
         if(mine===v) return; ch=true; if(mine===b) put(D,k,v); else if(k[0]==='c'){ put(D,k,v); try{ const m=JSON.parse(mine), n=JSON.parse(v); if(m&&n&&m.lead!==n.lead&&APP.dateClash) APP.dateClash(m.lead,k.slice(1),n.lead) }catch(e){} } else if(mine!==undefined&&v!==undefined) put(D,k,JSON.stringify(m3(b&&JSON.parse(b),JSON.parse(mine),JSON.parse(v),[],k))) });
       keepLocal(); if(first){ first=false; ok() } else if(ch){ APP.changed(); showConf() } if(ST.state==='off'||ST.state==='load') setState('ok') },
-      e=>{ setState(e.code==='permission-denied'?'denied':'off',e.code); if(first) no(e); else setTimeout(()=>pull().catch(()=>{}),jit(30000)) }) }) }
+      e=>{ setState(e.code==='permission-denied'?'denied':'off',e.code); if(first) no(e); else setTimeout(()=>listen(F).catch(()=>{}),jit(30000)) }) }) }
 
   /* ---------- גיבוי יומי בענן. נשמר 30 יום, ואי אפשר לשנות אותו ---------- */
   const two=n=>String(n).padStart(2,'0'), dayId=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
@@ -150,7 +159,7 @@
     if(why==='day'&&(await baks().where(F,'>=',day).where(F,'<=',day+'-999999').get()).docs.some(x=>x.data().why==='day')) return; const c=JSON.parse(JSON.stringify(D)); delete c._t; const s=JSON.stringify(c), P=[]; for(let i=0;i<s.length;i+=250000) P.push(s.slice(i,i+250000));
     const all=P.map((j,i)=>[ref.collection('parts').doc(String(i)),{j,at:now()}]); /* קודם החלקים, ובסוף הרשומה הראשית: גיבוי שנקטע לא מופיע ברשימה */
     for(const [r,o] of all) await write(r,o); await write(ref,{at:now(),parts:P.length,leads:D.leads.length,why}) }
-  async function daily(){ try{ if(D.leads.length) await backup('day'); ST.bakErr=''; ST.bakOk=Date.now(); const old=await baks().where('at','<',TS.fromMillis(Date.now()-31*864e5)).limit(10).get();
+  async function daily(){ if(!mgr()) return; try{ if(D.leads.length) await backup('day'); ST.bakErr=''; ST.bakOk=Date.now(); const old=await baks().where('at','<',TS.fromMillis(Date.now()-31*864e5)).limit(10).get();
       for(const x of old.docs){ const ps=await x.ref.collection('parts').get(); const b=db.batch(); ps.forEach(y=>b.delete(y.ref)); b.delete(x.ref); await b.commit() } }catch(e){ ST.bakErr=e.code||e.message||'שגיאה'; console.warn('backup',e.code||e.message) } }
   async function restore(id){ const m=await baks().doc(id).get(); let s=''; for(let i=0;i<m.data().parts;i++) s+=(await baks().doc(id).collection('parts').doc(String(i)).get()).data().j; const R=JSON.parse(s);
     await backup('restore'); const a=flat(D), b=flat(R); Object.keys(a).forEach(k=>{ if(!(k in b)) put(D,k,undefined) }); Object.keys(b).forEach(k=>{ if(a[k]!==b[k]) put(D,k,b[k]) }); APP.changed(); dirty() }
@@ -171,9 +180,37 @@
   /* ---------- חשבון, מצב שמירה וגיבויים ---------- */
   const SAY={load:'טוען…',wait:'ממתין לשמירה',save:'שומר…',ok:'נשמר בענן',off:'אין חיבור. נשמר במחשב',denied:'השמירה בענן נחסמה'};
   const acctBtn=()=>'<span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><i class="'+ST.state+'"></i></span><span class="at">'+(ST.state==='off'||ST.state==='denied'?'לא נשמר בענן':'חשבון')+'</span><span class="sr">, '+SAY[ST.state]+'</span>';
-  async function acctSheet(){ APP.sheet('<h3>חשבון וגיבוי</h3><p class="lead2">מחוברים בתור <bdi>'+H(USER.email)+'</bdi><br>'+SAY[ST.state]+(ST.bakErr?'<br><b style="color:#9A3B2C">הגיבוי האוטומטי האחרון נכשל ('+H(ST.bakErr)+'). שמרו גיבוי ידני.</b>':'')+'</p><div id="bk"><p class="lead2">טוען את רשימת הגיבויים…</p></div><div class="acts"><button class="btn" data-acct="file">הורדת גיבוי למחשב</button><button class="btn s" data-acct="pass">החלפת סיסמה</button><button class="btn s" data-acct="out">יציאה</button></div>');
+  async function acctSheet(){ if(!mgr()){ APP.sheet('<h3>חשבון</h3><p class="lead2">מחוברים בתור <bdi>'+H(USER.email)+'</bdi> · מכירות<br>'+SAY[ST.state]+'</p><div class="acts"><button class="btn s" data-acct="pass">החלפת סיסמה</button><button class="btn s" data-acct="out">יציאה</button></div>'); return }
+    APP.sheet('<h3>חשבון וגיבוי</h3><p class="lead2">מחוברים בתור <bdi>'+H(USER.email)+'</bdi><br>'+SAY[ST.state]+(ST.bakErr?'<br><b style="color:#9A3B2C">הגיבוי האוטומטי האחרון נכשל ('+H(ST.bakErr)+'). שמרו גיבוי ידני.</b>':'')+'</p><div id="bk"><p class="lead2">טוען את רשימת הגיבויים…</p></div><div class="acts"><button class="btn" data-acct="team">עובדים והרשאות</button><button class="btn s" data-acct="file">הורדת גיבוי למחשב</button><button class="btn s" data-acct="pass">החלפת סיסמה</button><button class="btn s" data-acct="out">יציאה</button></div>');
     let h='<p class="lead2">אין חיבור, אי אפשר להציג גיבויים כרגע.</p>'; try{ const s=await baks().orderBy('at','desc').limit(40).get({source:'server'}); h=s.empty?'<p class="lead2">הגיבוי הראשון ייווצר אחרי שיהיו לידים.</p>':'<p class="lead2">הגיבוי המוצלח האחרון: '+(()=>{ const t=new Date(ms(s.docs[0].data().at)); return t.toLocaleDateString('he-IL')+' '+two(t.getHours())+':'+two(t.getMinutes()) })()+'. גיבוי אוטומטי כל יום, נשמר 30 יום.</p><ul class="bkl">'+s.docs.map(x=>{ const d=x.data(), t=new Date(ms(d.at)); return '<li><span>'+t.toLocaleDateString('he-IL')+' '+two(t.getHours())+':'+two(t.getMinutes())+' · '+(+d.leads||0)+' לידים'+(d.why==='restore'?' · לפני שחזור':'')+'</span><button class="btn s" data-acct="ask" data-id="'+H(x.id)+'">שחזור</button></li>' }).join('')+'</ul>' }catch(e){}
     const b=document.getElementById('bk'); if(b) b.innerHTML=h }
+  /* ---------- עובדים והרשאות (מנהל בלבד, וגם השרת אוכף) ---------- */
+  const users=()=>db.collection('users'), RN={manager:'מנהל',sales:'מכירות'};
+  const TEAM={ async list(){ const s=await users().where('venue','==',VID).get({source:'server'}); return s.docs.map(x=>Object.assign({uid:x.id},x.data())) },
+    /* חשבון חדש נוצר דרך חיבור נפרד, כדי שהמנהל יישאר מחובר. הסיסמה אקראית ואף אחד לא רואה אותה: העובד בוחר סיסמה מהקישור שבמייל */
+    async add(name,mail,role){ mail=mail.toLowerCase(); const a=firebase.initializeApp(CFG,'mk'+Date.now()), au=a.auth(); try{ if(CFG.emu) au.useEmulator('http://127.0.0.1:9099',{disableWarnings:true}); await au.setPersistence('none'); const u=(await au.createUserWithEmailAndPassword(mail,rid())).user;
+        try{ await users().doc(u.uid).set({venue:VID,role,name,mail,off:false,at:now()}) }catch(e){ await u.delete().catch(()=>{}); throw e } await au.signOut() }finally{ a.delete().catch(()=>{}) } },
+    link(mail){ auth.languageCode='he'; return auth.sendPasswordResetEmail(mail) }, set:(uid,o)=>users().doc(uid).update(o) };
+  const TERR={'auth/email-already-in-use':'כבר יש חשבון עם המייל הזה. צריך מייל אחר.','auth/invalid-email':'כתובת המייל לא תקינה.','auth/network-request-failed':'אין חיבור לאינטרנט. נסו שוב.','permission-denied':'רק מנהל יכול לשנות הרשאות.','auth/operation-not-allowed':'פתיחת חשבונות חדשים חסומה בהגדרות המערכת. פנו אלינו.','auth/admin-restricted-operation':'פתיחת חשבונות חדשים חסומה בהגדרות המערכת. פנו אלינו.'};
+  let TL=[];
+  async function teamSheet(){ if(!mgr()) return; APP.sheet('<h3>עובדים והרשאות</h3><p class="lead2">טוען…</p>'); try{ TL=await TEAM.list() }catch(e){ APP.sheet('<h3>עובדים והרשאות</h3><p class="lead2">לא הצלחנו לטעון את הרשימה. בדקו חיבור ונסו שוב.</p><div class="acts"><button class="btn s" data-close>סגירה</button></div>'); return }
+    TL.sort((a,b)=>(b.uid===USER.uid)-(a.uid===USER.uid)||(!!a.off-!!b.off)||String(a.name||a.mail).localeCompare(String(b.name||b.mail),'he'));
+    APP.sheet('<h3>עובדים והרשאות</h3><p class="lead2"><b>מנהל</b> רואה הכול. <b>מכירות</b> לא רואה את עמוד הכספים, הוצאות, עלויות, רווח וגיבויים. את המחיר והתשלומים של כל זוג הוא כן רואה.</p>'+TL.map(u=>{ const me=u.uid===USER.uid, r=roleOf(u); return '<div class="row" style="flex-wrap:wrap"><div class="tx"><b>'+H(u.name||(me?'החשבון שלכם':'חשבון בלי שם'))+(me&&u.name?' (אתם)':'')+'</b><small><bdi>'+H(u.mail||(me?USER.email:'המייל יופיע אחרי הכניסה הבאה'))+'</bdi></small></div><span class="tag '+(u.off?'b':r==='sales'?'w':'')+'">'+(u.off?'חסום':RN[r])+'</span>'+(me?'':'<button class="btn s" data-acct="tedit" data-id="'+H(u.uid)+'">שינוי</button>')+'</div>' }).join('')+
+      '<div class="acts"><button class="btn" data-acct="tnew">הוספת עובד</button><button class="btn s" data-close>סגירה</button></div><p class="lead2" style="margin-top:14px">כמה אנשים נכנסים עם אותו חשבון? פתחו לכל אחד כניסה משלו, ואז החליפו את הסיסמה של החשבון המשותף. עד אז הוא נשאר מנהל.</p>') }
+  const roleSel=r=>'<label class="fld"><span>תפקיד</span><select id="tm_r">'+['sales','manager'].map(k=>'<option value="'+k+'"'+(k===r?' selected':'')+'>'+RN[k]+'</option>').join('')+'</select></label>';
+  const teamNew=()=>APP.sheet('<h3>הוספת עובד</h3><p class="lead2">העובד יקבל מייל עם קישור לבחירת סיסמה.</p><label class="fld"><span>שם *</span><input id="tm_n" maxlength="60"></label><label class="fld"><span>מייל *</span><input id="tm_m" type="email" dir="ltr" autocomplete="off"></label>'+roleSel('sales')+'<small class="ferr" id="tm_e" role="alert"></small><div class="acts"><button class="btn" data-acct="tadd">פתיחת חשבון ושליחת מייל</button><button class="btn s" data-acct="team">חזרה</button></div>');
+  const teamEdit=u=>APP.sheet('<h3>'+H(u.name||u.mail||'חשבון')+'</h3><p class="lead2"><bdi>'+H(u.mail||'')+'</bdi></p>'+(u.off?'<p class="lead2">החשבון חסום ואין לו גישה לנתונים.</p>':roleSel(roleOf(u)))+'<small class="ferr" id="tm_e" role="alert"></small><div class="acts">'+(u.off?'<button class="btn" data-acct="ton" data-id="'+H(u.uid)+'">ביטול החסימה</button>':'<button class="btn" data-acct="trole" data-id="'+H(u.uid)+'">שמירה</button><button class="btn d" data-acct="toff" data-id="'+H(u.uid)+'">חסימת הגישה</button>')+(u.mail&&!u.off?'<button class="btn s" data-acct="tlink" data-id="'+H(u.uid)+'">שליחת קישור לסיסמה</button>':'')+'<button class="btn s" data-acct="team">חזרה</button></div>');
+  async function teamAct(a,t){ const $=i=>document.getElementById(i), u=TL.find(x=>x.uid===t.dataset.id), err=x=>{ t.disabled=false; const e=$('tm_e'), s=TERR[x&&x.code]||'זה לא הצליח. בדקו חיבור ונסו שוב.'; if(e) e.textContent=s; else APP.toast(s) }; if(!mgr()) return;
+    if(a==='team') return teamSheet(); if(a==='tnew') return teamNew(); if(a==='tedit') return u&&teamEdit(u);
+    if(a==='tadd'){ const n=$('tm_n').value.trim(), m=$('tm_m').value.trim(), r=$('tm_r').value; if(!n||!/^\S+@\S+\.\S+$/.test(m)){ $('tm_e').textContent='צריך שם ומייל תקין.'; return } t.disabled=true; $('tm_e').textContent='';
+      try{ await TEAM.add(n,m,r) }catch(x){ return err(x) } let sent=true; try{ await TEAM.link(m) }catch(x){ sent=false } APP.toast(sent?'✓ החשבון נפתח, והמייל נשלח':'החשבון נפתח, אבל המייל לא נשלח. אפשר לשלוח שוב מהכפתור "שינוי"'); return teamSheet() }
+    if(!u) return; t.disabled=true; try{ if(a==='trole') await TEAM.set(u.uid,{role:$('tm_r').value}); else if(a==='toff') await TEAM.set(u.uid,{off:true}); else if(a==='ton') await TEAM.set(u.uid,{off:false,role:roleOf(u)}); else if(a==='tlink') await TEAM.link(u.mail) }catch(x){ return err(x) }
+    APP.toast(a==='tlink'?'✓ המייל נשלח':a==='toff'?'✓ הגישה נחסמה':'✓ נשמר'); teamSheet() }
+  /* המנהל שינה לי תפקיד או חסם אותי: המשרד נטען מחדש, ומה שאסור לראות נמחק מהמחשב */
+  function watchMe(){ users().doc(USER.uid).onSnapshot({includeMetadataChanges:true},async s=>{ if(!D||s.metadata.fromCache||s.metadata.hasPendingWrites||!s.exists) return; const x=s.data();
+      if(x.off||x.venue!==VID){ D=null; await wipe(); await auth.signOut(); location.reload(); return }
+      if(roleOf(x)!==ROLE){ try{ await push() }catch(e){} D=null; location.reload(); return }
+      if(!x.mail&&USER.email) users().doc(USER.uid).update({mail:USER.email}).catch(()=>{}) },()=>{}) }
   /* שני עובדים שינו את אותו שדה: מציגים את שתי הגרסאות. הגרסה של המחשב הזה נשמרה, ואפשר להחזיר את השנייה */
   let CONF_SHOWN=[];
   /* לא מחליפים חלונית פתוחה (אולי יש בה עריכה שלא נשמרה), ולא מאבדים התנגשויות: מציגים עד 8 והשאר נשארות בתור */
@@ -188,7 +225,7 @@
       if(c.del==='mine'){ if(!arr.some(x=>x&&('#'+x.id)===key)) arr.push(c.item) } else { const i=arr.findIndex(x=>x&&('#'+x.id)===key); if(i>=0) arr.splice(i,1) } }
     else { const o=c.p.slice(0,-1).reduce(step,rec); if(!o) return; o[c.p[c.p.length-1]]=c.theirs }
     t.disabled=true; t.textContent='הוחזרה'; APP.changed(); dirty() });
-  document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-acct]'); if(!t||!D) return; const a=t.dataset.acct, id=t.dataset.id;
+  document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-acct]'); if(!t||!D) return; const a=t.dataset.acct, id=t.dataset.id; if(/^t(eam|new|add|edit|role|off|on|link)$/.test(a)){ teamAct(a,t); return } if(!mgr()&&/^(file|ask|do)$/.test(a)) return;
     if(a==='open') acctSheet(); else if(a==='out') logout(); else if(a==='force') logout(true);
     else if(a==='pass'){ try{ auth.languageCode='he'; await auth.sendPasswordResetEmail(USER.email); APP.toast('נשלח אליכם מייל עם קישור להחלפת סיסמה') }catch(x){ APP.toast(ERR[x.code]||'השליחה לא הצליחה') } }
     else if(a==='file'){ const c=JSON.parse(JSON.stringify(D)); delete c._t; const l=document.createElement('a'); l.href=URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'})); l.download='backup-'+dayId(new Date())+'.json'; l.click(); setTimeout(()=>URL.revokeObjectURL(l.href),5000); APP.toast('✓ הקובץ ירד. יש בו פרטי לקוחות, שמרו אותו במקום בטוח') }
@@ -199,17 +236,19 @@
   async function office(app){ APP=app; gate('<p>טוען…</p>'); USER=await userReady; let msg='';
     for(;;){ if(!USER) USER=await login(msg); gate('<p>טוען את נתוני האולם…</p>');
       const L=await kv('readonly',s=>s.get('office')); const mine=L&&L.uid===USER.uid?L:null; let off=false;
-      try{ await venueId() }catch(e){ off=true; if(mine) VID=mine.vid }
-      if(!VID){ if(!off) await auth.signOut(); USER=off?USER:null; msg=off?'':'החשבון הזה עוד לא מחובר לאולם. פנו אלינו.'; if(off){ gate('<h1>אין חיבור</h1><p>בדקו את האינטרנט ונסו שוב.</p><button class="btn pri" onclick="location.reload()">ניסיון נוסף</button>'); return } continue }
+      try{ await venueId() }catch(e){ off=true; if(mine){ VID=mine.vid; ROLE=mine.role||'manager' } }
+      if(!VID){ if(BLOCKED) await wipe(); if(!off) await auth.signOut(); USER=off?USER:null; msg=off?'':BLOCKED?'הגישה של החשבון הזה נחסמה. פנו למנהל האולם.':'החשבון הזה עוד לא מחובר לאולם. פנו אלינו.'; if(off){ gate('<h1>אין חיבור</h1><p>בדקו את האינטרנט ונסו שוב.</p><button class="btn pri" onclick="location.reload()">ניסיון נוסף</button>'); return } continue }
       let old=null; try{ old=JSON.parse(lg('officeData4')||'null') }catch(e){}
-      if(mine&&mine.vid===VID){ D=old&&lg('cloudUid')===USER.uid&&(old._t||0)>(mine.D._t||0)?old:mine.D; ST.base=mine.base; ST.last=mine.last; old=null } else { D=EMPTY(); if(lg('cloudUid')) old=null }
+      if(mine&&mine.vid===VID){ D=old&&lg('cloudUid')===USER.uid&&(old._t||0)>(mine.D._t||0)?old:mine.D; ST.base=mine.base; ST.last=mine.last; ST.lastF=mine.lastF||0; ST.mig=mine.mig||0; old=null } else { D=EMPTY(); if(lg('cloudUid')) old=null }
+      if(!mgr()){ noFin(D); noFin(old); FINK.forEach(k=>{ delete ST.base[k] }); ST.lastF=0; ST.mig=0; ld('officeData4') }
+      else if(!ST.mig&&!off) try{ await Promise.race([migrate(),new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),8000))]); const f=flat(D); FINK.forEach(k=>{ if(f[k]===ST.base[k]) delete D[k.slice(1)]; delete ST.base[k] }); ST.mig=1 }catch(e){ console.warn('migrate',e.code||e.message) }
       ls('cloudUid',USER.uid);
       const p=pull(); p.catch(()=>{}); if(mine) await Promise.race([p.catch(()=>{}),new Promise(r=>setTimeout(r,4000))]); else try{ await Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),25000))]) }catch(e){ ld('cloudUid'); gate('<h1>לא הצלחנו לטעון את הנתונים</h1><p>בדקו את האינטרנט ונסו שוב.</p><button class="btn pri" onclick="location.reload()">ניסיון נוסף</button>'); return }
-      if(!mine&&!ST.last){ const w=await pick(old&&old.leads&&old.leads.length?old:null); const s=w==='local'?old:w==='demo'?APP.seed():EMPTY(); const f=flat(s); Object.keys(f).forEach(k=>put(D,k,f[k])) }
+      if(!mine&&!ST.last){ const w=await pick(old&&old.leads&&old.leads.length?old:null); const s=w==='local'?old:w==='demo'?APP.seed():EMPTY(); if(!mgr()) noFin(s); const f=flat(s); Object.keys(f).forEach(k=>put(D,k,f[k])) }
       else if(old){ /* היו כאן נתונים מלפני ההתחברות: לא נזרקים */ await kv('readwrite',s=>s.put(old,'before-login-'+Date.now())) }
       break }
     const b=document.createElement('button'); b.id='acct'; b.type='button'; b.dataset.acct='open'; b.innerHTML=acctBtn(); document.querySelector('aside').appendChild(b);
-    document.getElementById('gate').remove(); APP.start(D); dirty(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300+Math.random()*3000) });
+    document.getElementById('gate').remove(); APP.start(D); dirty(); watchMe(); addEventListener('offline',()=>setState('off')); addEventListener('online',()=>{ clearTimeout(pT); pT=setTimeout(push,300+Math.random()*3000) });
     addEventListener('beforeunload',e=>{ if(D&&(ST.state==='save'||ST.state==='wait')) e.preventDefault() }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&D&&(ST.state==='wait'||ST.state==='off')){ clearTimeout(pT); push() } }); setTimeout(daily,5000); setInterval(()=>{ if(D) daily() },6*3600e3) }
 
   /* ---------- מה שהזוג ממלא באפליקציה: cp/{קוד הזוג} = {j, at}. {x:1} = הקישור הוחלף, והנתונים עברו לקישור החדש ---------- */
@@ -223,5 +262,5 @@
       await db.runTransaction(async t=>{ const n=await t.get(cpr(b)); if(!n.exists) t.set(cpr(b),{j,at:now()}) }); await write(cpr(a),{j:'{"x":1}',at:now()}) }
   };
 
-  window.Cloud={ keep:KEEP, ch:CH, sig:SIG, files:FILES, pics:PICS, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,eq,flat,backup,restore,daily,push} };
+  window.Cloud={ role:()=>ROLE, team:TEAM, keep:KEEP, ch:CH, sig:SIG, files:FILES, pics:PICS, office, dirty, who:()=>USER&&USER.email||'', conf:CONF, claim, st:ST, newId:()=>Date.now()*1000+Math.floor(Math.random()*1000), _:{m3,eq,flat,backup,restore,daily,push} };
 })();

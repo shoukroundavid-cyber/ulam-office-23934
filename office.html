@@ -520,21 +520,21 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612291518"></script>
-<script src="offer.js?v=202612291518"></script>
-<script src="firebase.config.js?v=202612291518"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612291518"></script><script src="cloud.js?v=202612291518"></script>
-<script src="tasting.js?v=202612291518"></script>
-<script src="after.js?v=202612291518"></script>
+<script src="venue.config.js?v=202612292110"></script>
+<script src="offer.js?v=202612292110"></script>
+<script src="firebase.config.js?v=202612292110"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612292110"></script><script src="cloud.js?v=202612292110"></script><script src="finance.js?v=202612292110"></script>
+<script src="tasting.js?v=202612292110"></script>
+<script src="after.js?v=202612292110"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612291518">
+<link rel="stylesheet" href="skin-office.css?v=202612292110">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612291518">
+<link rel="stylesheet" href="skin-lux.css?v=202612292110">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612291518">
-<link rel="stylesheet" href="office-ai.css?v=202612291518">
-<link rel="stylesheet" href="finance.css?v=202612291518">
+<link rel="stylesheet" href="pro.css?v=202612292110">
+<link rel="stylesheet" href="office-ai.css?v=202612292110">
+<link rel="stylesheet" href="finance.css?v=202612292110">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -727,7 +727,7 @@ function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(
 /* ---------- ניווט ---------- */
 function nav(){
   const bg={dash:openMsgs().length,leads:D.leads.filter(l=>l.stage==='new').length,couples:events().filter(l=>l.stage==='closed'&&cState(l).k!=='ok'||(l.ev&&l.ev.tasks.some(tOver))).length}, bgT={dash:'הודעות מזוגות שעוד לא טופלו',leads:'פניות חדשות שעוד לא טופלו',couples:'אירועים שדורשים טיפול'};
-  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['fin','כספים'],['rep','דוחות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('')+'<button class="nv oai-b" data-oai aria-expanded="'+document.body.classList.contains('oai-on')+'"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16v4M17 18h4"/></svg>עוזר AI</button>';
+  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['fin','כספים'],['rep','דוחות']].filter(x=>x[0]!=='fin'||Fin.ok()).map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('')+'<button class="nv oai-b" data-oai aria-expanded="'+document.body.classList.contains('oai-on')+'"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16v4M17 18h4"/></svg>עוזר AI</button>';
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
 
@@ -1997,16 +1997,16 @@ function repView(){ const cur=mKey(T0); if(!repM) repM=cur; const m=repM, S=repM
   const opened=yr.filter(l=>l.q), seen=opened.filter(l=>l.opens&&l.opens.n), inApp=closed().filter(l=>diff(l.date)>=0), app=inApp.filter(l=>l.app==='prep');
   const lostR={}; D.leads.filter(l=>l.stage==='lost'&&leadAt(l)>=+addD(T0,-365)).forEach(l=>{ const k=(l.lost||'לא צוין').slice(0,40); lostR[k]=(lostR[k]||0)+1 }); const lr=Object.entries(lostR).sort((a,b)=>b[1]-a[1]), lmx=Math.max(1,...lr.map(x=>x[1]));
   const dow={}; yr.filter(l=>l.date).forEach(l=>{ const d=pd(l.date).getDay(); dow[d]=(dow[d]||0)+1 }); const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','מוצ״ש'], dmx=Math.max(1,...Object.values(dow));
-  return `<div class="pg rep"><div class="top"><div><h1>דוח חודשי</h1><p class="sub">מה הביא פניות, מה נסגר, וכמה עלה כל אירוע בפרסום.</p></div>
+  return `<div class="pg rep"><div class="top"><div><h1>דוח חודשי</h1><p class="sub">${Fin.ok()?'מה הביא פניות, מה נסגר, וכמה עלה כל אירוע בפרסום.':'מה הביא פניות ומה נסגר.'}</p></div>
    <div class="rp-m noprint"><button class="btn s" data-repm="-1" aria-label="חודש קודם">→</button><b>${mLbl(m)}</b><button class="btn s" data-repm="1" aria-label="חודש הבא" ${m>=cur?'disabled':''}>←</button><button class="btn s" data-repprint>הדפסה</button></div></div>
-  <div class="facts rp-k rp-k6">${kpi('פניות חדשות',S.nw.length,dl(S.nw.length,P.nw.length))}${kpi('סיורים שהתקיימו בחודש',S.tours,dl(S.tours,P.tours))}${kpi('הצעות שנשלחו',S.quotes,dl(S.quotes,P.quotes))}${kpi('אירועים שנסגרו',S.won.length,dl(S.won.length,P.won.length))}${kpi('סכום עסקאות (לפי תאריך סגירה)',money0(S.rev),dl(S.rev,P.rev,1))}${kpi('הוצאות פרסום',S.spend?fmt(S.spend):'לא הוזן',S.spend&&S.won.length?'<small class="rp-d">'+fmt(S.spend/S.won.length)+' לאירוע שנסגר</small>':'')}</div>
-  <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>כדאיות הפרסום: ${mLbl(m)}</h2><button class="btn s" data-repads>עריכת הוצאות הפרסום</button></div>
+  <div class="facts rp-k rp-k6">${kpi('פניות חדשות',S.nw.length,dl(S.nw.length,P.nw.length))}${kpi('סיורים שהתקיימו בחודש',S.tours,dl(S.tours,P.tours))}${kpi('הצעות שנשלחו',S.quotes,dl(S.quotes,P.quotes))}${kpi('אירועים שנסגרו',S.won.length,dl(S.won.length,P.won.length))}${kpi('סכום עסקאות (לפי תאריך סגירה)',money0(S.rev),dl(S.rev,P.rev,1))}${Fin.ok()?kpi('הוצאות פרסום',S.spend?fmt(S.spend):'לא הוזן',S.spend&&S.won.length?'<small class="rp-d">'+fmt(S.spend/S.won.length)+' לאירוע שנסגר</small>':''):''}</div>
+  ${!Fin.ok()?'':`<div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>כדאיות הפרסום: ${mLbl(m)}</h2><button class="btn s" data-repads>עריכת הוצאות הפרסום</button></div>
    <p class="hint" style="margin:0 0 10px">לפי הפניות שנכנסו החודש, גם אם נסגרו אחר כך. "החזר" הוא סכום הסגירות חלקי ההוצאה: "פי 10" אומר שכל שקל בפרסום הביא 10 שקלים באירועים.</p>
    ${best||worst?`<div class="rp-ins">${best?`<div><b>הכי משתלם:</b> ${esc(best.s)}. אירוע שנסגר עלה ${fmt(best.sp/best.won)} בפרסום.</div>`:''}${worst?`<div><b>לבדוק:</b> ${esc(worst.s)}. הוצאתם ${fmt(worst.sp)} ועוד אין סגירות${worst.n?' מ-'+worst.n+' פניות':''}.</div>`:''}</div>`:''}
    ${src.length?`<div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>מקור</th><th>פניות</th><th>נסגרו</th><th>הוצאה</th><th>עלות לאירוע</th><th>החזר</th><th>סכום עסקאות שנסגרו</th><th>עלות לפנייה</th><th>הגיעו לסיור (פניות החודש)</th><th>אחוז סגירה</th></tr>${src.map(row).join('')}
-     <tr class="rp-tot"><td><b>סך הכול</b></td><td>${tot.n}</td><td>${tot.won}</td><td>${tot.sp?fmt(tot.sp):'—'}</td><td>${tot.sp&&tot.won?fmt(tot.sp/tot.won):'—'}</td><td>${roi(tot.rev,tot.sp)}</td><td>${money0(tot.rev)}</td><td>${tot.sp&&tot.n?fmt(tot.sp/tot.n):'—'}</td><td>${tot.tour}</td><td>${pct(tot.won,tot.n)}</td></tr></table></div>`:'<div class="empty">לא נכנסו פניות בחודש הזה.</div>'}</div>
+     <tr class="rp-tot"><td><b>סך הכול</b></td><td>${tot.n}</td><td>${tot.won}</td><td>${tot.sp?fmt(tot.sp):'—'}</td><td>${tot.sp&&tot.won?fmt(tot.sp/tot.won):'—'}</td><td>${roi(tot.rev,tot.sp)}</td><td>${money0(tot.rev)}</td><td>${tot.sp&&tot.n?fmt(tot.sp/tot.n):'—'}</td><td>${tot.tour}</td><td>${pct(tot.won,tot.n)}</td></tr></table></div>`:'<div class="empty">לא נכנסו פניות בחודש הזה.</div>'}</div>`}
   <div class="two" style="margin-top:16px">
-   <div class="card"><div class="sec-h" style="margin-top:0"><h2>שישה חודשים אחרונים</h2></div><div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>חודש</th><th>פניות</th><th>נסגרו</th><th>סכום</th><th>פרסום</th></tr>${tr.map(t=>`<tr${t.m===m?' class="rp-on"':''}><td>${mShort(t.m)}</td><td><span class="rp-bar"><i style="width:${Math.round(t.nw.length/mx*100)}%"></i></span>${t.nw.length}</td><td>${t.won.length}</td><td>${money0(t.rev)}</td><td>${t.spend?fmt(t.spend):'—'}</td></tr>`).join('')}</table></div></div>
+   <div class="card"><div class="sec-h" style="margin-top:0"><h2>שישה חודשים אחרונים</h2></div><div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>חודש</th><th>פניות</th><th>נסגרו</th><th>סכום</th>${Fin.ok()?'<th>פרסום</th>':''}</tr>${tr.map(t=>`<tr${t.m===m?' class="rp-on"':''}><td>${mShort(t.m)}</td><td><span class="rp-bar"><i style="width:${Math.round(t.nw.length/mx*100)}%"></i></span>${t.nw.length}</td><td>${t.won.length}</td><td>${money0(t.rev)}</td>${Fin.ok()?'<td>'+(t.spend?fmt(t.spend):'—')+'</td>':''}</tr>`).join('')}</table></div></div>
    <div class="card"><div class="sec-h" style="margin-top:0"><h2>תפוסה בחודשים הקרובים</h2></div><div style="overflow-x:auto"><table class="tbl rp-t"><tr><th>חודש</th><th>אירועים סגורים מתוך הימים למכירה</th><th>ימי חמישי פנויים</th></tr>${occ.map(o=>`<tr><td>${mShort(o.x)}</td><td><span class="rp-bar"><i style="width:${Math.min(100,Math.round(o.bk/Math.max(1,o.sell)*100))}%"></i></span>${o.bk} מתוך ${o.sell} (${pct(o.bk,o.sell)})</td><td>${o.thu?o.thuF+' מתוך '+o.thu:'—'}</td></tr>`).join('')}</table></div><p class="hint" style="margin:10px 0 0">ימי חמישי פנויים הם התאריכים שכדאי לקדם במבצע.</p></div></div>
   ${recvCard(m)}
   ${revChartCard()}
@@ -2017,7 +2017,7 @@ function repView(){ const cur=mKey(T0); if(!repM) repM=cur; const m=repM, S=repM
    ${kpi('הצעות שהזוג פתח',opened.length?pct(seen.length,opened.length):'—','<small class="rp-d">'+seen.length+' מתוך '+opened.length+'</small>')}${kpi('זוגות באפליקציה',inApp.length?pct(app.length,inApp.length):'—','<small class="rp-d">מהאירועים הקרובים</small>')}</div>
    <div class="two" style="margin-top:14px"><div><h3 class="rp-h">למה לא נסגר</h3>${lr.length?lr.slice(0,6).map(([k,v])=>`<div class="rp-r"><span>${esc(k)}</span><span class="rp-bar"><i style="width:${Math.round(v/lmx*100)}%"></i></span><b>${v}</b></div>`).join(''):'<div class="empty">אין לידים שלא נסגרו.</div>'}</div>
     <div><h3 class="rp-h">באיזה יום מבקשים</h3>${Object.keys(dow).length?[4,3,2,1,0,5,6].filter(d=>dow[d]).map(d=>`<div class="rp-r"><span>${DN[d]}</span><span class="rp-bar"><i style="width:${Math.round(dow[d]/dmx*100)}%"></i></span><b>${dow[d]}</b></div>`).join(''):'<div class="empty">אין עדיין נתונים.</div>'}</div></div></div></div>` }
-function repAds(){ const m=repM, a=(D.ads||{})[m]||{}, names=[...new Set(SRC.concat(Object.keys(a)))].filter(s=>!/פה לאוזן|ביקור ללא תיאום/.test(s)||a[s]);
+function repAds(){ if(!Fin.ok()) return; const m=repM, a=(D.ads||{})[m]||{}, names=[...new Set(SRC.concat(Object.keys(a)))].filter(s=>!/פה לאוזן|ביקור ללא תיאום/.test(s)||a[s]);
   ask('הוצאות פרסום: '+mLbl(m),names.map(s=>({l:s+' (₪)',t:'number',v:a[s]||'',ph:'0'})),v=>{ D.ads=D.ads||{}; const o={}; names.forEach((s,i)=>{ const n=+v[i]; if(n>0) o[s]=Math.round(n) }); D.ads[m]=o; save(); render(); toast('✓ הוצאות הפרסום נשמרו') },{note:'כמה שילמתם החודש על כל ערוץ (אינסטגרם, תערוכה, אתר וכו׳). ריק או 0 = לא שילמתם.'}) }
 let lastHtml='', KEEP=null;
 /* גלילה פנימית (לוח הלידים, טבלאות) והחלון נשארים במקום אחרי ציור מחדש */
@@ -2026,7 +2026,7 @@ const scrollers=()=>[...document.querySelectorAll('#view *')].filter(e=>e.scroll
 function balance(){ document.querySelectorAll('#view .bal').forEach(b=>{ const cs=b._cs||(b._cs=[...b.children]); b.classList.remove('on'); b.replaceChildren(...cs); if(innerWidth<=900||cs.length<2) return;
   const a=document.createElement('div'), z=document.createElement('div'); a.className=z.className='bc'; b.classList.add('on'); b.replaceChildren(a,z); a.append(...cs); const H=cs.map(c=>c.offsetHeight+12); let ha=0,hz=0; cs.forEach((c,i)=>{ if(ha<=hz){ a.append(c); ha+=H[i] } else { z.append(c); hz+=H[i] } }) }) }
 let balT=0; addEventListener('resize',()=>{ clearTimeout(balT); balT=setTimeout(balance,120) });
-function render(bg){ bg=bg===true;
+function render(bg){ bg=bg===true; if(view==='fin'&&!Fin.ok()) view='dash';
   const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
   document.body.dataset.view=view; D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
   const html=view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():view==='rep'?repView():view==='fin'?Fin.view():coupleView();
@@ -2183,7 +2183,7 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
 /* שני מחשבים בגרסאות שונות של המשרד: רק הגרסה החדשה שולחת לזוגות, והישנה מבקשת רענון. אחרת כל אחד מוחק לשני את מה שהוא לא מכיר */
-window.APPV="202612291518"; const AV=+window.APPV||0;
+window.APPV="202612292110"; const AV=+window.APPV||0;
 function oldTab(){ if(document.getElementById('oldtab')) return; const b=document.createElement('div'); b.id='oldtab'; b.setAttribute('role','status'); b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:95;width:max-content;max-width:92vw;box-sizing:border-box;background:#14263d;color:#fff;font:500 .9rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)'; b.innerHTML='<span>יש גרסה חדשה של המשרד. צריך לרענן את הדף.</span><button class="btn s" type="button">רענון</button>'; b.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(b) }
 /* עד הגרסה הזו "הפעלה" החליפה את הקוד בלי להודיע לטלפון שכבר היה מחובר מההצעה, והוא נשאר בלי עדכונים. מוצאים את הקוד הקודם לפי ההצעה עצמה ומעבירים אותו פעם אחת. אחרי החלפת קישור יזומה לא מעבירים */
 function revive(l){ if(l.mvOk||l.app!=='prep'||l.stage!=='closed'||!/^[a-z0-9]{8}$/.test(l.cid||'')||!l.q||!l.q.sentAt) return; l.mvOk=1;
@@ -2221,8 +2221,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612291518"></script>
-<script src="finance.js?v=202612291518"></script>
-<script src="office-ai.js?v=202612291518"></script>
+<script src="pro-office.js?v=202612292110"></script>
+<script src="office-ai.js?v=202612292110"></script>
 </body>
 </html>
