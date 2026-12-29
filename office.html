@@ -520,19 +520,20 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612272211"></script>
-<script src="offer.js?v=202612272211"></script>
-<script src="firebase.config.js?v=202612272211"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612272211"></script><script src="cloud.js?v=202612272211"></script>
-<script src="tasting.js?v=202612272211"></script>
-<script src="after.js?v=202612272211"></script>
+<script src="venue.config.js?v=202612291406"></script>
+<script src="offer.js?v=202612291406"></script>
+<script src="firebase.config.js?v=202612291406"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612291406"></script><script src="cloud.js?v=202612291406"></script>
+<script src="tasting.js?v=202612291406"></script>
+<script src="after.js?v=202612291406"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612272211">
+<link rel="stylesheet" href="skin-office.css?v=202612291406">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612272211">
+<link rel="stylesheet" href="skin-lux.css?v=202612291406">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612272211">
+<link rel="stylesheet" href="pro.css?v=202612291406">
+<link rel="stylesheet" href="office-ai.css?v=202612291406">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -721,7 +722,7 @@ function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(
 /* ---------- ניווט ---------- */
 function nav(){
   const bg={dash:openMsgs().length,leads:D.leads.filter(l=>l.stage==='new').length,couples:events().filter(l=>l.stage==='closed'&&cState(l).k!=='ok'||(l.ev&&l.ev.tasks.some(tOver))).length}, bgT={dash:'הודעות מזוגות שעוד לא טופלו',leads:'פניות חדשות שעוד לא טופלו',couples:'אירועים שדורשים טיפול'};
-  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['rep','דוחות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('');
+  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['rep','דוחות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('')+'<button class="nv oai-b" data-oai aria-expanded="'+document.body.classList.contains('oai-on')+'"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16v4M17 18h4"/></svg>עוזר AI</button>';
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
 
@@ -781,9 +782,10 @@ function chatSheet(id){ const l=lead(id); if(!l) return; CHAT=l.id; CHATSIG=chat
   const b=$('chatLog'); if(b) b.scrollTop=b.scrollHeight; const t=$('chatT'); if(t&&innerWidth>900) t.focus() }
 /* הודעה חדשה בזמן שהצ׳אט פתוח: מתעדכנות רק הבועות, ומה שכבר הוקלד נשאר */
 function chatTick(){ const b=CHAT&&$('chatLog'); if(!b) return; const l=lead(CHAT); if(!l) return; const s=chatSig(l); if(s===CHATSIG) return; CHATSIG=s; b.innerHTML=bubbles(l); b.scrollTop=b.scrollHeight; const t=$('chatTools'); if(t) t.innerHTML=chatTools(l) }
+/* הודעה מהאולם לזוג: אותה דרך מהצ׳אט ומהעוזר */
+function chatPut(l,t){ l.msgs=l.msgs||[]; l.msgs.push({id:'v'+uid(),t:t.slice(0,600),at:Date.now(),v:1,by:(VENUE.contact&&VENUE.contact.name)||'האולם',done:1}); l.msgs.forEach(m=>{ m.done=1 }); touch(l,'תשובה לזוג: '+t.slice(0,80)); save(); try{ venueTick() }catch(e){} }
 function chatSend(id){ const l=lead(id), i=$('chatT'), t=((i||{}).value||'').trim(); if(!l||!i) return; if(!t){ i.focus(); return }
-  l.msgs=l.msgs||[]; l.msgs.push({id:'v'+uid(),t:t.slice(0,600),at:Date.now(),v:1,by:(VENUE.contact&&VENUE.contact.name)||'האולם',done:1}); l.msgs.forEach(m=>{ m.done=1 });
-  touch(l,'תשובה לזוג: '+t.slice(0,80)); i.value=''; window._sheetSnap=sheetState(); save(); render(); chatTick(); i.focus(); try{ venueTick() }catch(e){} }
+  chatPut(l,t); i.value=''; window._sheetSnap=sheetState(); render(); chatTick(); i.focus() }
 /* ===== לוח בקרה "הילה" ===== */
 let RNG=6;
 const HM=['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
@@ -1861,13 +1863,13 @@ function bkRender(){
   const k=BK.date, date=k?pd(k):null;
   $('bk_slots').innerHTML = !k?'': date.getDay()===6?'<div class="empty">אין סיורים בשבת.</div>':`<div class="fld"><span>שעות ב-${fdl(k)}</span><div class="stg" style="flex-wrap:wrap">${tourCfg().slots.map(tm=>{ const s=slotInfo(k,tm,BK.tour), ok=s.k==='free'; return `<button class="${BK.time===tm?'on':''}" ${ok?`data-bkslot="${tm}"`:'disabled style="opacity:.35;cursor:default"'}>${tm}${s.k==='booked'?' · תפוס':s.k==='closed'?' · '+esc(s.why):s.k==='past'?' · עבר':''}</button>` }).join('')}</div></div>`;
 }
+/* סיור חדש, או t = סיור קיים שמשנים לו מועד */
+function tourPut(l,date,time,note,t){ if(t) Object.assign(t,{lead:l.id,date,time,note}); else { t={id:newId('tid'),lead:l.id,date,time,note,done:0}; D.tours.push(t) }
+  if(l.stage==='new') l.stage='tour'; l.next={txt:'סיור באולם: '+tourWhen(t),due:t.date,tour:t.id}; touch(l,'נקבע סיור: '+tourWhen(t)); save(); return t }
 function bkSave(){
   const l=lead(BK.lead); if(!l||!BK.date||!BK.time){ toast('בחרו זוג, יום ושעה'); return }
   if(slotInfo(BK.date,BK.time,BK.tour).k!=='free'){ toast('הזמן הזה כבר לא פנוי'); return }
-  const note=$('bk_n').value.trim(); let t;
-  if(BK.tour){ t=D.tours.find(x=>x.id===BK.tour); t.lead=BK.lead; t.date=BK.date; t.time=BK.time; t.note=note } else { t={id:newId('tid'),lead:BK.lead,date:BK.date,time:BK.time,note,done:0}; D.tours.push(t) }
-  if(l.stage==='new') l.stage='tour';
-  l.next={txt:'סיור באולם: '+tourWhen(t),due:t.date,tour:t.id}; touch(l,'נקבע סיור: '+tourWhen(t)); save(); render();
+  const t=tourPut(l,BK.date,BK.time,$('bk_n').value.trim(),BK.tour?D.tours.find(x=>x.id===BK.tour):null); render();
   sheet(`<h3>הסיור נקבע</h3><p class="lead2">${esc(l.names)} · ${tourWhen(t)}</p><div class="note" style="margin-top:0">${esc(tourMsg(l,t))}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,tourMsg(l,t))}">שליחת אישור בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
 }
 /* תוצאת סיור: נשמרת כעובדה, לא נמחקת. רק "התקיים" נספר כהגעה בדוחות */
@@ -2176,7 +2178,7 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
 /* שני מחשבים בגרסאות שונות של המשרד: רק הגרסה החדשה שולחת לזוגות, והישנה מבקשת רענון. אחרת כל אחד מוחק לשני את מה שהוא לא מכיר */
-window.APPV="202612272211"; const AV=+window.APPV||0;
+window.APPV="202612291406"; const AV=+window.APPV||0;
 function oldTab(){ if(document.getElementById('oldtab')) return; const b=document.createElement('div'); b.id='oldtab'; b.setAttribute('role','status'); b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:95;width:max-content;max-width:92vw;box-sizing:border-box;background:#14263d;color:#fff;font:500 .9rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)'; b.innerHTML='<span>יש גרסה חדשה של המשרד. צריך לרענן את הדף.</span><button class="btn s" type="button">רענון</button>'; b.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(b) }
 /* עד הגרסה הזו "הפעלה" החליפה את הקוד בלי להודיע לטלפון שכבר היה מחובר מההצעה, והוא נשאר בלי עדכונים. מוצאים את הקוד הקודם לפי ההצעה עצמה ומעבירים אותו פעם אחת. אחרי החלפת קישור יזומה לא מעבירים */
 function revive(l){ if(l.mvOk||l.app!=='prep'||l.stage!=='closed'||!/^[a-z0-9]{8}$/.test(l.cid||'')||!l.q||!l.q.sentAt) return; l.mvOk=1;
@@ -2214,6 +2216,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612272211"></script>
+<script src="pro-office.js?v=202612291406"></script>
+<script src="office-ai.js?v=202612291406"></script>
 </body>
 </html>

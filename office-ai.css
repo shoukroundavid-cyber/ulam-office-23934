@@ -1,0 +1,50 @@
+/* עמודת העוזר: ליד המסך במחשב, מעל המסך בטלפון */
+html{--oaw:370px}@media (max-width:1500px){html{--oaw:335px}}
+#oai{position:fixed;top:58px;bottom:0;left:0;width:var(--oaw);z-index:39;display:none;flex-direction:column;background:#fff;border-right:1px solid var(--line);color:var(--ink);font-family:var(--sans)}
+.oai-on #oai{display:flex}
+#oai header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#oai svg,#oaFab svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#oai header b{font-size:1.05rem;font-weight:800}
+#oaNew{margin-inline-start:auto;border:0;background:none;color:var(--muted);font:600 .85rem var(--sans);cursor:pointer;padding:8px}
+#oaX{border:0;background:none;color:var(--muted);font:300 1.6rem/1 var(--sans);cursor:pointer;width:36px;height:36px;border-radius:50%}
+#oaNew:hover,#oaX:hover{background:rgba(35,38,43,.07);border-radius:6px}
+.oa-tag{background:#ECEDEA;color:#4A514E;border-radius:99px;padding:2px 10px;font-size:.76rem;font-weight:700}.oa-tag[hidden]{display:none}
+#oaLog{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.oa-m{max-width:100%;line-height:1.55;font-size:.95rem;overflow-wrap:anywhere}
+.oa-m.me{align-self:flex-start;background:var(--accent-soft);padding:8px 14px;border-radius:12px;max-width:88%}
+.oa-c{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:8px}
+.oa-m>.oa-c:first-child{margin-top:0}
+.oa-c>b{display:block;font-weight:800;font-size:1rem}.oa-c>small{color:var(--muted);font-size:.8rem}
+.oa-c dl{margin:10px 0 0;display:grid;gap:6px}.oa-c dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+.oa-c dt{color:var(--muted);font-size:.87rem}.oa-c dd{margin:0;font-weight:600;font-size:.92rem}
+.oa-w{margin:10px 0 0;padding:8px 10px;background:#FCF3D2;color:#5C4600;border-radius:6px;font-size:.87rem;line-height:1.45}
+.oa-b{display:flex;gap:8px;margin-top:12px}.oa-b .btn{min-height:40px;padding:6px 16px}
+.oa-c.done{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;color:var(--muted)}.oa-c.done b{font-weight:600;font-size:.92rem}
+.oa-ls,#oaChips{display:flex;flex-wrap:wrap;gap:6px}.oa-ls{margin-top:8px}#oaChips{padding:0 16px 10px}
+.oa-l{border:1px solid #CFD2CD;background:#fff;color:var(--accent-deep);border-radius:6px;padding:7px 11px;font:600 .85rem var(--sans);cursor:pointer;text-decoration:none;text-align:start}
+.oa-l:hover{background:var(--accent-soft)}
+#oai button:focus-visible,#oai a:focus-visible,#oaT:focus-visible,#oaFab:focus-visible{outline:3px solid #1F5C4C55;outline-offset:1px}
+#oaF{display:flex;gap:8px;align-items:flex-end;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#oaT{flex:1;min-width:0;resize:none;border:1px solid #B9BFBA;background:#fff;padding:9px 12px;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);max-height:120px}
+#oaF .btn{min-height:44px;padding:8px 16px}
+.oa-d{display:inline-flex;gap:4px;padding:6px 0}.oa-d i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:oad 1s infinite}.oa-d i:nth-child(2){animation-delay:.15s}.oa-d i:nth-child(3){animation-delay:.3s}
+@keyframes oad{0%,60%,100%{opacity:.25}30%{opacity:1}}@media (prefers-reduced-motion:reduce){.oa-d i{animation:none}}
+#oaFab{display:none}
+.nv.oai-b svg{stroke:currentColor}
+/* במסך צר מאוד העמודה מכסה חלק מהמסך ולא מצמצמת אותו */
+@media (min-width:1101px){
+  .oai-on .app>main{margin-left:var(--oaw)!important;margin-right:auto!important;max-width:1280px}
+  .oai-on .sheet{left:var(--oaw)}
+}
+/* כשהעמודה פתוחה נשאר פחות רוחב למסך עצמו */
+@media (min-width:901px) and (max-width:1500px){
+  .oai-on .cols,.oai-on .two,.oai-on .charts{grid-template-columns:minmax(0,1fr)!important}
+  .oai-on .h-kpis{grid-template-columns:1fr 1fr!important}
+}
+@media (max-width:900px){
+  #oai{top:0;width:100%;z-index:49;border:0}
+  .nv.oai-b{display:none}
+  #oaFab{display:flex;align-items:center;gap:6px;position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:38;border:0;border-radius:99px;background:var(--night);color:#fff;font:700 .9rem var(--sans);padding:11px 16px;box-shadow:0 4px 16px rgba(0,0,0,.22);cursor:pointer}
+  #oaFab svg{stroke:#fff}.oai-on #oaFab{display:none}
+}
+@media print{#oai,#oaFab{display:none!important}.app>main{margin:0!important}}
