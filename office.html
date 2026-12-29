@@ -477,6 +477,8 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 
 /* ===== לוח הודעות מהזוגות ===== */
 .h-msgs{margin-top:14px}
+.tell{width:100%;box-sizing:border-box;font:inherit;line-height:1.6;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;resize:vertical}
+.c-ac button.c-msg{all:unset;cursor:pointer}.c-ac button.c-msg:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .h-ml{display:grid;gap:8px;max-height:340px;overflow-y:auto}
 .h-msg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--glass-strong);border:1px solid rgba(20,38,61,.08)}
 .h-msg .tx{cursor:pointer;min-width:0}
@@ -520,21 +522,21 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612292110"></script>
-<script src="offer.js?v=202612292110"></script>
-<script src="firebase.config.js?v=202612292110"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612292110"></script><script src="cloud.js?v=202612292110"></script><script src="finance.js?v=202612292110"></script>
-<script src="tasting.js?v=202612292110"></script>
-<script src="after.js?v=202612292110"></script>
+<script src="venue.config.js?v=202612292132"></script>
+<script src="offer.js?v=202612292132"></script>
+<script src="firebase.config.js?v=202612292132"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612292132"></script><script src="cloud.js?v=202612292132"></script><script src="finance.js?v=202612292132"></script>
+<script src="tasting.js?v=202612292132"></script>
+<script src="after.js?v=202612292132"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612292110">
+<link rel="stylesheet" href="skin-office.css?v=202612292132">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612292110">
+<link rel="stylesheet" href="skin-lux.css?v=202612292132">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612292110">
-<link rel="stylesheet" href="office-ai.css?v=202612292110">
-<link rel="stylesheet" href="finance.css?v=202612292110">
+<link rel="stylesheet" href="pro.css?v=202612292132">
+<link rel="stylesheet" href="office-ai.css?v=202612292132">
+<link rel="stylesheet" href="finance.css?v=202612292132">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -665,6 +667,16 @@ function venuePub(l){ return CoupleSync.pub(ensureCid(l),{s:'closed',from:'venue
 function activate(id){ const l=lead(id); l.app='prep'; l.appAt=Date.now(); initProg(l); l.pubAt=Date.now(); venuePub(l); if(!window.Cloud) try{ CoupleSync.set('closed') }catch(e){} save() }
 const finalDue=l=>dk(addD(pd(l.date),-10));
 const waLink=(l,txt)=>'https://wa.me/'+waPhone(l.phone)+'?text='+encodeURIComponent(txt);
+/* עדכון לזוג: מי שמחובר לאפליקציה מקבל אותו שם (בשיחה, ועם התראה לטלפון אם הפעיל). סגרו אירוע ועוד לא חוברו: קודם מחברים אותם. וואטסאפ רק לליד שעוד לא סגר, כי אין לו אפליקציה */
+const needApp=l=>l.stage==='closed'&&!canChat(l);
+const tellBtn=(l,txt,label,cls,st)=>canChat(l)?`<button class="${cls||'btn s'}"${st?` style="${st}"`:''} data-tell="${l.id}" data-tx="${esc(txt)}">${label}</button>`:needApp(l)?`<button class="${cls||'btn s'}"${st?` style="${st}"`:''} data-invite="${l.id}">חיבור לאפליקציה</button>`:`<a class="${cls||'btn s'}"${st?` style="${st}"`:''} target="_blank" rel="noopener" data-close href="${waLink(l,txt)}">${label} בוואטסאפ</a>`;
+function tellSheet(id,txt){ const l=lead(id); if(!l||!canChat(l)) return; const p=l.prog||{};
+  sheet(`<h3>הודעה ל${esc(l.names)}</h3><p class="lead2">${l.ackd||p.synced?'ההודעה תופיע אצלם באפליקציה, בשיחה עם האולם. מי שהפעיל התראות יקבל גם התראה לטלפון.':'שימו לב: הזוג עוד לא פתחו את האפליקציה, ולכן יראו את ההודעה רק כשיפתחו אותה.'}${p.active&&p.synced?' נכנסו לאחרונה '+ago(p.active)+'.':''}</p>
+   <textarea id="tellT" class="tell" rows="5" maxlength="600" aria-label="ההודעה לזוג">${esc(txt)}</textarea>
+   <div class="acts"><button class="btn" data-tellgo="${l.id}">שליחה לאפליקציה</button><button class="btn s" data-close>ביטול</button></div>`) }
+/* לא מסמן הודעות פתוחות של הזוג כנענו: תזכורת היא לא תשובה */
+function tellGo(id){ const l=lead(id), i=$('tellT'), t=((i||{}).value||'').trim(); if(!l||!i) return; if(!t){ i.focus(); return } if(!canChat(l)){ toast('הזוג כבר לא מחובר לאפליקציה'); return }
+  (l.msgs=l.msgs||[]).push({id:'v'+uid(),t:t.slice(0,600),at:Date.now(),v:1,by:(VENUE.contact&&VENUE.contact.name)||'האולם',done:1}); touch(l,'הודעה לזוג באפליקציה: '+t.slice(0,80)); save(); try{ venueTick() }catch(e){} window._sheetSnap=sheetState(); closeSheet(); render(); toast('✓ נשלח לאפליקציה של הזוג') }
 const waPhone=p=>'972'+String(p).replace(/\D/g,'').replace(/^0/,'');
 function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2400) }
 function sheet(html){ clearTimeout(window._sct); const was=$('sheet').classList.contains('on'); if(!was){ const a=document.activeElement; window._ret=(a&&a!==document.body&&!$('sheet').contains(a))?a:window._ret||null } $('sheet').classList.remove('closing'); $('box').innerHTML='<button class="sx" data-close aria-label="סגירה">×</button>'+html; $('sheet').classList.add('on'); window._sheetSnap=sheetState(); window._escOnce=0 }
@@ -783,7 +795,7 @@ function chatSheet(id){ const l=lead(id); if(!l) return; CHAT=l.id; CHATSIG=chat
    <div class="chat-l" id="chatLog" aria-live="polite">${bubbles(l)||'<div class="empty big"><b>עוד לא התחלתם לדבר</b>מה שתכתבו כאן יופיע אצל הזוג באפליקציה.</div>'}</div>
    <div class="chat-t" id="chatTools">${chatTools(l)}</div>
    ${canChat(l)?`<div class="chat-w"><textarea id="chatT" rows="2" maxlength="600" placeholder="כתיבת תשובה" aria-label="תשובה ל${esc(l.names)}"></textarea><button class="btn h-dark" data-chatsend="${l.id}">שליחה</button></div><small class="hint">התשובה מופיעה לזוג באפליקציה, בתוך כמה שניות.</small>`
-   :`<p class="hint">${l.app==='prep'?'':'הזוג עוד לא מחובר לאפליקציה, ולכן אי אפשר לענות כאן.'} <a target="_blank" rel="noopener" href="${waLink(l,'היי '+l.names+', ')}">לכתוב בוואטסאפ</a></p>`}</div>`);
+   :`<p class="hint">${l.app==='prep'?'':'הזוג עוד לא מחובר לאפליקציה, ולכן אי אפשר לענות כאן.'} ${needApp(l)?`<button class="link" data-invite="${l.id}">חיבור הזוג לאפליקציה</button>`:`<a target="_blank" rel="noopener" href="${waLink(l,'היי '+l.names+', ')}">לכתוב בוואטסאפ</a>`}</p>`}</div>`);
   const b=$('chatLog'); if(b) b.scrollTop=b.scrollHeight; const t=$('chatT'); if(t&&innerWidth>900) t.focus() }
 /* הודעה חדשה בזמן שהצ׳אט פתוח: מתעדכנות רק הבועות, ומה שכבר הוקלד נשאר */
 function chatTick(){ const b=CHAT&&$('chatLog'); if(!b) return; const l=lead(CHAT); if(!l) return; const s=chatSig(l); if(s===CHATSIG) return; CHATSIG=s; b.innerHTML=bubbles(l); b.scrollTop=b.scrollHeight; const t=$('chatTools'); if(t) t.innerHTML=chatTools(l) }
@@ -894,7 +906,7 @@ function leadRow(l){ const d=leadDue(l), stale=!['closed','lost'].includes(l.sta
     <td class="c-to">${l.q?fmt(l.q.total):'—'}</td>
     <td class="c-nx">${l.next&&l.stage!=='closed'&&l.stage!=='lost'?`<span class="${d<0?'late':d===0?'today':''}">${esc(l.next.txt)}</span><small>${fds(l.next.due)}</small>`:'—'}</td>
     <td class="c-ls ${stale?'late':''}">${lastAgoTxt(l)}</td>
-    <td class="c-ac">${l.phone?`<a href="tel:${esc(l.phone)}">חיוג</a><a target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}">וואטסאפ</a>`:''}</td></tr>`; }
+    <td class="c-ac">${l.phone?`<a href="tel:${esc(l.phone)}">חיוג</a>${canChat(l)?`<button class="c-msg" data-chat="${l.id}">הודעה</button>`:needApp(l)?`<button class="c-msg" data-invite="${l.id}">חיבור לאפליקציה</button>`:`<a target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}">וואטסאפ</a>`}`:''}</td></tr>`; }
 function leadList(f){
   const tabs=[['all','כל הפעילים'],['care','דורשים טיפול'],...COLS.map(c=>[c,COLNAME[c]]),['lost','לא נסגרו']];
   const base=D.leads.filter(l=>f(l)&&(!lsrc||l.src===lsrc)&&(!lmon||monKey(l)===lmon));
@@ -972,7 +984,7 @@ function openLead(id){
    <label class="fld"><span>הערה חדשה</span><input id="f_note" placeholder="מה סוכם בשיחה?"></label>
    ${l.notes.slice(0,NOTE_ALL.has('n'+l.id)?999:3).map(n=>`<div class="note"><small>${ago(n.ts)}</small>${esc(n.t)}</div>`).join('')}${l.notes.length>3?`<button class="btn s" style="margin-top:6px" data-showall="n${l.id}">${NOTE_ALL.has('n'+l.id)?'צמצום':'הצג הכול ('+l.notes.length+')'}</button>`:''}
    <div class="acts"><button class="btn" data-savelead="${l.id}">שמירה</button>
-    <a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}">וואטסאפ</a>
+    <a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a>${canChat(l)?`<button class="btn s" data-chat="${l.id}">הודעה באפליקציה</button>`:needApp(l)?`<button class="btn s" data-invite="${l.id}">חיבור לאפליקציה</button>`:`<a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}">וואטסאפ</a>`}
     ${l.stage!=='closed'&&l.stage!=='lost'?`<button class="btn s" data-bklead="${l.id}">קביעת סיור</button>`:''}
     ${l.stage==='closed'?`<button class="btn s" data-couple="${l.id}">פתיחת תיק זוג</button>`:''}
     ${l.date&&l.stage!=='closed'&&l.stage!=='lost'?(l.hold?`<button class="btn s" data-hold="${l.id}|7">הארכת שמירה ל-7 ימים</button>`:`<button class="btn s" data-hold="${l.id}|7">שמירת התאריך ל-7 ימים</button>`):''}
@@ -1510,6 +1522,7 @@ async function esCreate(l){ if(ES_BUSY) return; const f=ctFile(l), n=+$('es_n').
   catch(e){ if(b){ b.disabled=false; b.textContent='שליחה לחתימה' } const x=$('es_e'); if(x) x.textContent=e&&e.code==='permission-denied'?'אין הרשאה. התחברו מחדש ונסו שוב.':'השליחה לא הצליחה, והזוג לא קיבל כלום. בדקו את האינטרנט ונסו שוב.' }
   ES_BUSY=false }
 function esShare(l){ const s=l.ev.contract.esig, u=signLink(s.id), msg='שלום '+l.names+', מצורף החוזה מ'+(VENUE.name||'האולם')+' לחתימה. פותחים, קוראים וחותמים באצבע'+(s.n>1?' (שניכם, אחד אחרי השני)':'')+': '+u;
+  if(canChat(l)){ sheet(`<h3>החוזה מחכה לחתימה באפליקציה</h3><p class="lead2">החוזה כבר נמצא אצל ${esc(l.names)} באפליקציה. כשהם חותמים, תראו את זה כאן.</p><div class="acts">${tellBtn(l,'היי '+l.names+', החוזה מ'+(VENUE.name||'האולם')+' מחכה לחתימה שלכם כאן באפליקציה. פותחים, קוראים וחותמים באצבע'+(s.n>1?' (שניכם, אחד אחרי השני)':'')+'.','שליחת תזכורת','btn')}<button class="btn s" data-copy="${esc(u)}">העתקת הקישור לחתימה</button><button class="btn s" data-close>סגירה</button></div>`); return }
   sheet(`<h3>החוזה מוכן לחתימה</h3><p class="lead2">שלחו לזוג את הקישור. כשהם חותמים, תראו את זה כאן.</p>
    <label class="fld"><span>הקישור לחתימה</span><input readonly value="${esc(u)}" onclick="this.select()"></label>
    <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${waPhone(l.phone)}?text=${encodeURIComponent(msg)}">שליחה בוואטסאפ</a><button class="btn s" data-copy="${esc(u)}">העתקת הקישור</button><button class="btn s" data-close>סגירה</button></div>`) }
@@ -1823,7 +1836,7 @@ let tourMode='week';
 const tourToggle=()=>`<div class="fl" style="margin:0"><button class="${tourMode==='today'?'on':''}" data-tmode="today">היום והשבוע</button><button class="${tourMode==='week'?'on':''}" data-tmode="week">לוח זמינות</button></div>`;
 function toursToday(){ const me=(VENUE.contact&&VENUE.contact.name)||'צוות המכירות';
   const td=D.tours.filter(t=>!t.done&&t.date===dk(T0)).sort((a,b)=>a.time<b.time?-1:1), wk=upcomingTours().filter(t=>t.date!==dk(T0)&&diff(t.date)<=6);
-  const row=t=>{ const l=lead(t.lead); if(!l) return ''; return `<div class="row" style="flex-wrap:wrap"><b style="font:300 1.6rem var(--serif);min-width:72px">${t.time}</b><div class="tx"><b>${esc(l.names)}</b><small>${esc(t.note||'סיור באולם')} · מקבל אותם: ${esc(me)}</small><small style="display:block">להכין: ${l.q?'ההצעה מוכנה ('+fmt(l.q.total)+')':'ליצור הצעה לפני הסיור'} · תאריך מבוקש: ${l.date?fds(l.date)+' ('+(canUse(l,l.date).ok?'פנוי':'לא פנוי')+')':'לא צוין'}</small></div><a class="btn s" style="padding:7px 14px" target="_blank" rel="noopener" href="${waLink(l,tourMsg(l,t))}">פתיחת הודעה בוואטסאפ</a><button class="btn s" style="padding:7px 14px" data-tourdone="${t.id}">תוצאת סיור</button></div>` };
+  const row=t=>{ const l=lead(t.lead); if(!l) return ''; return `<div class="row" style="flex-wrap:wrap"><b style="font:300 1.6rem var(--serif);min-width:72px">${t.time}</b><div class="tx"><b>${esc(l.names)}</b><small>${esc(t.note||'סיור באולם')} · מקבל אותם: ${esc(me)}</small><small style="display:block">להכין: ${l.q?'ההצעה מוכנה ('+fmt(l.q.total)+')':'ליצור הצעה לפני הסיור'} · תאריך מבוקש: ${l.date?fds(l.date)+' ('+(canUse(l,l.date).ok?'פנוי':'לא פנוי')+')':'לא צוין'}</small></div>${tellBtn(l,tourMsg(l,t),'שליחת הודעה','btn s','padding:7px 14px')}<button class="btn s" style="padding:7px 14px" data-tourdone="${t.id}">תוצאת סיור</button></div>` };
   return `<div class="pg"><div class="top"><div><h1>סיורים</h1><p class="sub">מי מגיע היום ומה צריך להכין.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tourToggle()}<button class="btn s" data-th>שעות סיורים</button><button class="btn" data-bk="">+ קביעת סיור</button></div></div>
   <div class="card"><div class="sec-h" style="margin-top:0"><h2>היום</h2><small>${td.length} סיורים</small></div>${td.map(row).join('')||'<div class="empty">אין סיורים היום.</div>'}</div>
   <div class="card" style="margin-top:16px"><div class="sec-h" style="margin-top:0"><h2>בשבוע הקרוב</h2><small>${wk.length}</small></div>${wk.map(t=>{ const l=lead(t.lead); return l?`<div class="row" data-tour="${t.id}" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b>${esc(l.names)}</b><small>${tourWhen(t)}${t.note?' · '+esc(t.note):''}</small></div><span class="tag">${stgName(l)}</span></div>`:'' }).join('')||'<div class="empty">אין סיורים נוספים השבוע.</div>'}</div></div>`;
@@ -1875,7 +1888,7 @@ function bkSave(){
   const l=lead(BK.lead); if(!l||!BK.date||!BK.time){ toast('בחרו זוג, יום ושעה'); return }
   if(slotInfo(BK.date,BK.time,BK.tour).k!=='free'){ toast('הזמן הזה כבר לא פנוי'); return }
   const t=tourPut(l,BK.date,BK.time,$('bk_n').value.trim(),BK.tour?D.tours.find(x=>x.id===BK.tour):null); render();
-  sheet(`<h3>הסיור נקבע</h3><p class="lead2">${esc(l.names)} · ${tourWhen(t)}</p><div class="note" style="margin-top:0">${esc(tourMsg(l,t))}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,tourMsg(l,t))}">שליחת אישור בוואטסאפ</a><button class="btn s" data-close>סגירה</button></div>`);
+  sheet(`<h3>הסיור נקבע</h3><p class="lead2">${esc(l.names)} · ${tourWhen(t)}</p><div class="note" style="margin-top:0">${esc(tourMsg(l,t))}</div><div class="acts">${tellBtn(l,tourMsg(l,t),'שליחת אישור','btn')}<button class="btn s" data-close>סגירה</button></div>`);
 }
 /* תוצאת סיור: נשמרת כעובדה, לא נמחקת. רק "התקיים" נספר כהגעה בדוחות */
 /* מנקה רק את התזכורת שמקושרת לסיור הזה, לא צעד אחר */
@@ -1890,7 +1903,7 @@ function tourResult(x,l){ const hasNext=l.next&&l.next.txt&&l.next.txt.indexOf('
 function openTour(id){
   const t=D.tours.find(x=>x.id===id); if(!t) return; const l=lead(t.lead); if(!l){ toast('הליד של הסיור הזה לא נמצא'); return }
   sheet(`<h3>סיור: ${esc(l.names)}</h3><p class="lead2">${tourWhen(t)}${t.note?' · '+esc(t.note):''} · ${STG[l.stage]}</p>
-   <div class="acts"><a class="btn" target="_blank" rel="noopener" data-close href="${waLink(l,'תזכורת: '+tourMsg(l,t))}">תזכורת בוואטסאפ</a><a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a></div>
+   <div class="acts">${tellBtn(l,'תזכורת: '+tourMsg(l,t),'תזכורת','btn')}<a class="btn s" href="tel:${esc(l.phone)}">התקשרות</a></div>
    <div class="acts"><button class="btn g" data-tourdone="${t.id}">תוצאת סיור</button><button class="btn s" data-tourmove="${t.id}">שינוי מועד</button><button class="btn d" data-tourdel="${t.id}">ביטול סיור</button></div>
    <div class="acts"><button class="btn s" data-open="${l.id}">פתיחת פרטי הליד</button></div>`);
 }
@@ -2099,12 +2112,16 @@ document.addEventListener('click',e=>{
   const jn=t.closest('[data-join]'); if(jn){ activate(+jn.dataset.join); render(); toast('✓ הזוג הצטרפו. האפליקציה פעילה אצלם'); return }
   const sn=t.closest('[data-sent]'); if(sn){ const l=lead(+sn.dataset.sent); if(l.app!=='prep'){ l.app='invited'; l.appAt=Date.now(); save() } closeSheet(); render(); toast('סומן שההזמנה נשלחה'); return }
   const rm=t.closest('[data-remind]'); if(rm){ const l=lead(+rm.dataset.remind), u=l.prog.urgent[0]||'להמשיך בהכנות'; const msg='היי '+l.names+', כדאי '+u+' בקרוב. רוצים שנציג לכם את הספקים של '+VENUE.name+'?';
+    if(canChat(l)){ tellSheet(l.id,msg); return }
     sheet(`<h3>תזכורת ל${esc(l.names)}</h3><p class="lead2">זו ההודעה שתישלח. אפשר לשלוח בוואטסאפ ולערוך שם.</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
   const sg=t.closest('[data-sug]'); if(sg){ const l=lead(+sg.dataset.sug); const HV=(VENUE.vendors||{}).hall||['des','bar'], cats=((VENUE.vendors||{}).categories||[]).filter(c=>HV.includes(c.id)&&c.list&&c.list.length);
-    sheet(`<h3>הצעת ספק ל${esc(l.names)}</h3><p class="lead2">בחרו ספק של האולם. הזוג יקבל הודעה, ויחליט בעצמו.</p>${cats.map(c=>c.list.map(v=>`<div class="row"><span class="tag">${esc(c.name||c.id)}</span><div class="tx"><b>${esc(v.name)}</b><small>₪ ${v.lo/1000}–${v.hi/1000}K</small></div><a class="btn s" style="padding:7px 14px" target="_blank" rel="noopener" data-close href="${waLink(l,'היי '+l.names+', ממליצים על '+v.name+' ('+(c.name||c.id)+') של '+VENUE.name+'. אפשר לראות פרטים ולסגור דרך האפליקציה.')}">שליחה</a></div>`).join('')).join('')||'<div class="empty">אין ספקים בהגדרות האולם.</div>'}<div class="acts"><button class="btn s" data-close>סגירה</button></div>`); return }
+    sheet(`<h3>הצעת ספק ל${esc(l.names)}</h3><p class="lead2">בחרו ספק של האולם. הזוג יקבל הודעה, ויחליט בעצמו.</p>${cats.map(c=>c.list.map(v=>`<div class="row"><span class="tag">${esc(c.name||c.id)}</span><div class="tx"><b>${esc(v.name)}</b><small>₪ ${v.lo/1000}–${v.hi/1000}K</small></div>${tellBtn(l,'היי '+l.names+', ממליצים על '+v.name+' ('+(c.name||c.id)+') של '+VENUE.name+'. אפשר לראות פרטים ולסגור דרך האפליקציה.','שליחה','btn s','padding:7px 14px')}</div>`).join('')).join('')||'<div class="empty">אין ספקים בהגדרות האולם.</div>'}<div class="acts"><button class="btn s" data-close>סגירה</button></div>`); return }
   const rq=t.closest('[data-reqfinal]'); if(rq){ const l=lead(+rq.dataset.reqfinal), d=diff(finalDue(l)); if(l.app==='prep'){ l.askFinal=Date.now(); hist(l,'נשלחה בקשה לכמות סופית לאפליקציה'); save(); toast('✓ הבקשה נשלחה לאפליקציה של הזוג') } const msg='היי '+l.names+', '+(d<0?'עבר המועד':'בעוד '+d+' ימים')+' צריך למסור לאולם את מספר המוזמנים הסופי. אפשר לעדכן באפליקציה או לענות כאן.';
+    if(canChat(l)){ render(); return }
     sheet(`<h3>בקשת מספר סופי</h3><p class="lead2">${l.app==='prep'?'הבקשה כבר הופיעה באפליקציה של '+esc(l.names)+'. אם רוצים, אפשר לשלוח גם בוואטסאפ:':esc(l.names)}</p><div class="note" style="margin-top:0">${esc(msg)}</div><div class="acts"><a class="btn" target="_blank" rel="noopener" href="${waLink(l,msg)}" data-close>שליחה בוואטסאפ</a><button class="btn s" data-close>ביטול</button></div>`); return }
   const sf=t.closest('[data-setfinal]'); if(sf){ const l=lead(+sf.dataset.setfinal); l.prog.final=l.prog.rsvp.yes||l.guests; if(l.ev){ l.ev.guests.final=l.prog.final; syncTasks(l) } touch(l,'התקבל מספר סופי: '+l.prog.final); save(); render(); toast('✓ התקבל מספר סופי: '+l.prog.final); return }
+  const tl=t.closest('[data-tell]'); if(tl){ tellSheet(+tl.dataset.tell,tl.dataset.tx); return }
+  const tg=t.closest('[data-tellgo]'); if(tg){ tellGo(+tg.dataset.tellgo); return }
   const cs=t.closest('[data-chatsend]'); if(cs){ chatSend(+cs.dataset.chatsend); return }
   if(t.closest('[data-chatall]')){ chatAllSheet(); return }
   const mo=t.closest('[data-chat]'); if(mo){ chatSheet(+mo.dataset.chat); return }
@@ -2183,7 +2200,7 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
 /* שני מחשבים בגרסאות שונות של המשרד: רק הגרסה החדשה שולחת לזוגות, והישנה מבקשת רענון. אחרת כל אחד מוחק לשני את מה שהוא לא מכיר */
-window.APPV="202612292110"; const AV=+window.APPV||0;
+window.APPV="202612292132"; const AV=+window.APPV||0;
 function oldTab(){ if(document.getElementById('oldtab')) return; const b=document.createElement('div'); b.id='oldtab'; b.setAttribute('role','status'); b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:95;width:max-content;max-width:92vw;box-sizing:border-box;background:#14263d;color:#fff;font:500 .9rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)'; b.innerHTML='<span>יש גרסה חדשה של המשרד. צריך לרענן את הדף.</span><button class="btn s" type="button">רענון</button>'; b.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(b) }
 /* עד הגרסה הזו "הפעלה" החליפה את הקוד בלי להודיע לטלפון שכבר היה מחובר מההצעה, והוא נשאר בלי עדכונים. מוצאים את הקוד הקודם לפי ההצעה עצמה ומעבירים אותו פעם אחת. אחרי החלפת קישור יזומה לא מעבירים */
 function revive(l){ if(l.mvOk||l.app!=='prep'||l.stage!=='closed'||!/^[a-z0-9]{8}$/.test(l.cid||'')||!l.q||!l.q.sentAt) return; l.mvOk=1;
@@ -2221,7 +2238,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612292110"></script>
-<script src="office-ai.js?v=202612292110"></script>
+<script src="pro-office.js?v=202612292132"></script>
+<script src="office-ai.js?v=202612292132"></script>
 </body>
 </html>

@@ -44,6 +44,8 @@
   const evs=()=>closed().filter(l=>l.date>=dk(T0));
 
   /* ---------- קישורים ---------- */
+  /* למי שמחובר לאפליקציה: שליחה לשם. לאחרים: וואטסאפ */
+  const TL=(l,txt,n)=>canChat(l)?{t:n+' באפליקציה',a:'data-tell="'+l.id+'" data-tx="'+esc(txt)+'"'}:needApp(l)?{t:'חיבור לאפליקציה',a:'data-invite="'+l.id+'"'}:{t:n+' בוואטסאפ',h:waLink(l,txt)};
   const L={ couple:l=>({t:l.stage==='closed'?'לתיק של '+l.names:'לליד '+l.names,a:(l.stage==='closed'||l.ev?'data-couple':'data-open')+'="'+l.id+'"'}), day:k=>({t:'ליומן, '+fds(k),a:'data-oaday="'+k+'"'}), v:(v,t)=>({t,a:'data-oago="'+v+'"'}), chat:l=>({t:'מענה ל'+l.names,a:'data-chat="'+l.id+'"'}) };
   const say=(t,links,more)=>Object.assign({t:Array.isArray(t)?t.filter(Boolean).join('\n'):t,links:(links||[]).slice(0,4)},more), n1=(n,o,m)=>n===1?o:n+' '+m;
   const top=(a,f,n)=>a.slice(0,n||6).map(f).concat(a.length>(n||6)?['ועוד '+(a.length-(n||6))+'.']:[]);
@@ -67,13 +69,13 @@
     tour:{ n:'קביעת סיור',ok:'קביעת הסיור',need:['lead','date','time'],
       check(a,l){ if(!live(l)) return {e:'סיור קובעים רק לליד פעיל. '+(l.stage==='closed'?'ל'+l.names+' כבר יש אירוע סגור, אפשר להוסיף להם משימה עם תאריך.':'הליד של '+l.names+' מסומן "לא נסגר".')}; const s=slotInfo(a.date,a.time); if(s.k!=='free') return busyAt(a,s);
         const x=D.tours.find(t=>t.lead===l.id&&!t.done&&t.date>=dk(T0)); return {r:[['זוג',l.names],['מתי',fdl(a.date)+' בשעה '+a.time],a.text&&['הערה',a.text]],w:x?'כבר קבוע להם סיור '+tourWhen(x)+'. זה יהיה סיור נוסף.':''} },
-      run(a,l){ const t=tourPut(l,a.date,a.time,(a.text||'').slice(0,200)); return say('הסיור נקבע: '+l.names+', '+tourWhen(t)+'.',[{t:'שליחת אישור בוואטסאפ',h:waLink(l,tourMsg(l,t))},L.v('tours','לסיורים')]) } },
+      run(a,l){ const t=tourPut(l,a.date,a.time,(a.text||'').slice(0,200)); return say('הסיור נקבע: '+l.names+', '+tourWhen(t)+'.',[TL(l,tourMsg(l,t),'שליחת אישור'),L.v('tours','לסיורים')]) } },
     tour_move:{ n:'שינוי מועד סיור',ok:'שינוי המועד',need:['lead','date','time'],
       check(a,l){ const t=nextTour(l); if(!t) return {e:'לא מצאתי סיור עתידי של '+l.names+'.'}; const s=slotInfo(a.date,a.time,t.id); if(s.k!=='free') return busyAt(a,s); return {r:[['זוג',l.names],['היה',tourWhen(t)],['יהיה',fdl(a.date)+' בשעה '+a.time]]} },
-      run(a,l){ const t=nextTour(l); tourPut(l,a.date,a.time,t.note,t); return say('הסיור של '+l.names+' עבר ל'+tourWhen(t)+'.',[{t:'עדכון בוואטסאפ',h:waLink(l,tourMsg(l,t))},L.v('tours','לסיורים')]) } },
+      run(a,l){ const t=nextTour(l); tourPut(l,a.date,a.time,t.note,t); return say('הסיור של '+l.names+' עבר ל'+tourWhen(t)+'.',[TL(l,tourMsg(l,t),'עדכון'),L.v('tours','לסיורים')]) } },
     tour_cancel:{ n:'ביטול סיור',ok:'ביטול הסיור',need:['lead'],
       check(a,l){ const t=nextTour(l); return t?{r:[['זוג',l.names],['סיור',tourWhen(t)]],w:'הזוג לא מקבל הודעה אוטומטית.'}:{e:'לא מצאתי סיור עתידי של '+l.names+'.'} },
-      run(a,l){ const t=nextTour(l), w=tourWhen(t); t.done=1; t.res='בוטל'; t.resAt=Date.now(); clearTourNext(l,t); hist(l,'תוצאת הסיור: בוטל'); touch(l,'בוטל סיור: '+w); save(); return say('הסיור של '+l.names+' ('+w+') בוטל.',[{t:'עדכון בוואטסאפ',h:waLink(l,'היי '+l.names+', הסיור שלנו '+w+' בוטל. נשמח לתאם מועד חדש.')}]) } },
+      run(a,l){ const t=nextTour(l), w=tourWhen(t); t.done=1; t.res='בוטל'; t.resAt=Date.now(); clearTourNext(l,t); hist(l,'תוצאת הסיור: בוטל'); touch(l,'בוטל סיור: '+w); save(); return say('הסיור של '+l.names+' ('+w+') בוטל.',[TL(l,'היי '+l.names+', הסיור שלנו '+w+' בוטל. נשמח לתאם מועד חדש.','עדכון')]) } },
     lead:{ n:'ליד חדש',ok:'הוספת הליד',need:['names'],
       check(a){ const p=normPh(a.phone); if(p&&!/^0\d{8,9}$/.test(p)) return {e:'מספר הטלפון '+a.phone+' לא נראה תקין. כתבו שוב עם מספר ישראלי, למשל 050-1234567.'}; if(a.date&&past(a.date)) return {e:'התאריך '+fdl(a.date)+' כבר עבר.'}; const d=p&&D.leads.find(x=>normPh(x.phone)===p);
         return {r:[['שם',a.names],['טלפון',p||'לא צוין'],['תאריך מבוקש',a.date?fdl(a.date)+(D.cal[a.date]?' (לא פנוי)':' (פנוי)'):'לא צוין'],['מוזמנים',a.guests||'לא צוין'],['מאיפה הגיעו',a.src||'לא צוין']],w:d?'המספר הזה כבר אצל '+d.names+' ('+stgName(d)+'). אישור ייצור ליד נוסף.':''} },
@@ -89,7 +91,7 @@
       run(a,l){ const k=findTask(l,a.text); k.status='done'; k.at=Date.now(); k.proof=k.proof||'סומן דרך העוזר'; hist(l,'הושלמה משימה: '+k.n); syncTasks(l); save(); return say('סימנתי כהושלמה: '+k.n+'.',[L.couple(l)]) } },
     note:{ n:'הוספת הערה',ok:'שמירת ההערה',need:['lead','text'], check:(a,l)=>({r:[['זוג',l.names],['הערה',a.text]]}), run(a,l){ touch(l,a.text.slice(0,600)); save(); return say('ההערה נשמרה אצל '+l.names+'.',[L.couple(l)]) } },
     message:{ n:'הודעה לזוג באפליקציה',ok:'שליחה לזוג',need:['lead','text'],
-      check(a,l){ return canChat(l)?{r:[['אל',l.names],['הודעה',a.text]],w:'הזוג יקבל את ההודעה מיד, ואי אפשר לבטל אחרי השליחה.'+(chatOpen(l).length?' ההודעות הפתוחות שלהם יסומנו כנענו.':'')}:{e:l.names+' עוד לא מחוברים לאפליקציה. אפשר לכתוב להם בוואטסאפ.',l:[{t:'פתיחה בוואטסאפ',h:waLink(l,a.text)}]} },
+      check(a,l){ return canChat(l)?{r:[['אל',l.names],['הודעה',a.text]],w:'הזוג יקבל את ההודעה מיד, ואי אפשר לבטל אחרי השליחה.'+(chatOpen(l).length?' ההודעות הפתוחות שלהם יסומנו כנענו.':'')}:{e:l.names+' עוד לא מחוברים לאפליקציה.'+(needApp(l)?' אחרי החיבור אפשר לשלוח להם הודעות שם.':' אפשר לכתוב להם בוואטסאפ.'),l:[needApp(l)?{t:'חיבור לאפליקציה',a:'data-invite="'+l.id+'"'}:{t:'פתיחה בוואטסאפ',h:waLink(l,a.text)}]} },
       run(a,l){ chatPut(l,a.text); return say('ההודעה נשלחה ל'+l.names+'.',[{t:'לשיחה',a:'data-chat="'+l.id+'"'}]) } },
     /* כסף וטעימות: רק פותחים את הטופס הרגיל, ממולא. השמירה נעשית שם */
     payment:{ n:'רישום תשלום',form:1,need:['lead'],
