@@ -1,0 +1,40 @@
+/* עמוד הכספים במשרד */
+.fin .fn-ks{margin-bottom:4px}
+.fn-k{text-align:start;font:inherit;color:inherit;cursor:pointer}
+.fn-k:hover{border-color:var(--accent)}
+.fn-k em{font-style:normal;font-weight:600}
+.fn-neg{color:#A2321F!important}
+.fn-stack{display:grid;gap:12px}
+.kv .fn-tot{border-top:2px solid var(--ink)}
+.kv .fn-tot span,.kv .fn-tot b{color:var(--ink);font-weight:800;font-size:1.05rem}
+.kv small{font-size:.8rem}
+.fn-w{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:6px;background:#FCEBB0;color:#4D3A00;font-size:.9rem}
+.fn-w .link{color:#4D3A00;font-weight:700}
+.fn-ft{margin:16px 0 0}
+.fn-sc{overflow-x:auto}
+/* גרף */
+.fn-lg{display:flex;gap:16px;font-size:.85rem;color:var(--ink)}.fn-lg span{display:inline-flex;align-items:center;gap:6px}
+.fn-lg i{width:10px;height:10px;border-radius:2px}
+.fin i.a{background:#007F5F}.fin i.b{background:#C9790A}
+.fn-ch{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:4px;min-width:560px;padding-top:4px}
+.fn-ch button{position:relative;border:0;background:none;font:inherit;color:var(--muted);cursor:pointer;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.fn-ch button:hover{background:#F2F4F2}.fn-ch button.on{background:var(--accent-soft);color:var(--ink);font-weight:700}
+.fn-b{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:152px;width:100%;border-bottom:1px solid #CFD2CD}
+.fn-b i{width:14px;border-radius:4px 4px 0 0}
+.fn-ch .fut .fn-b i{opacity:.55}
+.fn-ch small{margin-top:6px;font-size:.8rem;line-height:1.3;min-height:2.6em}
+.fn-tip{position:absolute;top:4px;inset-inline-start:50%;transform:translateX(50%);z-index:3;display:none;background:var(--night);color:#fff;font:500 .8rem/1.5 var(--sans);padding:8px 12px;border-radius:6px;white-space:nowrap;text-align:start;pointer-events:none}
+.fn-ch button:hover .fn-tip,.fn-ch button:focus-visible .fn-tip{display:block}
+.fn-ch button:nth-child(-n+2) .fn-tip{inset-inline-start:0;transform:none}.fn-ch button:nth-child(n+11) .fn-tip{inset-inline-start:auto;inset-inline-end:0;transform:none}
+/* טבלאות ושורות */
+.fn-t td,.fn-t th{white-space:nowrap}.fn-t th{font-size:.82rem}.fn-t td:last-child,.fn-k b,.kv b,.fn-a{font-variant-numeric:tabular-nums}
+.fn-t tr[role=button]{cursor:pointer}.fn-t tr[role=button]:hover td{background:#F2F4F2}
+.fn-by{display:flex;flex-wrap:wrap;gap:8px 32px;margin-bottom:10px}.fn-by small{display:block;color:var(--muted);font-size:.82rem}.fn-by b{font-size:1.1rem}
+.fin .row[role=button],.fn-d .tx{cursor:pointer}
+.fn-d{flex-wrap:wrap}.fn-ac{display:flex;gap:8px}.fn-ac .btn{padding:7px 14px;font-size:.85rem;display:inline-flex;align-items:center}
+.bal .fn-ac{flex-basis:100%}
+@media (max-width:700px){.fn-ac{flex-basis:100%}.fn-ac .btn{flex:1;justify-content:center;min-height:44px}.fin .rp-m{width:100%}.fin .rp-m b{flex:1;min-width:0}}
+@media (min-width:901px) and (max-width:1330px){aside .nv{padding:8px 7px!important;gap:7px!important}}
+@media (min-width:901px) and (max-width:1023px){aside .nv svg{display:none}}
+@media (max-width:380px){.nv{padding:6px 2px!important}}
+@media print{.fn-ac,.fn-w .link{display:none}.fin .card{break-inside:avoid}}

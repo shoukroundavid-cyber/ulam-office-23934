@@ -520,20 +520,21 @@ body:not([data-view="dash"]) .gs input{background:rgba(255,255,255,.9)}
 .lr-acts .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px}
 @media (max-width:900px){.lr{grid-template-columns:minmax(0,1fr) auto}.lr-next{grid-column:1/-1;grid-row:2}.lr-acts{grid-column:1/-1}.lr-acts .btn{flex:1;justify-content:center}.lboard .col{max-height:60vh}}
 </style>
-<script src="venue.config.js?v=202612291406"></script>
-<script src="offer.js?v=202612291406"></script>
-<script src="firebase.config.js?v=202612291406"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="sync.js?v=202612291406"></script><script src="cloud.js?v=202612291406"></script>
-<script src="tasting.js?v=202612291406"></script>
-<script src="after.js?v=202612291406"></script>
+<script src="venue.config.js?v=202612291518"></script>
+<script src="offer.js?v=202612291518"></script>
+<script src="firebase.config.js?v=202612291518"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="sync.js?v=202612291518"></script><script src="cloud.js?v=202612291518"></script>
+<script src="tasting.js?v=202612291518"></script>
+<script src="after.js?v=202612291518"></script>
 <script src="qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-office.css?v=202612291406">
+<link rel="stylesheet" href="skin-office.css?v=202612291518">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="skin-lux.css?v=202612291406">
+<link rel="stylesheet" href="skin-lux.css?v=202612291518">
 <script>document.documentElement.dataset.c=new URLSearchParams(location.search).get('c')||'petrol'</script>
-<link rel="stylesheet" href="pro.css?v=202612291406">
-<link rel="stylesheet" href="office-ai.css?v=202612291406">
+<link rel="stylesheet" href="pro.css?v=202612291518">
+<link rel="stylesheet" href="office-ai.css?v=202612291518">
+<link rel="stylesheet" href="finance.css?v=202612291518">
 </head>
 <body>
 <div class="app" id="appRoot">
@@ -578,6 +579,7 @@ const IC={
  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
  couples:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
  tours:'<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+ fin:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
 const DEMO=/[?&]demo/.test(location.search)||VENUE.demo===true;
@@ -622,7 +624,10 @@ function seed(){
   const tours=[{id:1,lead:3,date:tdate(2),time:'16:00',note:'רוצים לראות את האולם בערב',done:0},{id:2,lead:1,date:tdate(1),time:'11:30',note:'',done:0},{id:3,lead:2,date:tdate(3),time:'10:00',note:'מגיעים עם ההורים',done:0},{id:4,lead:4,date:dk(addD(T0,-8)),time:'13:00',note:'',done:1}];
   leads.forEach((l,i)=>{ l.at=now-(Math.max(2,(now-l.last)/DAY)+4+i*9)*DAY; if(l.stage==='closed'&&!l.closedAt) l.closedAt=Math.min(now-DAY,l.at+14*DAY) });
   const m0=mKey(T0), ads={}; ads[m0]={'אינסטגרם':2500,'תערוכת חתונות':4000,'אתר':800}; ads[mAdd(m0,-1)]={'אינסטגרם':2200,'אתר':800}; ads[mAdd(m0,-2)]={'אינסטגרם':1800,'תערוכת חתונות':3500};
-  return {leads,cal,nid:id,tours,tid:5,ads};
+  /* הוצאות לדוגמה, לעמוד הכספים */
+  const xd=(n,cat,amt,off,o)=>Object.assign({id:uid(),n,cat,amt,date:dk(addD(T0,off)),ev:0,paid:1},o||{}), y0=mAdd(m0,-6)+'-01';
+  const exps=[xd('שכירות','שכירות וארנונה',14000,0,{date:y0,rep:1}),xd('מנהלת משרד','משכורות',9500,0,{date:y0,rep:1}),xd('חשמל ומים','חשמל, מים וגז',4200,0,{date:y0,rep:1}),xd('תיקון מזגן','תחזוקה וציוד',1800,0),xd('פרחים לחופה','עיצוב ופרחים',3200,30,{ev:leads[6].id,paid:0})];
+  return {leads,cal,nid:id,tours,tid:5,ads,exps,costs:{food:145,bar:28,staff:9000}};
 }
 const newId=k=>window.Cloud?Cloud.newId():D[k]++;
 function load(d){ if(d) D=d; else { try{ D=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){ D=null } if(!D) D=seed() }
@@ -722,7 +727,7 @@ function releaseHold(k){ const c=D.cal[k]; if(c&&c.type==='hold'){ const l=lead(
 /* ---------- ניווט ---------- */
 function nav(){
   const bg={dash:openMsgs().length,leads:D.leads.filter(l=>l.stage==='new').length,couples:events().filter(l=>l.stage==='closed'&&cState(l).k!=='ok'||(l.ev&&l.ev.tasks.some(tOver))).length}, bgT={dash:'הודעות מזוגות שעוד לא טופלו',leads:'פניות חדשות שעוד לא טופלו',couples:'אירועים שדורשים טיפול'};
-  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['rep','דוחות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('')+'<button class="nv oai-b" data-oai aria-expanded="'+document.body.classList.contains('oai-on')+'"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16v4M17 18h4"/></svg>עוזר AI</button>';
+  $('nav').innerHTML=[['dash','לוח בקרה'],['leads','לידים'],['tours','סיורים'],['cal','יומן'],['couples','אירועים'],['fin','כספים'],['rep','דוחות']].map(([k,t])=>`<button class="nv ${view===k||(k==='couples'&&view==='couple')?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${bg[k]?`<span class="bd" title="${bgT[k]}" aria-label="${bg[k]} ${bgT[k]}">${bg[k]}</span>`:''}</button>`).join('')+'<button class="nv oai-b" data-oai aria-expanded="'+document.body.classList.contains('oai-on')+'"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16v4M17 18h4"/></svg>עוזר AI</button>';
 }
 function go(v,id){ view=v; if(v==='couple') coupleId=id; render(); window.scrollTo(0,0) }
 
@@ -2024,7 +2029,7 @@ let balT=0; addEventListener('resize',()=>{ clearTimeout(balT); balT=setTimeout(
 function render(bg){ bg=bg===true;
   const changed=view!==lastView||(view==='couple'&&coupleId!==lastCp); lastView=view; lastCp=coupleId;
   document.body.dataset.view=view; D.leads.forEach(normPay); nav(); $('vn').textContent=VENUE.name;
-  const html=view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():view==='rep'?repView():coupleView();
+  const html=view==='dash'?dashView():view==='leads'?leadsView():view==='cal'?calView():view==='tours'?toursView():view==='couples'?couplesView():view==='rep'?repView():view==='fin'?Fin.view():coupleView();
   if(bg&&!changed&&html===lastHtml){ moveInd($('nav'),'.nv.on','nav'); return } lastHtml=html;
   const keep=changed?null:{y:scrollY,x:scrollX,s:scrollers()}, f=document.activeElement, fq=bg&&f&&f.id==='q'?[f.value,f.selectionStart,f.selectionEnd]:null;
   $('view').innerHTML=html; Tasting.load($('view')); a11y(); balance(); ctThumb();
@@ -2178,7 +2183,7 @@ function syncBanner(){ let b=document.getElementById('syncwarn'); const H=Couple
   if(!bad){ if(b) b.remove(); return } if(!b){ b=document.createElement('div'); b.id='syncwarn'; b.setAttribute('role','status'); document.body.appendChild(b) }
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>העדכונים לאפליקציות של הזוגות לא נשלחים כרגע'+(H.code===429?' (שרת הדמו החינמי הגיע למכסה)':' (אין חיבור)')+'. הכול נשמר, והשליחה תנסה שוב לבד.' }
 /* שני מחשבים בגרסאות שונות של המשרד: רק הגרסה החדשה שולחת לזוגות, והישנה מבקשת רענון. אחרת כל אחד מוחק לשני את מה שהוא לא מכיר */
-window.APPV="202612291406"; const AV=+window.APPV||0;
+window.APPV="202612291518"; const AV=+window.APPV||0;
 function oldTab(){ if(document.getElementById('oldtab')) return; const b=document.createElement('div'); b.id='oldtab'; b.setAttribute('role','status'); b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:95;width:max-content;max-width:92vw;box-sizing:border-box;background:#14263d;color:#fff;font:500 .9rem/1.4 var(--sans);padding:10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)'; b.innerHTML='<span>יש גרסה חדשה של המשרד. צריך לרענן את הדף.</span><button class="btn s" type="button">רענון</button>'; b.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(b) }
 /* עד הגרסה הזו "הפעלה" החליפה את הקוד בלי להודיע לטלפון שכבר היה מחובר מההצעה, והוא נשאר בלי עדכונים. מוצאים את הקוד הקודם לפי ההצעה עצמה ומעבירים אותו פעם אחת. אחרי החלפת קישור יזומה לא מעבירים */
 function revive(l){ if(l.mvOk||l.app!=='prep'||l.stage!=='closed'||!/^[a-z0-9]{8}$/.test(l.cid||'')||!l.q||!l.q.sentAt) return; l.mvOk=1;
@@ -2216,7 +2221,8 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
 addEventListener('resize',()=>{ try{ moveInd($('nav'),'.nv.on','nav') }catch(x){} });
 </script>
 <script>/* תמונות האולם (venue.config.js: photos) */(function(){try{var V=window.VENUE||(window.Offer&&Offer.V)||{},P=V.photos||[];P.slice(0,4).forEach(function(p,i){document.documentElement.style.setProperty('--ph'+i,'url("'+p+'")')})}catch(e){}})();</script>
-<script src="pro-office.js?v=202612291406"></script>
-<script src="office-ai.js?v=202612291406"></script>
+<script src="pro-office.js?v=202612291518"></script>
+<script src="finance.js?v=202612291518"></script>
+<script src="office-ai.js?v=202612291518"></script>
 </body>
 </html>
