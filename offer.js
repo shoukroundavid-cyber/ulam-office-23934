@@ -140,7 +140,7 @@ window.Offer = (function(){
     req.forEach(a=>adj.push(a));
     let paid=0,gift=0; adj.forEach(a=>{ if(a.mode==='paid') paid+=a.value; else gift+=a.value; });
     const total=food+paid, dep=Math.round(total*DEP_PCT/100);
-    const eventD=d, finDate=new Date(d.getTime()-7*864e5);
+    const eventD=d, finDate=new Date(d.getFullYear(),d.getMonth(),d.getDate()-7); /* לפי ימים ולא לפי שעות, כי ביום של מעבר שעון יש 23 שעות */
     return {d,key,cat:c,win,ppBase,kash,ppFinal,minG:c.min,billable,food,adj,paid,gift,total,original:total+gift,dep,fin:total-dep,finDate,
             extraH,dur,eventD,req};
   }

@@ -7,12 +7,15 @@
 (function(){
   const K='coupleStatus', RANK={none:0,proposal:1,approved:2,closed:3}, BASE='https://ulam-sync.ulam-app.workers.dev/', PFX='ulam-';
   let mem='none', role='', cid='', acked=false, sub=null; const cbs=[];
+  /* באתר האמיתי הכול עובר דרך הענן (cloud.js). אם הוא לא נטען, לא פונים לשרת הישן: האולם לא קורא אותו, וההודעה הייתה נעלמת */
+  const web=()=>location.protocol==='https:'||+window.APPV>0;
   try{ cid=localStorage.getItem('coupleCid')||'' }catch(e){}
   let bound=false;
 
   /* האזנה לכמה ערוצים בבת אחת. onMsg(cid, body). מתחבר מחדש לבד, בלי לאבד הודעות. */
   function listen(cids, onMsg){
     if(window.Cloud) return Cloud.ch.listen(cids,onMsg,role==='venue');
+    if(web()) return { close(){}, key:(cids||[]).filter(Boolean).slice().sort().join(',') };
     cids=(cids||[]).filter(Boolean); let ws=null, last='all', closed=false, timer=null, beat=null, heard=0, fails=0; const seen=new Set();
     const got=m=>{ if(!m||m.event!=='message'||seen.has(m.id)) return; seen.add(m.id); if(m.time) last=String(m.time); let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(x){ return } try{ onMsg(String(m.topic||'').slice(PFX.length),b) }catch(x){} };
     const topics=()=>cids.map(c=>PFX+c);
@@ -47,7 +50,7 @@
   function rate(r){ try{ if(r&&+r.at>((JSON.parse(localStorage.getItem('rateV')||'null')||{}).at||0)) localStorage.setItem('rateV',JSON.stringify(r)) }catch(e){} }
 
   /* אומר ל-ulam-push שהאולם שמר משהו, כדי שהזוג יקבל התראה גם כשהאפליקציה סגורה. בלי תוכן: הוא קורא בעצמו מהענן */
-  const poke=c=>{ const F=window.FBCFG; if(F) try{ fetch((F.push||'https://ulam-push.ulam-app.workers.dev')+'/poke',{method:'POST',body:JSON.stringify({cid:c}),keepalive:true}).catch(()=>{}) }catch(e){} };
+  const poke=c=>{ const F=window.FBCFG; if(F) try{ const go=u=>fetch(u+'/poke',{method:'POST',body:JSON.stringify({cid:c}),keepalive:true}); go(F.push||'https://ulam-push.ulam-app.workers.dev').catch(()=>F.push||go('https://ulam-push.ulam-app.workers.dev:8443')).catch(()=>{}) }catch(e){} };
 
   const H={ok:0,fail:0,n:0,code:0};
   const S={
@@ -57,7 +60,10 @@
     cid(){ return cid },
     get(){ try{ return localStorage.getItem(K)||mem }catch(e){ return mem } },
     setLocal(v){ mem=v; try{ localStorage.setItem(K,v) }catch(e){} try{ new BroadcastChannel('couple').postMessage(v) }catch(e){} cbs.forEach(f=>{ try{ f(v) }catch(e){} }) },
-    set(v){ S.setLocal(v); if(cid&&role==='couple') S.pub(cid,{s:v,from:'couple'}) },
+    set(v){ S.setLocal(v); if(cid&&role==='couple'){ if(v==='approved') S.sure('s',{s:v}); else S.pub(cid,{s:v,from:'couple'}) } },
+    /* אישור תפריט, כמות סופית, הושבה ואישור הצעה נשלחים פעם אחת. לכן הם נשמרים בטלפון עד שהענן אישר שהגיעו, ונשלחים שוב גם אחרי סגירת האפליקציה.
+       k = סוג ההודעה. הודעה חדשה מאותו סוג מחליפה את הקודמת */
+    sure(k,b){ const o=boxR(); o[k]={c:cid,b,n:Date.now()+Math.random()}; boxW(o); boxT=0; return (boxBusy?boxBusy.then(flush):flush()).then(()=>!boxR()[k]) },
     setCid(c){ cid=c||''; try{ if(cid) localStorage.setItem('coupleCid',cid); else localStorage.removeItem('coupleCid') }catch(e){} if(sub){ sub.close(); sub=null } acked=false; if(cid) S.start() },
     on(cb){ cbs.push(cb); if(bound) return; bound=true;
       addEventListener('storage',e=>{ if(e.key===K) cbs.forEach(f=>f(e.newValue||'none')) });
@@ -69,6 +75,7 @@
     /* שליחה */
     pub(c,obj){ obj.ts=Date.now(); const done=(ok,code)=>{ if(ok){ H.ok=Date.now(); H.n=0; H.code=0 } else { H.fail=Date.now(); H.n++; H.code=code||0 } return ok };
       if(window.Cloud) return Promise.race([Cloud.ch.pub(c,obj).then(()=>{ if(obj.from==='venue'&&(obj.info||obj.mv||obj.off)) poke(c); return done(true) },e=>done(false,e&&e.code==='permission-denied'?403:0)),new Promise(r=>setTimeout(()=>r(false),20000))]);
+      if(web()) return Promise.resolve(done(false,0));
       const send=o=>fetch(BASE+PFX+c,{method:'POST',body:JSON.stringify(o)});
       try{ return (obj.from==='venue'?venueKey(c).then(vk=>send(Object.assign({},obj,{vk}))):send(obj)).then(r=>done(r.ok,r.status)).catch(()=>done(false,0)) }catch(e){ return Promise.resolve(done(false,0)) } },
     /* בדיקה חד פעמית של ערוץ (למשל בהקלדת קוד הפעלה) */
@@ -76,7 +83,7 @@
     async pubTry(c,obj){ for(let i=0;i<8;i++){ if(i) await new Promise(r=>setTimeout(r,3000*i)); if(await S.pub(c,Object.assign({},obj))) return true } return false },
     /* ההודעות האחרונות של האולם, עד ההצעה או החלפת הקישור, גם אם אחריהן היו מאות הודעות */
     find(c){ return window.Cloud&&Cloud.ch.find?Cloud.ch.find(c):S.fetchMsgs(c) },
-    async fetchMsgs(c){ if(window.Cloud) return Cloud.ch.fetchMsgs(c); const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
+    async fetchMsgs(c){ if(window.Cloud) return Cloud.ch.fetchMsgs(c); if(web()) throw new Error('not loaded'); const r=await fetch(BASE+PFX+c+'/json?poll=1&since=all'); if(!r.ok) throw new Error('http '+r.status); const t=await r.text(); const out=[];
       t.split('\n').forEach(l=>{ if(!l.trim()) return; try{ const m=JSON.parse(l); if(m.event==='message'){ let b={}; try{ b=clean(JSON.parse(m.message))||{} }catch(e){} out.push(b) } }catch(e){} }); return out },
     /* בצד הזוג: האזנה לאולם. כשהאולם מפעיל, האפליקציה עוברת לבד. */
     start(){ if(sub||!cid||role!=='couple') return;
@@ -93,5 +100,14 @@
   };
   /* הזוג חזר לאפליקציה אחרי שהייתה ברקע: מתחברים מחדש, כדי שמה שהאולם שינה בינתיים יופיע מיד */
   let hid=0; document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ hid=Date.now(); return } if(role==='couple'&&cid&&hid&&Date.now()-hid>15000&&window.Cloud&&Cloud.ch.wake) Cloud.ch.wake().catch(()=>{}); hid=0 });
+  let boxBusy=null, boxT=0, boxN=0; const boxR=()=>{ try{ return JSON.parse(localStorage.getItem('outbox')||'{}')||{} }catch(e){ return {} } }, boxW=o=>{ try{ localStorage.setItem('outbox',JSON.stringify(o)) }catch(e){} };
+  const flush=()=>boxBusy||(boxBusy=flush1().catch(()=>{}).then(()=>{ boxBusy=null }));
+  async function flush1(){ if(!cid||role!=='couple'||Date.now()<boxT) return; let bad=0;
+    for(const k of Object.keys(boxR())){ const x=boxR()[k]; if(!x) continue; let was=''; try{ was=localStorage.getItem('mvFrom')||'' }catch(e){}
+      /* נכתב לזוג אחר באותו מכשיר: לא שולחים אותו לזוג הזה */
+      if(x.c&&(x.c===cid||x.c===was)&&!await S.pub(cid,Object.assign({},x.b,{from:'couple'}))){ bad=1; continue }
+      const o=boxR(); if(o[k]&&o[k].n===x.n){ delete o[k]; boxW(o) } }
+    if(bad){ boxT=Date.now()+Math.min(300000,15000*2**boxN); boxN=Math.min(5,boxN+1) } else boxN=0 }
+  setInterval(flush,20000); setTimeout(flush,4000); addEventListener('online',()=>{ boxT=0; setTimeout(flush,1500) });
   window.CoupleSync=S;
 })();

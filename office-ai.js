@@ -3,8 +3,9 @@
    בלי שרת AI: תשובות לפי כללים קבועים, ישר מהנתונים, עם התווית "הדמיה". עם שרת AI (server-ai): אותן פעולות ואותם אישורים, רק ההבנה והניסוח של Claude.
    כסף, סגירת עסקה, ביטול אירוע ומחיקה: העוזר רק פותח את הטופס או המסך. */
 (function(){
-  const URL_=window.AI_URL||'https://ulam-ai.ulam-app.workers.dev/', SK='oaiLog', NB='\u00a0';
-  let seq=0, open=false, log=[], busy=false, pend=null, lastId=null, on=false, probed=null;
+  const HOSTS=window.AI_URL?[].concat(window.AI_URL):['https://ulam-ai.ulam-app.workers.dev/','https://ulam-ai.ulam-app.workers.dev:8443/'];
+  const SK='oaiLog', NB='\u00a0';
+  let seq=0, open=false, log=[], busy=false, pend=null, lastId=null, on=false, sim=true, at=0, run=null;
   try{ const s=JSON.parse(sessionStorage.getItem(SK)||'null'); if(s){ open=!!s.open&&innerWidth>900; log=s.log||[]; lastId=s.last||null } }catch(e){}
   const keep=()=>{ try{ sessionStorage.setItem(SK,JSON.stringify({open,log:log.slice(-40),last:lastId})) }catch(e){} };
 
@@ -114,7 +115,7 @@
   const ASKFOR={lead:a=>'לאיזה זוג?',date:a=>'לאיזה תאריך?',time:a=>'באיזו שעה?'+(a.date?' '+freeNear(a.date):''),text:a=>a.do==='message'?'מה לכתוב להם?':a.do==='note'?'מה לכתוב בהערה?':'מה צריך לעשות?',names:a=>'מה שם הזוג?',guests:a=>'כמה מוזמנים?'};
   function clean(a){ if(!a||!ACT[a.do]) return null; const o={do:a.do}, s=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u0009\u000b-\u001f]/g,' ').trim().slice(0,n):'';
     const id=Number(a.lead); if(a.lead&&lead(id)) o.lead=id; if(/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')&&!isNaN(new Date(a.date+'T12:00:00'))&&mk(+a.date.slice(0,4),+a.date.slice(5,7)-1,+a.date.slice(8))) o.date=a.date; if(/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time||'')) o.time=a.time;
-    if(s(a.text,600)) o.text=s(a.text,600); if(s(a.names,80)) o.names=s(a.names,80); if(s(a.phone,20)) o.phone=s(a.phone,20); if(SRC.includes(a.src)) o.src=a.src; if(PAY_METHODS.includes(a.method)) o.method=a.method; if(VN[a.view]) o.view=a.view;
+    if(s(a.text,600)) o.text=s(a.text,600); if(s(a.names,80)) o.names=s(a.names,80); if(s(a.phone,20)) o.phone=s(a.phone,20); if(SRC.includes(a.src)) o.src=a.src; if(PAY_METHODS.includes(a.method)) o.method=a.method; if(VN[a.view]&&(a.view!=='fin'||Fin.ok())) o.view=a.view;
     ['guests','amount','days'].forEach(k=>{ const n=Math.round(+a[k]); if(n>0&&n<1e7) o[k]=n }); if(o.days>60) o.days=60; if(o.guests>5000) delete o.guests; return o }
   /* מה חסר? שואלים שאלה אחת. הכול יש? מציגים כרטיס לאישור */
   function propose(a,intro){ a=clean(a); if(!a) return say(intro||'לא הבנתי מה לעשות.'); const X=ACT[a.do], l=a.lead?lead(a.lead):null; if(l) lastId=l.id;
@@ -200,8 +201,9 @@
     if(Q(/אירוע|חתונ|יומן/)){ let a=evs(); if(W.month) a=closed().filter(l=>l.date.slice(0,7)===W.month); else if(Q(/השבוע/)) a=a.filter(l=>diff(l.date)<=6-T0.getDay()); else if(Q(/שבוע הבא/)) a=a.filter(l=>{ const d=diff(l.date)-(7-T0.getDay()); return d>=0&&d<7 }); return say(a.length?['אירועים'+(W.month?' ב'+mLbl(W.month):' קרובים')+':'].concat(top(a,l=>fdl(l.date)+' · '+l.names+', '+(gN(l).final||gN(l).commit||l.guests)+' מוזמנים',8)):'אין אירועים סגורים בזמן הזה.',a.slice(0,2).map(L.couple).concat(L.v('cal','ליומן'))) }
     if(Q(/היום|דחוף|לטפל|על הפרק|מה חשוב|בוקר טוב|מה קורה|סיכום|מה יש/)){ const a=todayItems(); return say(a.length?[n1(a.length,'דבר אחד','דברים')+' לטיפול'+(a.length>6?'. הראשונים':'')+':'].concat(top(a,x=>x.who+': '+x.what)):'אין שום דבר פתוח להיום.',[...new Set(a.map(x=>x.lid).filter(Boolean))].map(lead).filter(Boolean).slice(0,3).map(L.couple)) }
     if(here()) return coupleAns(here(),t); return null }
-  const hello=()=>say('אפשר לשאול אותי על כל מה שרשום במשרד: אירועים, לידים, סיורים, תשלומים, משימות והודעות.\nאפשר גם לבקש שאוסיף: תאריך ליומן, סיור, ליד, משימה, הערה או הודעה לזוג. תמיד אראה לכם לפני שמשהו נשמר.');
-  const lost=()=>say('לא הבנתי את הבקשה. נסו לכתוב את שם הזוג ומה צריך, למשל "תקבע סיור למיכל ויובל ביום שלישי ב-16:00".');
+  const hello=()=>say('אפשר לשאול אותי על כל מה שרשום במשרד: אירועים, לידים, סיורים, תשלומים, משימות והודעות.\nאפשר גם לבקש שאוסיף: תאריך ליומן, סיור, ליד, משימה, הערה או הודעה לזוג. תמיד אראה לכם לפני שמשהו נשמר.'+(on?'\nאני עונה בעזרת AI ויכול לטעות. סכומים ומועדים חשובים כדאי לבדוק גם במסך עצמו.':''));
+  /* missed: ה-AI היה אמור לענות ולא ענה */
+  let missed=false; const lost=()=>say(missed?'ה-AI לא ענה הפעם, ובלעדיו אני מבין רק שאלות פשוטות. נסו שוב בעוד רגע, או כתבו את שם הזוג ומה צריך.':'לא הבנתי את הבקשה. נסו לכתוב את שם הזוג ומה צריך, למשל "תקבע סיור למיכל ויובל ביום שלישי ב-16:00".');
 
   /* תשובה לשאלה ששאלתי: ממלאת את מה שחסר. אם זו בקשה חדשה, הקודמת נעזבת */
   function fill(t){ const p=pend; if(!p||!p.a) return null; if(/^(לא|עזוב|עזבי|ביטול|בטל|לא משנה)[.! ]*$/.test(t)){ pend=null; return say('בסדר, עזבתי את זה.') }
@@ -215,25 +217,71 @@
   const local=t=>{ t=norm(t); return fill(t)||(pend=null,write(t))||read(t)||lost() };
 
   /* ---------- שרת AI ----------
-     נשלחים: שמות, תאריכים, סכומים, משימות והודעות פתוחות. לא נשלחים: טלפונים, חוזים, חתימות ותמונות. */
-  function facts(q){ const brief=l=>{ const o={id:l.id,names:l.names,stage:stgName(l),date:l.date||null,guests:l.guests}; if(l.stage==='closed'){ try{ const f=fN(l), b=finBal(l); o.agreed=f.agreed; o.paid=f.paid; o.balance=b.bal; if(f.nxt) o.next_payment=f.nxt; if(l.ev){ syncTasks(l); const T=openTasks(l); o.open_tasks=T.length; o.late_tasks=T.filter(tOver).slice(0,5).map(k=>k.n); o.app=cState(l).t } }catch(e){} } else { o.source=l.src; o.last_contact_days=Math.floor((Date.now()-l.last)/DAY); if(l.q) o.quote=l.q.total; if(l.next) o.next=l.next.txt+' ('+l.next.due+')'; if(l.stage==='lost') o.lost=l.lost } return o };
-    const deep=l=>{ const o=brief(l), e=l.ev; o.notes=l.notes.slice(0,8).map(n=>String(n.t).slice(0,300)); o.open_messages=chatOpen(l).map(m=>String(m.t).slice(0,400)); o.can_message=canChat(l); if(e){ const g=gN(l); o.guests_agreed=g.commit; o.guests_final=g.final; o.final_count_due=finalDue(l); o.hours=[e.contract.start,e.contract.end]; o.contract_signed=!!e.contract.signed; o.menu_approved=menuOk(l); o.bar=e.menu.bar; o.allergies=e.menu.alg; o.special_meals=e.menu.special; o.tasting={state:e.menu.tasting.state,date:e.menu.tasting.date}; o.vendors=e.vendors.filter(v=>!v.na).map(v=>({field:v.c,name:v.n,arrives:v.arrive||null})); o.schedule=e.sched.map(s=>s.t+' '+s.n); o.tasks=e.tasks.filter(k=>k.status==='open').map(k=>({task:k.n,due:k.due,automatic:!!k.auto})); o.payments=fN(l).L.map(x=>({what:x.n,amount:x.amt,paid:x.paid,due:x.due})); o.additions=(e.changes||[]).map(c=>({what:c.n,amount:c.amt})) } return o };
-    const m=mKey(T0), rep=x=>{ const r=repMonth(x); return {month:x,new_leads:r.nw.length,tours_held:r.tours,quotes:r.quotes,closed:r.won.length,closed_value:r.rev,lost:r.lost.length} };
-    const F=[...new Set([here(),lead(lastId)].concat(who(norm(q))).filter(Boolean))].slice(0,4), recent=l=>l.stage!=='closed'||diff(l.date)>=-60;
-    const f={hall:VENUE.name,screen:view==='couple'?'תיק של '+(here()||{names:''}).names:VN[view],in_focus:F.map(deep),
-      events:closed().filter(recent).slice(0,150).map(brief),leads:active().sort((a,b)=>b.last-a.last).slice(0,150).map(brief),not_closed:D.leads.filter(l=>l.stage==='lost').slice(-20).map(brief),
-      calendar:Object.keys(D.cal).filter(k=>k>=dk(T0)).sort().slice(0,250).map(k=>({date:k,status:dayTxt(k)})),tours:upcomingTours().slice(0,60).map(t=>({lead:t.lead,names:lead(t.lead).names,date:t.date,time:t.time,note:t.note||undefined})),tour_free:nextFree(20).map(x=>x.k+' '+x.tm),
-      today:todayItems().slice(0,30).map(x=>x.who+': '+x.what),messages:openMsgs().slice(0,30).map(x=>({lead:x.l.id,names:x.l.names,text:String(x.m.t).slice(0,300)})),months:[-2,-1,0].map(n=>rep(mAdd(m,n))),
-      prices:Object.values(VENUE.prices.days).map(p=>({day:p.name,per_guest:p.pp,min_guests:p.min})),sources:SRC,payment_methods:PAY_METHODS};
-    /* מגבלת הגודל של השרת: קודם מקצרים את מה שהכי פחות חשוב */
-    for(const k of ['not_closed','leads','calendar','events']) while(JSON.stringify(f).length>110000&&f[k].length>10){ f[k]=f[k].slice(0,Math.ceil(f[k].length/2)); f.shortened=true } return f }
+     נשלחים: שמות, תאריכים, סכומים, משימות, הערות והודעות. הוצאות ורווח נשלחים רק כשמנהל שואל. לא נשלחים: מספרי טלפון, תעודות זהות וכרטיסים, חוזים, חתימות ותמונות.
+     במקום מספר טלפון נשלח סימן כמו TEL3, ובמקום המזהה הארוך של זוג נשלח מספר קצר. כאן בדפדפן הם מוחלפים חזרה. */
+  let TELS=[], IDS=[];
+  const PH=/(?<!\d|\d-)(?:\+?972[ -]?|0)\d(?:[ -]?\d){7,8}(?!\d)/g, CARD=/(?<!\d)(?:\d{13,19}|\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4})(?!\d)/g, IDN=/(?<!\d)\d{9}(?!\d)/g;
+  const hide=v=>typeof v==='string'?v.replace(CARD,'[מספר מוסתר]').replace(PH,x=>{ const p=normPh(x); let i=TELS.indexOf(p); if(i<0) i=TELS.push(p)-1; return 'TEL'+(i+1) }).replace(IDN,'[מספר מוסתר]'):Array.isArray(v)?v.map(hide):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,hide(x)])):v;
+  const show=s=>String(s==null?'':s).replace(/TEL[ -]?(\d{1,3})(?!\d)/gi,(x,i)=>TELS[i-1]||'(המספר לא רשום)');
+  const rid=id=>{ let i=IDS.indexOf(id); if(i<0) i=IDS.push(id)-1; return i+1 }, idOf=x=>IDS[Number(x)-1];
+  const cut=(s,n)=>String(s==null?'':s).slice(0,n), dayOf=t=>t?dk(new Date(t)):undefined, wd=k=>k?DOW[pd(k).getDay()]:undefined, tot=a=>a.reduce((s,x)=>s+(+x.amt||0),0), mon=(m,n)=>Array.from({length:n},(_,i)=>mAdd(m,i));
+  /* מה שהאולם הגדיר: מחירים, תפריט, חבילות, תנאים וספקים */
+  function hallInfo(){ const V=VENUE, P=V.prices||{}, A=x=>Array.isArray(x)?x:[]; return {capacity:V.capacity,
+    prices:{per_guest:Object.values(P.days||{}).map(p=>({day:p.name,price:p.pp,min_guests:p.min})),winter:P.winter&&{months:A(P.winter.months).map(i=>MON[i]),less_per_guest:P.winter.off},hours_included:P.hoursIncluded,extra_hour:P.hourExtraPrice,deposit_percent:P.depositPct},
+    kashrut:A(V.kashrut).map(k=>({name:k.name,extra_per_guest:k.add})),menu:A(V.menu).map(x=>({what:x.name,included:x.base,extra_item_per_guest:x.unit,items:A(x.items)})),options:A(V.options).map(o=>({name:o.name,price:o.price})),
+    packages:A(V.required).map(r=>({what:r.name,choices:A(r.packs).map(p=>({name:p.name,price:p.price,per_guest:p.pp,includes:p.desc}))})),terms:V.terms,cancellation:A(V.cancellation).map(c=>({before_event:c.label,cancel_percent:c.cancel,date_change_percent:c.change})),
+    facilities:A(V.facilities).map(x=>x.name+': '+x.v+(x.note?' ('+x.note+')':'')),vendors:A((V.vendors||{}).categories).filter(c=>A(c.list).length).map(c=>({field:c.name,list:c.list.map(v=>v.name+', '+v.lo+' עד '+v.hi)}))} }
+  /* כספים, למנהל בלבד. ברירת המחדל זהה לעמוד הכספים: לפי חודש האירוע */
+  function money(m){ const X=D.exps||[], none=!X.length&&!Object.values(D.costs||{}).some(v=>+v>0), one=x=>({what:cut(x.n,80),type:x.cat,amount:x.amt,date:x.date,event:x.ev&&lead(x.ev)?lead(x.ev).names:undefined}), sumOf=ms=>{ const r=Fin.pl(ms); return {income:r.rev,costs:r.cost,profit:none?null:r.profit,events:r.n,events_without_costs:r.noCost||undefined} };
+    return {no_expenses_entered:none||undefined,months:mon(mAdd(m,-5),12).map(k=>Object.assign({month:k},sumOf([k]))),this_year:sumOf(mon(m.slice(0,4)+'-01',12)),received_this_month:tot(Fin.moves([m])),spent_this_month:Fin.spent([m]),
+      hall_must_pay:X.filter(x=>!x.rep&&!x.paid).slice(0,30).map(one),expenses:X.filter(x=>!x.rep).sort((a,b)=>a.date<b.date?1:-1).slice(0,40).map(one),every_month:X.filter(x=>x.rep&&(!x.to||x.to>=m)).slice(0,30).map(x=>({what:cut(x.n,80),type:x.cat,amount:x.amt})),estimated_cost:{food_per_guest:(D.costs||{}).food,bar_per_guest:(D.costs||{}).bar,staff_per_event:(D.costs||{}).staff}} }
+  function facts(q){ const m=mKey(T0), fin=Fin.ok(), today=dk(T0), C0=closed();
+    const brief=l=>{ const o={id:rid(l.id),names:l.names,stage:stgName(l),date:l.date||null,day:wd(l.date),guests:l.guests};
+      if(l.stage==='closed'){ try{ const f=fN(l), b=finBal(l), g=gN(l); o.guests=g.final||g.commit||l.guests; o.agreed=f.agreed; o.paid=f.paid; o.balance=b.bal; if(f.nxt) o.next_payment={what:f.nxt.n,amount:f.nxt.amt,due:f.nxt.due}; if(l.ev){ syncTasks(l); const T=openTasks(l); o.open_tasks=T.length; o.late_tasks=T.filter(tOver).slice(0,5).map(k=>cut(k.n,80)); o.app=cState(l).t } }catch(e){} }
+      else { o.source=l.src; o.last_contact_days=Math.floor((Date.now()-l.last)/DAY); if(l.q) o.quote=l.q.total; if(l.next) o.next=cut(l.next.txt,160)+' ('+l.next.due+')'; if(l.stage==='lost') o.lost=cut(l.lost,120) } return o };
+    const deep=l=>{ const o=brief(l), e=l.ev, p=l.prog; o.phone=l.phone||null; o.source=l.src; o.first_contact=dayOf(l.at); o.notes=l.notes.slice(0,8).map(n=>(n.ts?dayOf(n.ts)+': ':'')+cut(n.t,300)); o.can_message=canChat(l);
+      o.chat=(l.msgs||[]).slice(-8).map(x=>({from:x.v?'האולם':'הזוג',date:dayOf(x.at),text:cut(x.t,400),waiting:!x.v&&!x.done||undefined})); o.history=(l.hist||[]).slice(0,8).map(h=>dayOf(h.ts)+': '+cut(h.t,160));
+      if(l.q) o.quote_details={total:l.q.total,deposit:l.q.dep,sent:dayOf(l.q.sentAt),opened_times:l.opens?l.opens.n:0,last_opened:l.opens?dayOf(l.opens.last):undefined,approved:l.q.state!=='sent',old_date:!!l.q.stale||undefined};
+      if(p&&l.app==='prep') o.couple_app={tasks_done:p.done,tasks_total:p.tot,late:p.late,invited:p.rsvp.inv,coming:p.rsvp.yes,not_coming:p.rsvp.no,last_active:dayOf(p.active)};
+      if(l.pay&&l.pay.rec) o.payments_received=l.pay.rec.slice(-12).map(r=>({amount:r.amt,date:dayOf(r.on),method:r.method}));
+      if(e){ const g=gN(l); o.guests_agreed=g.commit; o.guests_final=g.final; o.final_count_due=finalDue(l); o.hours=[e.contract.start,e.contract.end]; o.contract_signed=!!e.contract.signed; o.menu_approved=menuOk(l); o.bar=e.menu.bar; o.allergies=e.menu.alg; o.special_meals=e.menu.special; o.tasting={state:e.menu.tasting.state,date:e.menu.tasting.date,from:e.menu.tasting.from};
+        o.vendors=e.vendors.filter(v=>!v.na).map(v=>({field:v.c,name:v.n,arrives:v.arrive||null,phone:v.phone||undefined,needs:v.need||undefined})); o.schedule=e.sched.map(s=>s.t+' '+s.n); o.tasks=e.tasks.filter(k=>k.status==='open').map(k=>({task:k.n,due:k.due,automatic:!!k.auto})); o.payments=fN(l).L.map(x=>({what:x.n,amount:x.amt,paid:x.paid,due:x.due})); o.additions=(e.changes||[]).map(c=>({what:c.n,amount:c.amt})) }
+      if(fin&&l.stage==='closed') try{ const c=Fin.evCost(l); o.event_profit={income:Fin.income(l),costs:c.any?c.sum:null} }catch(x){} return o };
+    /* על מי מדובר: מי שהתיק שלו פתוח, מי שהוזכר בשאלה, ואם לא הוזכר אף אחד אז מי שדיברנו עליו קודם */
+    const talk=()=>{ for(const x of log.slice(-9,-1).reverse()) if(x.me){ const w=who(norm(x.t)); if(w.length) return w } return [] }, W=who(norm(q));
+    const F=[...new Set([here()].concat(W.length?W:[lead(lastId)].concat(talk())).filter(Boolean))].slice(0,4), O=owedList(), owe=x=>({id:rid(x.l.id),names:x.l.names,amount:x.amt,due:x.due}), by={}, free={}, part=[], cap=(k,a,n)=>{ if(a.length>n) part.push(k); return a.slice(0,n) };
+    const A=active().sort((a,b)=>b.last-a.last), X=D.leads.filter(l=>l.stage==='lost').sort((a,b)=>b.last-a.last), TR=upcomingTours(), TD=todayItems(), M=openMsgs(), EV=C0.filter(l=>l.date>=today).sort((a,b)=>a.date<b.date?-1:1).concat(C0.filter(l=>l.date<today&&diff(l.date)>=-60).sort((a,b)=>a.date<b.date?1:-1)), stages={}; A.forEach(l=>{ const s=stgName(l); stages[s]=(stages[s]||0)+1 });
+    C0.forEach(l=>{ const k=String(l.date).slice(0,7), g=gN(l), b=by[k]=by[k]||{events:0,guests:0,agreed:0}; b.events++; b.guests+=+(g.final||g.commit||l.guests)||0; try{ b.agreed+=fN(l).agreed }catch(e){} });
+    mon(m,15).forEach(k=>{ const y=+k.slice(0,4), n=+k.slice(5)-1, o=free[k]={}; for(let d=1;d<=new Date(y,n+1,0).getDate();d++){ const x=new Date(y,n,d); if(x>=T0&&!D.cal[dk(x)]) (o[DOW[x.getDay()]]=o[DOW[x.getDay()]]||[]).push(d) } });
+    const f={hall:VENUE.name,worker:fin?'מנהל':'מכירות',hall_info:{},next_days:Array.from({length:21},(_,i)=>{ const k=dk(addD(T0,i)); return k+' '+wd(k) }),free_days:free,
+      counts:{upcoming_events:C0.filter(l=>l.date>=today).length,active_leads:A.length,active_leads_by_stage:stages,not_closed:X.length,upcoming_tours:TR.length,to_do_today:TD.length,messages_waiting:M.length},
+      events_by_month:by,events:cap('events',EV,150).map(brief),leads:cap('leads',A,150).map(brief),not_closed:cap('not_closed',X,20).map(brief),
+      calendar:[],tours:cap('tours',TR,60).map(t=>({lead:rid(t.lead),names:lead(t.lead).names,date:t.date,day:wd(t.date),time:t.time,note:cut(t.note,200)||undefined})),tour_free:nextFree(20).map(x=>x.k+' '+wd(x.k)+' '+x.tm),
+      today:cap('today',TD,30).map(x=>x.who+': '+x.what),messages:cap('messages',M,30).map(x=>({lead:rid(x.l.id),names:x.l.names,text:cut(x.m.t,300)})),
+      owed:{late_total:tot(O.late),late:cap('owed.late',O.late,40).map(owe),not_due_yet_total:tot(O.fut),to_refund_total:tot(O.ref)},
+      months:mon(mAdd(m,-11),12).map(x=>{ const r=repMonth(x); return {month:x,new_leads:r.nw.length,tours_held:r.tours,quotes:r.quotes,closed:r.won.length,closed_value:r.rev,lost:r.lost.length} }),sources:SRC,payment_methods:PAY_METHODS};
+    try{ f.hall_info=hallInfo() }catch(e){} if(fin) try{ f.finance=money(m) }catch(e){}
+    /* לא יותר מדי: קודם מקצרים את מה שהכי פחות חשוב. מי ששואלים עליו נמצא תמיד במלואו ב-in_focus.
+       הנתונים הכלליים לא תלויים בשאלה, ולכן Claude קורא אותם פעם אחת וזוכר לשאלות הבאות: מהיר יותר וזול יותר */
+    const size=o=>new TextEncoder().encode(JSON.stringify(o)).length; for(const [k,n] of [['not_closed',5],['leads',60],['events',80],['leads',25],['events',40],['leads',10],['events',10]]) while(f[k].length>n&&size(f)>100000){ f[k]=f[k].slice(0,Math.max(n,Math.ceil(f[k].length*.75))); part.push(k) }
+    /* יום של אירוע שכבר מופיע ב-events לא נכתב פעם שנייה ביומן */
+    const shown=new Set(f.events.map(e=>e.date)); f.calendar=cap('calendar',Object.keys(D.cal).filter(k=>k>=today&&!(D.cal[k].type==='booked'&&shown.has(k))).sort(),120).map(k=>({date:k,status:dayTxt(k)})); if(part.length) f.shortened=[...new Set(part)];
+    const near=F.map(deep); while(near.length>1&&size(near)>40000) near.pop(); f.screen=view==='couple'?'התיק של '+(here()||{names:''}).names:VN[view]; f.in_focus=near; return f }
   const user=()=>{ try{ return window.Cloud&&firebase.auth().currentUser||null }catch(e){ return null } };
-  const probe=()=>probed||(probed=user()?fetch(URL_,{signal:AbortSignal.timeout(6000)}).then(x=>x.json()).then(x=>{ on=!!x.office },()=>{ probed=null }):Promise.resolve());
-  const ERR={month:'הגעתם למספר השאלות של החודש. עוניתי לפי הכללים הקבועים.',slow:'יותר מדי שאלות ברצף. נסו שוב בעוד חצי דקה.'};
-  async function remote(q){ const u=user(), tk=await u.getIdToken(), h=log.filter(m=>m.t).slice(-9,-1).map(m=>[m.me?0:1,m.t.slice(0,1200)]);
-    const x=await fetch(URL_+'office',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({q,h,f:facts(q)}),signal:AbortSignal.timeout(90000)}), r=await x.json(); if(r.e||!r.answer) return r.e==='slow'?say(ERR.slow):null;
-    const A=(r.actions||[]).map(clean).filter(Boolean).slice(0,5); if(!A.length) return say(r.answer,(r.show||[]).map(i=>lead(Number(i))).filter(Boolean).map(L.couple));
-    const out=A.map((a,i)=>propose(a,i?'':r.answer)); return out }
+  /* יש רשתות שחוסמות את הכתובת הרגילה, ולכן יש גם שנייה. אם הראשונה נכשלת או שותקת, מנסים גם את השנייה, ומי שענתה נשארת ראשונה.
+     on = ה-AI מוכן. כל עוד הוא לא מוכן בודקים שוב, לכל היותר פעם בדקה, כך שמסך פתוח עובר לבד ל-AI ובחזרה. */
+  const hit=(u,o,ms)=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),ms), end=()=>clearTimeout(t); return fetch(u,{...o,signal:c.signal}).then(x=>x.json()).then(j=>{ end(); return j },e=>{ end(); throw e }) };
+  const first=u=>{ if(HOSTS[0]!==u) HOSTS.reverse() };
+  const look=()=>new Promise((res,rej)=>{ const L=HOSTS.slice(); let i=0, left=L.length, t, done=false; const go=()=>{ clearTimeout(t); if(done||i>=L.length) return; const u=L[i++]; t=setTimeout(go,1200); hit(u,{},6000).then(j=>{ if(!j||!j.ok) throw new Error('bad'); if(!done){ done=true; clearTimeout(t); first(u); res(j) } }).catch(e=>{ if(!--left) rej(e); else go() }) }; go() });
+  /* קישור לבדיקה: ‎?ai=1 מפעיל את ה-AI בדפדפן הזה גם לפני שהוא נפתח לכולם */
+  const TRY=/[?&]ai=1(?!\d)/.test(location.search), stale=()=>!on&&!run&&!!user()&&Date.now()-at>=60000;
+  const probe=()=>run||(stale()?run=look().then(j=>{ on=!!(j.office||(TRY&&j.key)); sim=!j.live },()=>{ on=false; sim=false }).then(()=>{ at=Date.now(); run=null }):Promise.resolve());
+  const post=async(o,tk)=>{ let err; for(const u of HOSTS.slice()) try{ const j=await hit(u+'office',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify(o)},50000); first(u); if(j&&j.e==='off'){ on=false; at=Date.now() } return j }catch(e){ err=e; if(e.name!=='TypeError') break } on=false; at=Date.now(); throw err };
+  const ERR={month:'הגעתם למספר השאלות של החודש, ולכן עד סוף החודש אענה לפי כללים קבועים.',slow:'יותר מדי שאלות ברצף. נסו שוב בעוד חצי דקה.'}; let told=false;
+  async function remote(q){ TELS=[]; IDS=D.leads.map(l=>l.id); const tk=await user().getIdToken(), f=hide(facts(q)), h=log.filter(m=>m.t).slice(-9,-1).map(m=>[m.me?0:1,hide(m.t.slice(0,1200))]);
+    const r=await post({q:hide(q),h,f},tk); if(!r||r.e==='slow') return r&&say(ERR.slow); if(r.e==='month'&&!told){ told=true; return [say(ERR.month)].concat(local(q)) } if(r.e||!r.answer) return null;
+    const t=show(r.answer), A=(r.actions||[]).map(a=>clean(Object.assign({},a,{lead:idOf(a.lead),text:show(a.text),names:show(a.names),phone:show(a.phone)}))).filter(Boolean).slice(0,5);
+    const S=(r.show||[]).map(idOf).map(lead).filter(Boolean); if(S.length) lastId=S[0].id; if(!A.length) return say(t,S.map(L.couple)); return A.map((a,i)=>propose(a,i?'':t)) }
 
   /* ---------- תצוגה ---------- */
   const SPARK='<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16v4M17 18h4"/>', svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
@@ -247,12 +295,12 @@
   box.innerHTML=`<header>${svg(SPARK)}<b>עוזר AI</b><span id="oaTag" class="oa-tag" title="עונה לפי כללים קבועים מהנתונים שלכם. AI אמיתי עוד לא מחובר">הדמיה</span><button id="oaNew" title="שיחה חדשה">שיחה חדשה</button><button id="oaX" aria-label="סגירת העוזר">×</button></header><div id="oaLog" aria-live="polite"></div><div id="oaChips"></div><form id="oaF"><textarea id="oaT" rows="1" maxlength="600" placeholder="מה לבדוק או להוסיף?" aria-label="כתיבה לעוזר"></textarea><button class="btn h-dark" aria-label="שליחה">שליחה</button></form>`;
   document.body.appendChild(box);
   const fab=document.createElement('button'); fab.id='oaFab'; fab.className='noprint'; fab.innerHTML=svg(SPARK)+'עוזר AI'; fab.dataset.oai=''; document.body.appendChild(fab);
-  let sig=''; function paint(force){ document.body.classList.toggle('oai-on',open); const b=document.querySelector('#nav [data-oai]'); if(b) b.setAttribute('aria-expanded',String(open)); if(!open||!D) return; $('oaTag').hidden=on;
+  let sig=''; function paint(force){ document.body.classList.toggle('oai-on',open); const b=document.querySelector('#nav [data-oai]'); if(b) b.setAttribute('aria-expanded',String(open)); if(!open||!D) return; $('oaTag').hidden=on; $('oaTag').textContent=sim?'הדמיה':'בלי AI כרגע'; $('oaTag').title='עונה לפי כללים קבועים מהנתונים שלכם. '+(sim?'AI אמיתי עוד לא מחובר':'ה-AI לא זמין כרגע, והוא יחזור לבד'); if(stale()) probe().then(()=>paint());
     const h=(log.length?log.map(bub).join(''):bub(hello(),-1))+(busy?'<div class="oa-m"><span class="oa-d" role="status" aria-label="העוזר כותב"><i></i><i></i><i></i></span></div>':''); if(h!==sig||force){ const el=$('oaLog'), grew=h.length>sig.length||force; sig=h; el.innerHTML=h; if(grew) el.scrollTop=el.scrollHeight }
     const c=log.length>2&&!here()?[]:chips(), ch=c.map(x=>`<button class="oa-l" data-oaq="${esc(x)}">${esc(x)}</button>`).join(''); if($('oaChips').innerHTML!==ch) $('oaChips').innerHTML=ch }
   const add=m=>{ (Array.isArray(m)?m:[m]).forEach(x=>{ log.push(x); seq++ }); if(log.length>60) log=log.slice(-40); keep() };
   async function ask(t){ t=String(t||'').trim().slice(0,600); if(!t||busy||!D) return; add({me:1,t}); busy=true; paint(true); let r=null;
-    try{ await probe(); if(on) r=await remote(t) }catch(e){} if(!r){ try{ if(!on) await new Promise(z=>setTimeout(z,350)); r=local(t) }catch(e){ console.error(e); r=say('משהו השתבש ולא שיניתי דבר. נסו לכתוב את זה אחרת.') } }
+    missed=false; try{ await probe(); if(on){ missed=true; r=await remote(t) } }catch(e){} if(!r){ try{ if(!on) await new Promise(z=>setTimeout(z,350)); r=local(t) }catch(e){ console.error(e); r=say('משהו השתבש ולא שיניתי דבר. נסו לכתוב את זה אחרת.') } }
     busy=false; add(r); paint(true) }
   function toggle(v){ open=v==null?!open:v; keep(); paint(true); if(open){ probe().then(()=>paint()); if(innerWidth>900) $('oaT').focus() } setTimeout(()=>{ try{ dispatchEvent(new Event('resize')) }catch(e){} },260) }
   /* בטלפון העוזר מכסה את המסך, ולכן נסגר כשעוברים למסך אחר */
